@@ -478,17 +478,6 @@ body.guest-mode #visitor .hero-photo-wrap img.sk-cutout-photo {
 #visitor .sk-proof-figure figcaption { padding: 38px 22px 20px; font-size: 12px; font-weight: 500; background: linear-gradient(transparent, #161c22bf); }
 
 body.guest-mode #visitor .instructor-zone { padding-block: 88px; background: var(--sk-paper) !important; border-block: 1px solid var(--sk-line); }
-#visitor .sk-inst-watermark {
-  position: absolute;
-  top: 38%;
-  left: max(6px, calc(50% - 650px));
-  width: min(740px, 61vw);
-  aspect-ratio: 25 / 19;
-  background: url("../images/instruktor-portal-watermark.svg?v=20261110-chmurki") center / contain no-repeat;
-  opacity: .19;
-  pointer-events: none;
-  user-select: none;
-}
 #visitor .sk-inst-layout { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; align-items: start; gap: 85px; }
 #visitor .sk-inst-layout h2 { max-width: 540px; margin: 0 0 25px; font-size: clamp(30px, 3.4vw, 43px); line-height: 1.12; }
 #visitor .sk-inst-layout p { max-width: 530px; font-size: 14px; line-height: 1.85; }
@@ -503,6 +492,11 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
 #visitor .sk-instructor-trigger { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 #visitor .sk-instructor-id img { display: block; width: 100%; height: auto; border: 1px solid var(--sk-line); border-radius: 4px; box-shadow: 0 10px 28px rgba(25, 30, 32, .11); transition: box-shadow .2s ease; }
 #visitor .sk-instructor-trigger:hover img { box-shadow: 0 14px 34px rgba(25, 30, 32, .18); }
+#visitor .sk-inst-tools { display: flex; align-items: center; gap: 20px; max-width: 530px; margin-top: 27px; }
+#visitor .sk-inst-tools .sk-instructor-id { flex: 0 0 auto; margin: 0; }
+#visitor .sk-inst-tags { display: grid; flex: 1; gap: 10px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+#visitor .sk-inst-tags li { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 12px; border: 1px solid var(--sk-line); border-left: 3px solid var(--sk-red); border-radius: 12px 4px 12px 4px; background: #fff; color: var(--sk-ink); font-size: 12px; font-weight: 650; line-height: 1.35; }
+#visitor .sk-inst-tags li span { color: var(--sk-red); font-size: 10px; font-weight: 800; letter-spacing: .06em; }
 #visitor .sk-inline-section { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 85px; }
 #visitor .sk-inline-section h2 { margin-bottom: 0; font-size: clamp(30px, 3.4vw, 43px); }
 #visitor .sk-inline-section p { margin: 0 0 25px; color: var(--sk-muted); font-size: 14px; line-height: 1.85; }
@@ -578,7 +572,6 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
   #visitor .sk-inst-layout > div:first-child { max-width: 650px; }
   #visitor .sk-inst-layout p { max-width: none; }
   body.guest-mode #visitor .instructor-zone { padding-block: 65px; }
-  #visitor .sk-inst-watermark { top: 20px; left: auto; right: 16px; width: min(690px, calc(100% - 32px)); opacity: .085; }
   #visitor .sk-inst-aside { max-width: 650px; }
   #visitor .sk-inline-section p { max-width: 650px; }
   #visitor .sk-photo-proof { gap: 14px !important; }
@@ -621,6 +614,9 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
   body.guest-mode #visitor .sk-inst-aside { padding: 23px; }
   #visitor .sk-aside-photo { margin: -23px -23px 23px; }
   #visitor .sk-inst-aside b { font-size: 17px; }
+  #visitor .sk-inst-tools { flex-wrap: wrap; align-items: flex-start; gap: 18px; }
+  #visitor .sk-inst-tags { display: flex; flex: 0 0 100%; flex-wrap: wrap; gap: 8px; }
+  #visitor .sk-inst-tags li { min-height: 36px; padding: 7px 10px; font-size: 11px; }
   #visitor .sk-footer { flex-direction: column; gap: 30px; }
   #visitor .sk-footer > div:last-child { text-align: left; }
   #visitor .sk-footer-organizer { justify-content: flex-start; }
@@ -859,10 +855,6 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
 @media(max-width: 640px) { #visitor .sk-topics-questions { grid-template-columns: 1fr; } }
 
 
-/* STOP KRWOTOKOM SYSTEM | delikatnie widoczna grafika i prosty tekst bez kafelków. */
-body.guest-mode #visitor .sk-inst-watermark {
-  opacity: .10;
-}
 #visitor .sk-inst-copy { min-width: 0; }
 #visitor .sk-inst-layout .sk-inst-lead { font-size: 16px; font-weight: 650; line-height: 1.65; }
 #visitor .sk-inst-copy .sk-inst-cta { margin-top: 22px; }
@@ -886,9 +878,6 @@ body.guest-mode #visitor .sk-inst-watermark {
   color: #5c6061;
   font-size: 13px;
   line-height: 1.8;
-}
-@media (max-width: 900px) {
-  body.guest-mode #visitor .sk-inst-watermark { opacity: .07; }
 }
 
 /* Dyskretny podpis autora w lewej kolumnie stopki */
