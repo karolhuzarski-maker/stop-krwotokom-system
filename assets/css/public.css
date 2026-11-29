@@ -891,6 +891,17 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
 #visitor .sk-footer-author details { margin-top: 3px; }
 #visitor .sk-footer-author summary { display: inline-block; cursor: pointer; list-style: none; color: #fff; font-size: 13px; font-weight: 650; line-height: 1.6; text-decoration: underline; text-decoration-color: #929798; text-underline-offset: 3px; }
 #visitor .sk-footer-author summary::-webkit-details-marker { display: none; }
+
+/* Ostrzeżenie o końcu sesji wyłącznie w panelu instruktora. */
+.sk-session-notice { position: fixed; right: 20px; bottom: 20px; z-index: 11; width: min(350px, calc(100vw - 32px)); padding: 18px; border: 1px solid #dedbd7; border-top: 3px solid #963032; border-radius: 9px; background: #fff; color: #25282b; box-shadow: 0 14px 38px rgba(15, 20, 24, .2); }
+.sk-session-notice[hidden], .sk-session-notice button[hidden] { display: none; }
+.sk-session-notice strong { display: block; font-size: 15px; line-height: 1.4; }
+.sk-session-notice p { margin: 7px 0 15px; color: #596063; font-size: 12px; line-height: 1.6; }
+.sk-session-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sk-session-actions button { min-height: 39px; padding: 8px 11px; border: 1px solid #963032; border-radius: 5px; background: #963032; color: #fff; font-size: 12px; font-weight: 650; }
+.sk-session-actions .sk-session-logout { border-color: #d6d3ce; background: #fff; color: #25282b; }
+.sk-session-actions button:focus-visible { outline: 2px solid #963032; outline-offset: 2px; }
+@media (max-width: 640px) { .sk-session-notice { right: 16px; bottom: 16px; left: 16px; width: auto; } }
 #visitor .sk-footer-author summary::after { content: " +"; color: #c8cbcc; text-decoration: none; }
 #visitor .sk-footer-author details[open] summary::after { content: " −"; }
 #visitor .sk-footer-author summary:hover, #visitor .sk-footer-author summary:focus-visible { color: #fff; text-decoration-color: #fff; }

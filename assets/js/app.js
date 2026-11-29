@@ -808,9 +808,44 @@ document.getElementById('mainPublicNav')?.addEventListener('click', event => {
 window.addEventListener('hashchange', syncRouteFromAddress);
 window.addEventListener('sk:access', () => {
   if (!document.body.classList.contains('guest-mode')) {
+    if (!isSignedIn(getAuthState())) closeModal();
     nav(); updatePortalChrome(); draw();
   }
 });
+function mountSessionNotice() {
+  const notice = document.createElement('aside');
+  notice.className = 'sk-session-notice';
+  notice.setAttribute('role', 'status');
+  notice.setAttribute('aria-live', 'polite');
+  notice.hidden = true;
+  notice.innerHTML = '<strong></strong><p></p><div class="sk-session-actions">' +
+    '<button type="button" class="sk-session-keep">Pozostań zalogowany</button>' +
+    '<button type="button" class="sk-session-logout">Wyloguj teraz</button></div>';
+  document.body.appendChild(notice);
+  const title = notice.querySelector('strong');
+  const message = notice.querySelector('p');
+  const keep = notice.querySelector('.sk-session-keep');
+  function update() {
+    const timing = window.SKAuth?.getSessionTiming();
+    notice.hidden = !timing?.warning || document.body.classList.contains('guest-mode');
+    if (notice.hidden) return;
+    if (timing.reason === 'maximum') {
+      title.textContent = 'Sesja kończy się po 24 godzinach';
+      message.textContent = 'Zapisz zmiany. W ciągu 5 minut trzeba będzie zalogować się ponownie.';
+      keep.hidden = true;
+    } else {
+      title.textContent = 'Niedługo nastąpi wylogowanie';
+      message.textContent = 'Brak aktywności. Sesja wygaśnie w ciągu 5 minut.';
+      keep.hidden = false;
+    }
+  }
+  keep.addEventListener('click', () => { window.SKAuth.extendSession(); update(); });
+  notice.querySelector('.sk-session-logout').addEventListener('click', logoutAccount);
+  window.addEventListener('sk:session-timing', update);
+  window.addEventListener('sk:access', update);
+  update();
+}
+mountSessionNotice();
 if (window.SKAuth?.isConfigured()) window.SKAuth.init().catch(() => {});
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && window.SKAuth?.isConfigured()) window.SKAuth.refresh();

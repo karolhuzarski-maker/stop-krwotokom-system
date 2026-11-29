@@ -7,9 +7,129 @@
   const sdkUrl = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
   const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(config.supabaseUrl || '') &&
     /^sb_publishable_[A-Za-z0-9_-]+$/.test(config.publishableKey || '');
+  const timingKey = 'sks-instructor-session-timing-v1';
+  const idleMs = 60 * 60 * 1000;
+  const maximumMs = 24 * 60 * 60 * 1000;
+  const warningMs = 5 * 60 * 1000;
   let client, initialization, revision = 0;
+  let activeUserId = null, timingMemory = null, timingTimer = null, expiring = false;
   let state = { mode: configured ? 'guest' : 'disabled', email: '', profile: null, isAdmin: false };
   const snapshot = () => ({ mode: state.mode, email: state.email, profile: state.profile && { ...state.profile }, isAdmin: state.isAdmin === true });
+  const now = () => (env.Date || Date).now();
+  function parseTiming(raw) {
+    try {
+      const value = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      return value && typeof value.userId === 'string' && value.userId &&
+        Number.isFinite(value.startedAt) && value.startedAt > 0 &&
+        Number.isFinite(value.lastActivityAt) && value.lastActivityAt >= value.startedAt ? value : null;
+    } catch (_) { return null; }
+  }
+  function readTiming() {
+    try { if (env.localStorage) return parseTiming(env.localStorage.getItem(timingKey)); }
+    catch (_) {}
+    return timingMemory;
+  }
+  function writeTiming(value) {
+    timingMemory = value;
+    try { env.localStorage?.setItem(timingKey, JSON.stringify(value)); } catch (_) {}
+  }
+  function clearTiming() {
+    timingMemory = null;
+    try { env.localStorage?.removeItem(timingKey); } catch (_) {}
+  }
+  function stopTimingTimer() {
+    if (timingTimer != null) env.clearTimeout?.(timingTimer);
+    timingTimer = null;
+  }
+  function timingStatus(value) {
+    const idleEnd = value.lastActivityAt + idleMs;
+    const maximumEnd = value.startedAt + maximumMs;
+    const remainingMs = Math.min(idleEnd, maximumEnd) - now();
+    return { remainingMs: Math.max(0, remainingMs), warning: remainingMs <= warningMs,
+      expired: remainingMs <= 0 || now() < value.startedAt || now() < value.lastActivityAt,
+      reason: maximumEnd <= idleEnd ? 'maximum' : 'idle' };
+  }
+  function getSessionTiming() {
+    if (!activeUserId || (state.mode !== 'active' && state.mode !== 'blocked')) return null;
+    const value = readTiming();
+    return value && value.userId === activeUserId ? timingStatus(value) : null;
+  }
+  function notifyTiming(value) {
+    if (env.dispatchEvent && env.CustomEvent) {
+      env.dispatchEvent(new env.CustomEvent('sk:session-timing', { detail: value }));
+    }
+  }
+  function scheduleTiming() {
+    stopTimingTimer();
+    const status = getSessionTiming();
+    if (!status) {
+      if (activeUserId && (state.mode === 'active' || state.mode === 'blocked')) {
+        void expireSession('idle');
+      } else notifyTiming(null);
+      return;
+    }
+    if (status.expired) { void expireSession(status.reason); return; }
+    notifyTiming(status);
+    const next = status.warning ? status.remainingMs : status.remainingMs - warningMs;
+    timingTimer = env.setTimeout(() => scheduleTiming(), Math.max(1, Math.min(next, 2147483647)));
+  }
+  function rememberTiming(userId) {
+    let value = readTiming();
+    if (!value || value.userId !== userId) {
+      value = { userId, startedAt: now(), lastActivityAt: now() };
+      writeTiming(value);
+    }
+    return timingStatus(value);
+  }
+  function extendSession() {
+    const value = readTiming();
+    if (!value || value.userId !== activeUserId || !getSessionTiming()) return false;
+    const status = timingStatus(value);
+    if (status.expired) { void expireSession(status.reason); return false; }
+    if (status.reason === 'maximum' && status.warning) return false;
+    writeTiming({ ...value, lastActivityAt: now() });
+    scheduleTiming();
+    return true;
+  }
+  function recordActivity() {
+    const value = readTiming();
+    if (!activeUserId || !value || value.userId !== activeUserId) return;
+    const status = timingStatus(value);
+    if (status.expired) { void expireSession(status.reason); return; }
+    if (now() - value.lastActivityAt >= 15000) extendSession();
+  }
+  function bindTimingEvents() {
+    if (!env.document?.addEventListener) return;
+    for (const event of ['pointerdown', 'keydown', 'touchstart', 'scroll']) {
+      env.document.addEventListener(event, recordActivity, { passive: true });
+    }
+    env.document.addEventListener('visibilitychange', () => {
+      if (!env.document.hidden) scheduleTiming();
+    });
+    env.addEventListener?.('pageshow', () => scheduleTiming());
+    env.addEventListener?.('storage', event => {
+      if (event.key !== timingKey) return;
+      timingMemory = parseTiming(event.newValue);
+      if (activeUserId && !event.newValue) {
+        ++revision;
+        activeUserId = null;
+        stopTimingTimer();
+        publish({ mode: 'guest', email: '', profile: null, isAdmin: false });
+      }
+      scheduleTiming();
+    });
+  }
+  async function expireSession(reason) {
+    if (expiring) return snapshot();
+    expiring = true;
+    try {
+      const pending = signOut();
+      if (env.dispatchEvent && env.CustomEvent) {
+        env.dispatchEvent(new env.CustomEvent('sk:session-expired', { detail: { reason } }));
+      }
+      return await pending;
+    } finally { expiring = false; }
+  }
   function publish(next) {
     state = next;
     if (env.dispatchEvent && env.CustomEvent) env.dispatchEvent(new env.CustomEvent('sk:access', { detail: snapshot() }));
@@ -31,12 +151,22 @@
     if (!client) return snapshot();
     const version = ++revision;
     try {
+      const storedTiming = readTiming();
+      if (storedTiming) {
+        const status = timingStatus(storedTiming);
+        if (status.expired) return await expireSession(status.reason);
+      }
       // getUser verifies the session with Auth; no trust in editable local data.
       const { data, error } = await client.auth.getUser();
+      if (version !== revision) return snapshot();
       if (error || !data.user) {
-        if (version !== revision) return snapshot();
+        activeUserId = null;
+        clearTiming();
+        stopTimingTimer();
         return publish({ mode: 'guest', email: '', profile: null, isAdmin: false });
       }
+      const timing = rememberTiming(data.user.id);
+      if (timing.expired) return await expireSession(timing.reason);
       const profileResult = await client.from('instructor_access')
         .select('display_name,instructor_id,enabled,valid_until').eq('user_id', data.user.id).maybeSingle();
       const permission = await client.rpc('portal_has_access');
@@ -44,12 +174,19 @@
       // If the central migration is not yet installed, normal instructor login still works.
       const centralRole = await client.rpc('portal_is_admin');
       if (version !== revision) return snapshot();
+      const latestValue = readTiming();
+      if (!latestValue || latestValue.userId !== data.user.id) return await expireSession('idle');
+      const latestTiming = timingStatus(latestValue);
+      if (latestTiming.expired) return await expireSession(latestTiming.reason);
       if (profileResult.error || permission.error) throw new Error('Nie można potwierdzić uprawnień.');
-      return publish({
+      activeUserId = data.user.id;
+      const result = publish({
         mode: permission.data === true && profileResult.data ? 'active' : 'blocked',
         email: data.user.email || '', profile: profileResult.data || null,
         isAdmin: centralRole.error == null && centralRole.data === true
       });
+      scheduleTiming();
+      return result;
     } catch (_) {
       if (version !== revision) return snapshot();
       return publish({ mode: 'unavailable', email: '', profile: null, isAdmin: false });
@@ -62,7 +199,17 @@
       client = env.supabase.createClient(config.supabaseUrl, config.publishableKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'sks-instructor-session' }
       });
-      client.auth.onAuthStateChange(() => {
+      bindTimingEvents();
+      client.auth.onAuthStateChange(event => {
+        if (event === 'SIGNED_OUT') {
+          ++revision;
+          activeUserId = null;
+          clearTiming();
+          stopTimingTimer();
+          publish({ mode: 'guest', email: '', profile: null, isAdmin: false });
+          notifyTiming(null);
+          return;
+        }
         // Avoid calling Auth methods while the SDK holds its auth-event lock.
         env.setTimeout(() => { refresh(); }, 0);
       });
@@ -78,24 +225,36 @@
     if (!configured) throw new Error('Logowanie nie zostało jeszcze uruchomione.');
     await init();
     if (!client) throw new Error('Usługa kont jest chwilowo niedostępna.');
+    const timing = getSessionTiming();
+    if (activeUserId && (!timing || timing.expired)) {
+      await expireSession(timing?.reason || 'idle');
+      throw new Error('Sesja wygasła. Zaloguj się ponownie.');
+    }
     return client;
   }
   async function signIn(email, password, captchaToken) {
     const api = await requireClient();
-    const { error } = await api.auth.signInWithPassword({
+    const { data, error } = await api.auth.signInWithPassword({
       email: String(email || '').trim(), password,
       options: { captchaToken: captchaToken || undefined }
     });
     if (error) throw new Error('Nie udało się zalogować. Sprawdź dane lub spróbuj ponownie później.');
+    if (data?.user?.id) writeTiming({ userId: data.user.id, startedAt: now(), lastActivityAt: now() });
+    else clearTiming();
     return refresh();
   }
   async function signOut() {
     ++revision;
+    activeUserId = null;
+    stopTimingTimer();
+    clearTiming();
+    const result = publish({ mode: configured ? 'guest' : 'disabled', email: '', profile: null, isAdmin: false });
+    notifyTiming(null);
     if (client) {
-      const { error } = await client.auth.signOut();
-      if (error) throw new Error('Nie udało się wylogować. Spróbuj ponownie.');
+      // Supabase clears this browser first. Other devices stay signed in.
+      try { await client.auth.signOut({ scope: 'local' }); } catch (_) {}
     }
-    return publish({ mode: configured ? 'guest' : 'disabled', email: '', profile: null, isAdmin: false });
+    return result;
   }
   async function listCentralInstructors() {
     if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
@@ -270,7 +429,8 @@
   }
   return Object.freeze({
     isConfigured: () => configured, needsCaptcha: () => Boolean(config.turnstileSiteKey),
-    getState: snapshot, init, refresh, signIn, signOut, setPassword, resetPassword, mountCaptcha, listCentralInstructors,
+    getState: snapshot, getSessionTiming, extendSession, init, refresh, signIn, signOut,
+    setPassword, resetPassword, mountCaptcha, listCentralInstructors,
     listInstructorMaterials, getInstructorMaterialUrl, uploadInstructorMaterials,
     addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listMyCourses, listCentralCourses
   });

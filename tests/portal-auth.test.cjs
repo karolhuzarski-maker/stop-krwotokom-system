@@ -5,6 +5,11 @@ const config = { supabaseUrl: 'https://example-project.supabase.co', publishable
 
 function harness(options = {}) {
   const calls = [];
+  const events = [];
+  const listeners = new Map();
+  const storage = options.storage || new Map();
+  const timers = new Map();
+  let time = options.now || Date.now(), nextTimerId = 1;
   const user = { id: 'user-a', email: 'instructor@example.test' };
   const profile = { instructor_id: 'SKS-I-2026-001', display_name: 'Test', enabled: true, valid_until: '2027-12-31' };
   let currentUser = options.guest ? null : user;
@@ -51,8 +56,8 @@ function harness(options = {}) {
     auth: {
       async getUser() { calls.push(['getUser']); return options.getUser ? options.getUser() : { data: { user: currentUser }, error: null }; },
       onAuthStateChange(handler) { calls.push(['subscribe']); },
-      async signInWithPassword(input) { calls.push(['signIn', input]); return { error: options.signInError || null }; },
-      async signOut() { calls.push(['signOut']); currentUser = null; return { error: null }; },
+      async signInWithPassword(input) { calls.push(['signIn', input]); return { data: { user }, error: options.signInError || null }; },
+      async signOut(settings) { calls.push(['signOut', settings]); currentUser = null; return { error: null }; },
       async updateUser(input) { calls.push(['updateUser', input]); return { error: null }; },
       async resetPasswordForEmail(email, input) { calls.push(['reset', email, input]); return { error: null }; }
     },
@@ -68,10 +73,34 @@ function harness(options = {}) {
   };
   const env = {
     location: { href: 'https://example.test/project/konto.html' },
-    setTimeout() {},
+    Date: { now: () => time },
+    localStorage: {
+      getItem(key) { return storage.get(key) || null; },
+      setItem(key, value) { storage.set(key, value); },
+      removeItem(key) { storage.delete(key); }
+    },
+    document: { addEventListener(name, callback) { listeners.set(name, callback); } },
+    CustomEvent: class { constructor(type, settings) { this.type = type; this.detail = settings.detail; } },
+    dispatchEvent(event) { events.push(event); },
+    addEventListener(name, callback) { listeners.set(name, callback); },
+    setTimeout(callback, delay) { const id = nextTimerId++; timers.set(id, { at: time + delay, callback }); return id; },
+    clearTimeout(id) { timers.delete(id); },
     supabase: { createClient(url, key, settings) { calls.push(['createClient', url, key, settings]); return client; } }
   };
-  return { auth: createAuth(env, options.config || config), calls, profile, client };
+  function advance(milliseconds) {
+    const end = time + milliseconds;
+    while (true) {
+      const due = [...timers].filter(([, timer]) => timer.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+      if (!due) break;
+      time = due[1].at;
+      timers.delete(due[0]);
+      due[1].callback();
+    }
+    time = end;
+  }
+  return { auth: createAuth(env, options.config || config), calls, events, profile, client, storage, advance,
+    jump(milliseconds) { time += milliseconds; },
+    fire(name, detail = {}) { listeners.get(name)?.(detail); } };
 }
 
 test('missing, foreign or privileged configuration never loads an SDK or creates a client', async () => {
@@ -144,6 +173,61 @@ test('an in-flight refresh cannot restore access after sign-out', async () => {
   await pending;
   assert.equal(auth.getState().mode, 'guest');
   assert.equal(auth.getState().profile, null);
+});
+
+test('a token refresh does not count as activity; warning comes at 55 minutes and logout at 60', async () => {
+  const h = harness({ now: 1000000000000 });
+  await h.auth.init();
+  h.advance(55 * 60 * 1000);
+  assert.equal(h.auth.getSessionTiming().warning, true);
+  assert.equal(h.auth.getSessionTiming().reason, 'idle');
+  assert.equal(h.auth.getState().mode, 'active');
+  await h.auth.refresh();
+  h.advance(5 * 60 * 1000);
+  await Promise.resolve();
+  assert.equal(h.auth.getState().mode, 'guest');
+  assert.deepEqual(h.calls.find(call => call[0] === 'signOut'), ['signOut', { scope: 'local' }]);
+  assert.ok(h.events.some(event => event.type === 'sk:session-timing' && event.detail?.warning === true));
+});
+
+test('real activity extends the idle limit, but not the 24-hour maximum', async () => {
+  const h = harness({ now: 1000000000000 });
+  await h.auth.init();
+  h.advance(55 * 60 * 1000);
+  assert.equal(h.auth.getSessionTiming().warning, true);
+  assert.equal(h.auth.extendSession(), true);
+  assert.equal(h.auth.getSessionTiming().warning, false);
+  for (let i = 0; i < 27; i++) {
+    h.advance(50 * 60 * 1000);
+    h.fire('pointerdown');
+    assert.equal(h.auth.getState().mode, 'active');
+  }
+  h.advance(30 * 60 * 1000);
+  assert.equal(h.auth.getSessionTiming().reason, 'maximum');
+  assert.equal(h.auth.getSessionTiming().warning, true);
+  assert.equal(h.auth.extendSession(), false);
+  h.advance(5 * 60 * 1000);
+  await Promise.resolve();
+  assert.equal(h.auth.getState().mode, 'guest');
+});
+
+test('reopening after an idle timeout signs out before private profile queries', async () => {
+  const storage = new Map();
+  await harness({ now: 1000000000000, storage }).auth.init();
+  const reopened = harness({ now: 1000000000000 + 61 * 60 * 1000, storage });
+  assert.equal((await reopened.auth.init()).mode, 'guest');
+  assert.equal(reopened.calls.some(call => call[0] === 'from'), false);
+  assert.deepEqual(reopened.calls.find(call => call[0] === 'signOut'), ['signOut', { scope: 'local' }]);
+});
+
+test('returning to a background tab checks elapsed time even if its timers were paused', async () => {
+  const h = harness({ now: 1000000000000 });
+  await h.auth.init();
+  h.jump(61 * 60 * 1000);
+  h.fire('visibilitychange');
+  await Promise.resolve();
+  assert.equal(h.auth.getState().mode, 'guest');
+  assert.ok(h.calls.some(call => call[0] === 'signOut'));
 });
 
 test('password setup requires twelve characters and a verified invitation session', async () => {
