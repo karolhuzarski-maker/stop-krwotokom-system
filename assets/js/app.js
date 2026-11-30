@@ -770,7 +770,11 @@ function showPanel(tab = 'home', updateAddress = true) {
     if (location.hash !== target) location.hash = target;
   }
 }
-function demoEntry() { showPanel('home'); } // Nazwa zachowana dla istniejących przycisków strony.
+function demoEntry() {
+  setPublicMenu(false);
+  const dialog = document.getElementById('sk-instructor-entry-dialog');
+  if (dialog && !dialog.open) dialog.showModal();
+}
 function backPublic() {
   closeModal();
   setPortalMode(false);
