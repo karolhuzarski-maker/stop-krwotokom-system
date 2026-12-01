@@ -884,6 +884,26 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
   font-size: 13px;
   line-height: 1.8;
 }
+#visitor .sk-inst-layout .sk-inst-shortcut { max-width: 530px; margin-top: 17px; font-size: 13px; line-height: 1.7; }
+#visitor .sk-inst-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
+#visitor .sk-inst-copy .sk-inst-actions .sk-inst-cta { margin-top: 0; }
+#visitor .sk-inst-actions .button { min-height: 45px; }
+#visitor .sk-instructor-path-dialog { box-sizing: border-box; width: min(480px, calc(100vw - 32px)); max-width: none; max-height: min(85vh, 650px); margin: auto; padding: 25px; overflow-y: auto; border: 1px solid var(--sk-line); border-top: 3px solid var(--sk-red); border-radius: 8px; background: #fff; color: var(--sk-ink); box-shadow: 0 24px 70px rgba(15, 20, 24, .22); }
+#visitor .sk-instructor-path-dialog::backdrop { background: rgba(15, 20, 24, .52); }
+#visitor .sk-instructor-path-dialog form { float: right; }
+#visitor .sk-instructor-path-close { width: 30px; height: 30px; border: 0; border-radius: 4px; background: #f4f2f0; color: var(--sk-ink); font-size: 22px; line-height: 1; }
+#visitor .sk-instructor-path-close:focus-visible, #visitor .sk-inst-shortcut-cta:focus-visible { outline: 2px solid var(--sk-red); outline-offset: 3px; }
+#visitor .sk-instructor-path-dialog h3 { margin: 0 30px 15px 0; font-size: 19px; line-height: 1.35; }
+#visitor .sk-instructor-path-dialog p { margin: 0 0 10px; color: #5c6061; font-size: 13px; line-height: 1.6; }
+#visitor .sk-instructor-path-dialog ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin: 0 0 17px; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+#visitor .sk-instructor-path-dialog li::marker { color: var(--sk-red); }
+#visitor .sk-instructor-path-dialog .sk-instructor-path-note { font-size: 12px; }
+#visitor .sk-instructor-path-dialog .sk-instructor-path-contact { margin: 16px 0 0; padding-top: 13px; border-top: 1px solid var(--sk-line); color: var(--sk-ink); }
+#visitor .sk-instructor-path-contact a { color: var(--sk-red); text-underline-offset: 3px; }
+@media (max-width: 480px) {
+  #visitor .sk-inst-actions .button { width: 100%; }
+  #visitor .sk-instructor-path-dialog ul { grid-template-columns: 1fr; }
+}
 
 /* Dyskretny podpis autora w lewej kolumnie stopki */
 #visitor .sk-footer-author { margin-top: 20px; max-width: 350px; }
