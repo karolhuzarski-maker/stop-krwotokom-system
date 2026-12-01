@@ -85,7 +85,7 @@ function drawGuest() {
   }
   if (current === 'verify') {
     v.innerHTML = head('Weryfikacja dokumentów', 'Publiczna weryfikacja będzie dostępna po uruchomieniu rejestru.') +
-      '<section class="card"><h2>Weryfikacja certyfikatów</h2><p>Rejestr nie jest jeszcze aktywny. W sprawie potwierdzenia uprawnień skontaktuj się z organizatorem.</p><p style="margin-top:16px"><a class="button secondary" href="mailto:stop@h-core.edu.pl">Kontakt</a></p></section>';
+      '<section class="card"><h2>Weryfikacja certyfikatów</h2><p>Rejestr nie jest jeszcze aktywny. W sprawie potwierdzenia uprawnień skontaktuj się z organizatorem.</p><p style="margin-top:16px"><button class="button secondary" type="button" onclick="showContact()">Kontakt</button></p></section>';
     return;
   }
   if (current === 'home') {
@@ -101,7 +101,7 @@ function drawGuest() {
     '<p>Do korzystania z portalu potrzebne jest konto aktywowane przez organizatora STOP KRWOTOKOM SYSTEM.</p>' +
     '<div class="inline-actions" style="margin-top:20px">' +
     '<a class="button" href="konto.html">Zaloguj się</a>' +
-    '<a class="button secondary" href="mailto:stop@h-core.edu.pl">Zapytaj o dostęp</a></div></section>';
+    '<button class="button secondary" type="button" onclick="showContact()">Zapytaj o dostęp</button></div></section>';
 }
 
 
@@ -731,7 +731,7 @@ function authPrompt() {
     '<a class="button" href="konto.html">Zaloguj się</a></div>' +
     '<div class="access-choice"><h3>Potrzebujesz dostępu?</h3>' +
     '<p>Skontaktuj się z organizatorem programu.</p>' +
-    '<a class="button secondary" href="mailto:stop@h-core.edu.pl">Napisz wiadomość</a></div></div>');
+    '<button class="button secondary" type="button" onclick="showContact()">Pokaż kontakt</button></div></div>');
 }
 async function logoutAccount() {
   try { await window.SKAuth.signOut(); }
@@ -748,6 +748,23 @@ function setPublicMenu(open) {
 }
 function togglePublicMenu() {
   setPublicMenu(!document.getElementById('mainPublicNav')?.classList.contains('open'));
+}
+function showContact() {
+  closeModal();
+  setPublicMenu(false);
+  const dialog = document.getElementById('sk-contact-dialog');
+  document.getElementById('sk-contact-status').textContent = '';
+  if (dialog && !dialog.open) dialog.showModal();
+}
+async function copyContactEmail() {
+  const email = document.getElementById('sk-contact-email').textContent.trim();
+  const status = document.getElementById('sk-contact-status');
+  try {
+    await navigator.clipboard.writeText(email);
+    status.textContent = 'Skopiowano adres e-mail.';
+  } catch (_) {
+    status.textContent = 'Zaznacz adres i skopiuj go ręcznie.';
+  }
 }
 function scrollPublic(id) {
   setPublicMenu(false);
@@ -797,7 +814,7 @@ function showCentreInfo() {
   modal('Ośrodki licencjonowane STOP KRWOTOKOM SYSTEM',
     '<p>Ośrodek potrzebuje minimum dwóch autoryzowanych instruktorów, w tym ratownika medycznego i ratownika KPP. Koordynatorem merytorycznym jest ratownik medyczny będący instruktorem SKS.</p>' +
     '<p>Po zatwierdzeniu ośrodek otrzymuje własny identyfikator i może stosować swoje oznaczenie obok marki systemu na dokumentach.</p>' +
-    '<p style="margin-top:14px"><a class="button secondary" href="mailto:stop@h-core.edu.pl">Zapytaj o licencję ośrodka</a></p>');
+    '<p style="margin-top:14px"><button class="button secondary" type="button" onclick="showContact()">Zapytaj o licencję ośrodka</button></p>');
 }
 
 document.getElementById('modal').addEventListener('click', event => {
