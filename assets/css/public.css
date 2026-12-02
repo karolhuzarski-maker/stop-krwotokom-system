@@ -499,15 +499,20 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
 #visitor .sk-aside-photo img { display: block; width: 100%; height: auto; object-fit: contain; }
 #visitor .sk-inst-aside b { display: block; margin-bottom: 12px; font-size: 18px; font-weight: 650; line-height: 1.4; letter-spacing: -.015em; }
 #visitor .sk-inst-aside .button { margin-top: 20px; }
-#visitor .sk-instructor-id { width: min(100%, 205px); margin: 27px 0 0; }
-#visitor .sk-instructor-id figcaption { margin-bottom: 10px; color: var(--sk-muted); font-size: 10px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+#visitor .sk-instructor-id { width: 100%; min-width: 0; margin: 0; }
+#visitor .sk-instructor-id figcaption { display: flex; flex-direction: column; gap: 5px; min-height: 43px; margin-bottom: 10px; line-height: 1.3; }
+#visitor .sk-instructor-id figcaption strong { color: var(--sk-ink); font-size: 11px; font-weight: 750; letter-spacing: .1em; }
+#visitor .sk-instructor-id figcaption small { color: var(--sk-muted); font-size: 10px; font-weight: 550; letter-spacing: .015em; }
 #visitor .sk-instructor-trigger { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 #visitor .sk-instructor-id img { display: block; width: 100%; height: auto; border: 1px solid var(--sk-line); border-radius: 4px; box-shadow: 0 10px 28px rgba(25, 30, 32, .11); transition: box-shadow .2s ease; }
 #visitor .sk-instructor-trigger:hover img { box-shadow: 0 14px 34px rgba(25, 30, 32, .18); }
-#visitor .sk-inst-tools { display: flex; align-items: center; gap: 20px; max-width: 530px; margin-top: 27px; }
-#visitor .sk-inst-tools .sk-instructor-id { flex: 0 0 auto; margin: 0; }
-#visitor .sk-inst-tags { display: flex; flex: 1; flex-wrap: wrap; gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; }
-#visitor .sk-inst-tags li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid #d9d5d1; border-radius: 999px; color: #555b5c; font-size: 12px; font-weight: 600; line-height: 1.3; }
+#visitor .sk-inst-tools { max-width: 530px; margin-top: 30px; }
+#visitor .sk-id-pair-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; max-width: 428px; margin-bottom: 15px; }
+#visitor .sk-id-pair-heading strong { color: var(--sk-ink); font-size: 11px; font-weight: 750; letter-spacing: .11em; }
+#visitor .sk-id-pair-heading span { color: var(--sk-muted); font-size: 11px; }
+#visitor .sk-id-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 205px)); align-items: start; gap: 18px; max-width: 428px; }
+#visitor .sk-inst-tags { display: flex; flex-wrap: wrap; gap: 9px 18px; max-width: 428px; margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--sk-line); list-style: none; }
+#visitor .sk-inst-tags li { display: inline-flex; align-items: center; gap: 7px; color: #555b5c; font-size: 11px; font-weight: 600; line-height: 1.4; }
 #visitor .sk-inst-tags li::before { content: ""; flex: 0 0 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--sk-red); }
 #visitor .sk-control-point { display: block; width: min(100%, 530px); margin-top: 21px; padding: 14px 17px; border: 1px solid var(--sk-line); border-left: 3px solid var(--sk-red); border-radius: 5px; background: #fff; color: var(--sk-ink); text-align: left; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease; }
 #visitor .sk-control-point:hover { border-color: #c9c4bd; border-left-color: var(--sk-red); box-shadow: 0 6px 20px rgba(25, 30, 32, .07); }
@@ -638,9 +643,10 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
   body.guest-mode #visitor .sk-inst-aside { padding: 23px; }
   #visitor .sk-aside-photo { margin: -23px -23px 23px; }
   #visitor .sk-inst-aside b { font-size: 17px; }
-  #visitor .sk-inst-tools { flex-wrap: wrap; align-items: flex-start; gap: 18px; }
-  #visitor .sk-inst-tags { display: flex; flex: 0 0 100%; flex-wrap: wrap; gap: 8px; }
-  #visitor .sk-inst-tags li { padding: 7px 10px; font-size: 11px; }
+  #visitor .sk-id-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #visitor .sk-id-pair-heading { flex-wrap: wrap; gap: 4px 12px; }
+  #visitor .sk-instructor-id figcaption strong { font-size: 10px; }
+  #visitor .sk-instructor-id figcaption small { font-size: 9px; }
   #visitor .sk-footer { flex-direction: column; gap: 30px; }
   #visitor .sk-footer > div:last-child { text-align: left; }
   #visitor .sk-footer-organizer { justify-content: flex-start; }
