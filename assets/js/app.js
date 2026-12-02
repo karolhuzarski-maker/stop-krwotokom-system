@@ -812,8 +812,8 @@ function syncRouteFromAddress() {
 }
 function showCentreInfo() {
   modal('Ośrodki licencjonowane STOP KRWOTOKOM SYSTEM',
-    '<p>Ośrodek potrzebuje minimum dwóch autoryzowanych instruktorów, w tym ratownika medycznego i ratownika KPP. Koordynatorem merytorycznym jest ratownik medyczny będący instruktorem SKS.</p>' +
-    '<p>Po zatwierdzeniu ośrodek otrzymuje własny identyfikator i może stosować swoje oznaczenie obok marki systemu na dokumentach.</p>' +
+    '<p>Uruchamiamy sieć czterech ośrodków licencjonowanych w różnych częściach Polski. Trwa rekrutacja kandydatów do prowadzenia ośrodków.</p>' +
+    '<p>Koordynatorem merytorycznym ośrodka jest ratownik medyczny będący instruktorem systemu. Po zatwierdzeniu ośrodek otrzymuje własny identyfikator i może stosować swoje oznaczenie obok marki systemu na dokumentach.</p>' +
     '<p style="margin-top:14px"><button class="button secondary" type="button" onclick="showContact()">Zapytaj o licencję ośrodka</button></p>');
 }
 
