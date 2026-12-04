@@ -312,7 +312,11 @@ body.guest-mode #visitor .hero-footnote {
   border-radius: 3px;
   background: #fff;
   box-shadow: 0 2px 12px #0000000d;
+  font: inherit;
+  cursor: zoom-in;
 }
+#visitor .sk-ncage-badge:hover { border-color: #c9c6c0; box-shadow: 0 4px 16px #0000001c; }
+#visitor .sk-ncage-badge:focus-visible { outline: 2px solid var(--sk-red); outline-offset: 3px; }
 #visitor .sk-ncage-badge img { display: block; width: auto; height: 85px; max-width: 100%; object-fit: contain; }
 #visitor .sk-ncage-badge span { margin-top: 3px; color: #44474a; font-size: 10px; font-weight: 650; line-height: 1.25; text-align: center; }
 #visitor .sk-ncage-badge strong { font-weight: 850; }
@@ -478,6 +482,8 @@ body.guest-mode #visitor .hero-photo-wrap img.sk-cutout-photo {
 #visitor .sk-certificate-dialog { box-sizing: border-box; width: min(600px, calc(100vw - 28px)); max-width: none; max-height: calc(100dvh - 28px); margin: auto; padding: 10px; border: 1px solid var(--sk-line); border-radius: 6px; background: #fff; box-shadow: 0 24px 70px rgba(15, 20, 24, .28); overflow: auto; }
 #visitor .sk-certificate-gallery .sk-certificate-dialog { width: min(900px, calc(100vw - 28px), calc(141.85dvh - 112px)); }
 #visitor .sk-instructor-dialog { width: min(400px, calc(100vw - 28px)); }
+#visitor .sk-ncage-dialog { width: min(480px, calc(100vw - 28px)); }
+#visitor .sk-ncage-dialog img { width: auto; max-width: 100%; max-height: calc(100dvh - 100px); margin-inline: auto; object-fit: contain; }
 #visitor .sk-certificate-dialog::backdrop { background: rgba(15, 20, 24, .76); }
 #visitor .sk-certificate-dialog form { display: flex; justify-content: flex-end; margin-bottom: 8px; }
 #visitor .sk-certificate-close { min-height: 36px; padding: 5px 9px; border: 0; background: transparent; color: var(--sk-ink); font: inherit; font-size: 12px; cursor: pointer; }
