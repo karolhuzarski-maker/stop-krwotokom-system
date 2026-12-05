@@ -527,7 +527,7 @@ function renderInstructorCredential(state) {
   const nameLen = String(profile.display_name || '').trim().length;
   const artwork = en
     ? 'assets/images/legitymacja-instruktora-miedzynarodowa.png?v=20261204-en-ncage'
-    : 'assets/images/legitymacja-instruktora-wzor.png?v=20261205-clean-pl';
+    : 'assets/images/legitymacja-instruktora-wzor.png?v=20261205-round-pl';
   return '<article id="sk-instructor-id" class="sk-id-paper sk-id-paper-' + (en ? 'en' : 'pl') +
     '" aria-label="' + (en ? 'International Instructor ID' : 'Legitymacja instruktora STOP KRWOTOKOM SYSTEM') + ', format A6">' +
     '<img class="sk-id-artwork" src="' + artwork + '" alt="" aria-hidden="true">' +
