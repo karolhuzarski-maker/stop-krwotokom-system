@@ -1,39 +1,41 @@
-/* SKS — wybrany wariant light tactical A6; grafika dekoracyjna nie zawiera danych osobowych. */
+/* Imienne legitymacje A6 na bazie aktualnych publicznych wzorów PL i EN. */
 .sk-profile-credential{display:grid;grid-template-columns:minmax(0,380px) minmax(270px,1fr);align-items:start;gap:22px;max-width:980px}
 .sk-id-preview-col{min-width:0;max-width:380px}
 .sk-id-paper{position:relative;isolation:isolate;container-type:inline-size;box-sizing:border-box;width:100%;aspect-ratio:1053/1494;overflow:hidden;border-radius:10px;border:1px solid #d4d9dc;background:#f8f9fa;color:#171b20;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 14px 34px rgba(39,37,41,.15)}
 .sk-id-paper *{box-sizing:border-box}
 .sk-id-artwork{display:block;position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
 .sk-id-paper>div,.sk-id-paper>h2{position:absolute;z-index:1}
-.sk-id-sks-logo{left:9.4%;top:5.55%;width:36.8%;height:12.6%;display:flex;align-items:center;justify-content:center}
-.sk-id-sks-logo img{display:block;width:100%;height:100%;object-fit:contain}
-.sk-id-hcore-logo{left:56.2%;top:3.6%;width:32%;height:15.8%;text-align:center;display:flex;align-items:center;flex-direction:column}
-.sk-id-hcore-symbol{display:block;width:100%;height:67%;overflow:hidden;position:relative}
-.sk-id-hcore-symbol img{position:absolute;width:100%;height:auto;top:0;left:0;display:block;filter:brightness(.68) saturate(1.2)}
-.sk-id-hcore-logo>strong{display:block;font-size:4.15cqi;white-space:nowrap;letter-spacing:-.04em;line-height:1;font-weight:900;color:#191b1e;margin-top:-.7cqi}
-.sk-id-hcore-logo>strong em{color:#bd0c1b;font-style:normal}
-.sk-id-hcore-logo>small{font-size:1.68cqi;letter-spacing:.025em;margin-top:1.1cqi;white-space:nowrap;font-weight:850;color:#44474a}
-.sk-id-tagline{top:21.2%;left:11%;right:11%;text-align:center;font-size:2.45cqi;font-weight:800;letter-spacing:.21em;line-height:1.25;white-space:nowrap}
-.sk-id-heading{top:27.6%;left:16.6%;margin:0;color:#fff!important;font-size:6.1cqi!important;line-height:1.045!important;letter-spacing:.01em;font-weight:900!important;text-shadow:0 1px 2px rgba(40,0,0,.2)}
-.sk-id-field{display:flex;flex-direction:column;align-items:flex-start;line-height:1.12}
-.sk-id-field span{display:block;font-size:2.68cqi;letter-spacing:.115em;font-weight:800;color:#4c5258;text-transform:uppercase;white-space:nowrap}
-.sk-id-field strong{display:block;margin-top:1.55cqi;color:#13171b;white-space:normal;overflow-wrap:anywhere;line-height:1.07;letter-spacing:-.028em;font-weight:850;text-shadow:0 .4px .5px rgba(5,5,5,.13)}
-.sk-id-field-name{left:12%;top:42.55%;width:69%}
-.sk-id-field-name strong{font-size:5.65cqi}
-.sk-id-field-name strong.sk-id-name-long{font-size:4.5cqi}
-.sk-id-field-name strong.sk-id-name-very-long{font-size:3.65cqi}
-.sk-id-field-number{left:12%;top:54.8%;width:79%}
-.sk-id-field-number strong{font-size:5.46cqi;letter-spacing:-.012em}
-.sk-id-field-expiry{left:12%;top:66.9%;width:41%}
-.sk-id-field-expiry strong{font-size:5.25cqi;white-space:nowrap}
-.sk-id-field-status{left:59%;top:66.9%;width:33%}
-.sk-id-field-status .sk-id-status-pill{display:inline-flex;align-items:center;justify-content:center;margin-top:1.55cqi;min-height:6cqi;padding:1.2cqi 3cqi;border:1px solid #b0dcbb;border-radius:99px;background:linear-gradient(180deg,#ebfff0,#b6ebbb);box-shadow:inset 0 1px 1px rgba(255,255,255,.75),0 1px 1px rgba(5,40,9,.10);color:#075b22;text-shadow:none;font-weight:900;font-size:4.15cqi;letter-spacing:.03em;white-space:nowrap}
-.sk-id-inactive .sk-id-status-pill{border-color:#e7a6ae;background:linear-gradient(180deg,#fff0f0,#ffdbdf);color:#9e1724}
-.sk-id-organizer{left:9%;top:83.9%;width:37%;display:flex;flex-direction:column}
-.sk-id-organizer span{font-size:2.22cqi;font-weight:850;letter-spacing:.13em;color:#383c42}
-.sk-id-organizer strong{font-size:4.34cqi;letter-spacing:-.04em;color:#1b1d20;white-space:nowrap;font-weight:900;margin-top:1.2cqi}
-.sk-id-organizer em{font-style:normal;color:#ba0b19}
-.sk-id-web{left:54%;top:87.45%;width:42%;font-size:2.83cqi;font-weight:780;color:white;text-align:center;letter-spacing:.012em;white-space:nowrap}
+/* Imienne wersje na tym samym tle, co publiczne wzory. Pola zakrywają wyłącznie
+   przykładowe dane i testowe QR; logo i układ graficzny pochodzą ze wzoru. */
+.sk-id-switch{display:flex;gap:8px;margin:0 0 12px}
+.sk-id-switch-button{min-height:40px;padding:8px 14px;border:1px solid #c8cdd0;border-radius:7px;background:#fff;color:#2b3034;font:inherit;font-size:12px;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.sk-id-switch-button[aria-pressed="true"]{border-color:#b30719;background:#b30719;color:#fff}
+.sk-id-switch-button:focus-visible{outline:2px solid #b30719;outline-offset:3px}
+.sk-id-paper-pl{aspect-ratio:828/1167;background:#fbfcfc}
+.sk-id-paper-en{background:#f1f0eb}
+.sk-id-live{display:flex;align-items:center;padding:0 1%;overflow:hidden;background:#fbfcfc;color:#202427;box-shadow:0 0 0 2px #fbfcfc}
+.sk-id-live strong{display:block;width:100%;font-weight:900;line-height:1.04;overflow-wrap:anywhere;text-transform:uppercase}
+.sk-id-a11y-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.sk-id-paper-pl .sk-id-live-name{left:11.4%;top:45.4%;width:77%;height:6.1%}
+.sk-id-paper-pl .sk-id-live-name strong{font-size:5.3cqi}
+.sk-id-paper-pl .sk-id-live-name strong.sk-id-name-long{font-size:4.4cqi}
+.sk-id-paper-pl .sk-id-live-name strong.sk-id-name-very-long{font-size:3.6cqi}
+.sk-id-paper-pl .sk-id-live-number{left:11.4%;top:57.6%;width:78%;height:5.8%}
+.sk-id-paper-pl .sk-id-live-number strong{font-size:4.75cqi}
+.sk-id-paper-pl .sk-id-live-expiry{left:11.4%;top:69.5%;width:41%;height:5.8%}
+.sk-id-paper-pl .sk-id-live-expiry strong{font-size:5.15cqi;white-space:nowrap}
+.sk-id-paper-en .sk-id-live{background:#f1f0eb;box-shadow:0 0 0 2px #f1f0eb;color:#20282b}
+.sk-id-paper-en .sk-id-live-name{left:7.7%;top:34.1%;width:85%;height:7.8%}
+.sk-id-paper-en .sk-id-live-name strong{font-size:7.1cqi}
+.sk-id-paper-en .sk-id-live-name strong.sk-id-name-long{font-size:5.7cqi}
+.sk-id-paper-en .sk-id-live-name strong.sk-id-name-very-long{font-size:4.65cqi}
+.sk-id-paper-en .sk-id-live-number{left:8.2%;top:50.6%;width:82%;height:5.9%}
+.sk-id-paper-en .sk-id-live-number strong{font-size:5.4cqi}
+.sk-id-paper-en .sk-id-live-expiry{left:8.2%;top:63.6%;width:45%;height:5.8%}
+.sk-id-paper-en .sk-id-live-expiry strong{font-size:4.75cqi;white-space:nowrap}
+.sk-id-verification-note{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;font-weight:850;letter-spacing:.08em;color:#626970;background:#fbfcfc;box-shadow:0 0 0 2px #fbfcfc}
+.sk-id-paper-pl .sk-id-verification-note{left:54%;top:63.5%;width:35%;height:7.8%;font-size:2cqi}
+.sk-id-paper-en .sk-id-verification-note{left:56%;top:59.4%;width:38%;height:17.2%;font-size:2cqi;background:#f1f0eb;box-shadow:0 0 0 2px #f1f0eb}
 .sk-id-sidebar-col{display:flex;flex-direction:column;gap:17px;min-width:0}
 .sk-id-sidebar-col>.card{min-width:0}
 .sk-id-action-card h2{margin:8px 0 12px;font-size:20px;line-height:1.3}
@@ -56,6 +58,7 @@ body #sk-instructor-id,body #sk-instructor-id * {visibility:visible!important}
 html,body{margin:0!important;padding:0!important;background:white!important;width:105mm!important;height:148mm!important;overflow:hidden!important}
 body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 body>#visitor,body>.modal-back,.shell .sidebar,.shell .topbar,.sk-id-sidebar-col,.page-head{display:none!important}
+.sk-id-switch{display:none!important}
 body>.shell,.shell .main,.shell .main main,#view,.sk-profile-credential,.sk-id-preview-col{display:block!important;min-width:0!important;min-height:0!important;width:105mm!important;height:148mm!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;box-shadow:none!important}
 .shell .main{flex:none!important}
 .sk-id-paper{width:105mm!important;height:148mm!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;aspect-ratio:auto!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}

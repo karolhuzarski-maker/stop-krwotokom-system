@@ -504,40 +504,38 @@ async function openSKMaterial(fileName) {
 }
 
 
-/* Indywidualna legitymacja: dane wyłącznie z uwierzytelnionego profilu Supabase.
-   A6 jednostronne; brak fikcyjnych QR, podpisów, zdjęć i dat wydania. */
+/* Indywidualne legitymacje na bazie publicznych wzorów PL i EN.
+   A6 jednostronne; bez testowych kodów QR i przykładowych danych ze wzorów. */
+let credentialLanguage = 'pl';
+function selectCredentialLanguage(language) {
+  if (language !== 'pl' && language !== 'en') return;
+  credentialLanguage = language;
+  draw();
+  document.querySelector('.sk-id-switch-button[aria-pressed="true"]')?.focus();
+}
 function renderInstructorCredential(state) {
   const profile = state.profile || {};
   const active = state.mode === 'active';
-  const fullName = mk(profile.display_name || 'Nieuzupełnione dane');
-  const instructorId = mk(profile.instructor_id || 'Numer do nadania');
-  const expiry = profile.valid_until ? mk(dateFormat(profile.valid_until)) : 'Nie ustalono';
-  const status = active ? 'AKTYWNA' : 'NIEAKTYWNA';
+  const en = credentialLanguage === 'en';
+  const fullName = mk(profile.display_name || (en ? 'DETAILS PENDING' : 'DANE DO UZUPEŁNIENIA'));
+  const instructorId = mk(profile.instructor_id || (en ? 'ID PENDING' : 'NUMER DO NADANIA'));
+  const expiry = profile.valid_until
+    ? mk(en
+      ? new Date(profile.valid_until + 'T12:00:00').toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'}).toUpperCase()
+      : dateFormat(profile.valid_until))
+    : (en ? 'NOT SET' : 'NIE USTALONO');
   const nameLen = String(profile.display_name || '').trim().length;
-  return '<article id="sk-instructor-id" class="sk-id-paper ' +
-    (active ? 'sk-id-active' : 'sk-id-inactive') +
-    '" aria-label="Legitymacja instruktora STOP KRWOTOKOM SYSTEM, format A6">' +
-    '<img class="sk-id-artwork" src="assets/images/sks-credential-premium-frame.svg" alt="" aria-hidden="true">' +
-    '<div class="sk-id-sks-logo"><img src="assets/images/logo-stop-krwotokom-system-prosty.webp" alt="STOP KRWOTOKOM SYSTEM"></div>' +
-    '<div class="sk-id-hcore-logo">' +
-      '<div class="sk-id-hcore-symbol"><img src="assets/images/h-core-edu-mark.svg" alt=""></div>' +
-      '<strong>H-CORE <em>EDU</em></strong>' +
-      '<small>CIVIL ORDER RESPONSE EMERGENCY</small>' +
-    '</div>' +
-    '<div class="sk-id-tagline">POLSKI SYSTEM KONTROLI KRWOTOKÓW</div>' +
-    '<h2 class="sk-id-heading">LEGITYMACJA<br>INSTRUKTORA</h2>' +
-    '<div class="sk-id-field sk-id-field-name"><span>INSTRUKTOR</span>' +
-      '<strong class="' + (nameLen > 27 ? 'sk-id-name-very-long' : nameLen > 19 ? 'sk-id-name-long' : '') +
-      '">' + fullName + '</strong></div>' +
-    '<div class="sk-id-field sk-id-field-number"><span>NUMER INSTRUKTORA</span>' +
-      '<strong>' + instructorId + '</strong></div>' +
-    '<div class="sk-id-field sk-id-field-expiry"><span>WAŻNOŚĆ LEGITYMACJI</span>' +
-      '<strong>' + expiry + '</strong></div>' +
-    '<div class="sk-id-field sk-id-field-status"><span>STATUS</span>' +
-      '<strong class="sk-id-status-pill">' + status + '</strong></div>' +
-    '<div class="sk-id-organizer"><span>ORGANIZATOR:</span>' +
-      '<strong>H-CORE <em>EDU</em></strong></div>' +
-    '<div class="sk-id-web">stopkrwotokom-system.pl</div>' +
+  const artwork = en
+    ? 'assets/images/legitymacja-instruktora-miedzynarodowa.png?v=20261204-en-ncage'
+    : 'assets/images/legitymacja-instruktora-wzor.png?v=20261204-qr';
+  return '<article id="sk-instructor-id" class="sk-id-paper sk-id-paper-' + (en ? 'en' : 'pl') +
+    '" aria-label="' + (en ? 'International Instructor ID' : 'Legitymacja instruktora STOP KRWOTOKOM SYSTEM') + ', format A6">' +
+    '<img class="sk-id-artwork" src="' + artwork + '" alt="" aria-hidden="true">' +
+    '<div class="sk-id-live sk-id-live-name"><span class="sk-id-a11y-label">' + (en ? 'Instructor: ' : 'Instruktor: ') + '</span>' +
+      '<strong class="' + (nameLen > 27 ? 'sk-id-name-very-long' : nameLen > 19 ? 'sk-id-name-long' : '') + '">' + fullName + '</strong></div>' +
+    '<div class="sk-id-live sk-id-live-number"><span class="sk-id-a11y-label">' + (en ? 'Instructor ID: ' : 'Numer instruktora: ') + '</span><strong>' + instructorId + '</strong></div>' +
+    '<div class="sk-id-live sk-id-live-expiry"><span class="sk-id-a11y-label">' + (en ? 'Valid until: ' : 'Ważność legitymacji: ') + '</span><strong>' + expiry + '</strong></div>' +
+    '<div class="sk-id-verification-note">' + (en ? 'VERIFY WITH ISSUER' : 'POTWIERDŹ U ORGANIZATORA') + '</div>' +
     '</article>';
 }
 
@@ -569,7 +567,7 @@ async function printInstructorCredential() {
       .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80);
     const previousTitle = document.title;
     const onAfterPrint = () => { document.title = previousTitle; };
-    document.title = 'Legitymacja_Instruktora_SKS_' + (safeName || 'Instruktor');
+    document.title = 'Legitymacja_Instruktora_SKS_' + (safeName || 'Instruktor') + '_' + credentialLanguage.toUpperCase();
     window.addEventListener('afterprint', onAfterPrint, { once: true });
     try {
       window.print();
@@ -652,10 +650,14 @@ function drawConnectedPortal() {
   if (current === 'profile') {
     const hasData = Boolean(profile.instructor_id && profile.display_name && profile.valid_until);
     const printing = active && hasData;
+    const languageSwitch =
+      '<div class="sk-id-switch" role="group" aria-label="Wersja legitymacji">' +
+      '<button class="sk-id-switch-button" type="button" aria-pressed="' + (credentialLanguage === 'pl') + '" onclick="selectCredentialLanguage(\'pl\')">POLSKA</button>' +
+      '<button class="sk-id-switch-button" type="button" aria-pressed="' + (credentialLanguage === 'en') + '" onclick="selectCredentialLanguage(\'en\')">ENGLISH</button></div>';
     const actions =
       '<section class="card sk-id-action-card"><div class="eyebrow">TWOJA LEGITYMACJA</div>' +
-      '<h2>Legitymacja instruktora A6</h2>' +
-      '<p>Dane z Twojego konta w STOP KRWOTOKOM SYSTEM. Numer, nazwisko, status i data ważności aktualizują się automatycznie po zmianie w Supabase.</p>' +
+      '<h2>Legitymacja instruktora A6 · ' + (credentialLanguage === 'en' ? 'EN' : 'PL') + '</h2>' +
+      '<p>Imię i nazwisko, numer oraz data ważności są pobierane z Twojego konta. Wybierz wersję polską lub angielską przed zapisaniem PDF.</p>' +
       '<button id="sk-id-print-button" type="button" class="button sk-id-print" ' +
       (printing ? '' : 'disabled ') +
       'onclick="printInstructorCredential()">Zapisz jako PDF / drukuj A6</button>' +
@@ -677,7 +679,7 @@ function drawConnectedPortal() {
       '<a href="polityka-prywatnosci.html">Polityka prywatności (RODO) ↗</a></div></section>';
     v.innerHTML = head('Mój profil i ID', 'Twoja legitymacja instruktorska i dane autoryzacji.') +
       '<div class="sk-profile-credential">' +
-      '<div class="sk-id-preview-col">' + renderInstructorCredential(state) + '</div>' +
+      '<div class="sk-id-preview-col">' + languageSwitch + renderInstructorCredential(state) + '</div>' +
       '<div class="sk-id-sidebar-col">' + actions + details + documents + '</div></div>';
     return;
   }
