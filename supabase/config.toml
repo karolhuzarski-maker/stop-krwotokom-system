@@ -1,0 +1,5 @@
+project_id = "stop-krwotokom-system"
+
+[functions.sks-autoryzacja]
+# Stripe uses a signed webhook. The candidate endpoint checks the emailed code.
+verify_jwt = false

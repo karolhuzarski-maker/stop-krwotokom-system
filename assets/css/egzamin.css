@@ -1,0 +1,12 @@
+*, *::before, *::after { box-sizing: border-box; }
+.exam { max-width: 720px; margin: 0 auto; }
+.exam .button { border: 1px solid #963032; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.exam h2 { margin: 24px 0 8px; }
+.exam-progress { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding: 8px 12px; margin-bottom: 20px; border-bottom: 2px solid #963032; background: #f7f6f3; font-variant-numeric: tabular-nums; }
+.exam-progress p { margin: 0; }
+.exam fieldset { min-width: 0; margin: 0 0 20px; padding: 10px 12px 12px; border: 1px solid #ddd9d2; border-radius: 6px; }
+.exam legend { max-width: 100%; padding: 0 5px; font-size: 15px; line-height: 1.5; font-weight: 700; }
+.exam fieldset label { display: flex; align-items: flex-start; gap: 10px; padding: 8px; margin: 0; font-size: 14px; line-height: 1.45; font-weight: 400; cursor: pointer; }
+.exam fieldset label:hover { background: #f7f6f3; }
+.exam input[type="radio"] { display: inline-block; flex: 0 0 auto; width: 18px; height: 18px; margin: 2px 0 0; padding: 0; accent-color: #963032; }
+.exam button:disabled { cursor: default; }
