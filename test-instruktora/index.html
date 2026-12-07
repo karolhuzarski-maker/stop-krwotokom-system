@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#963032">
+  <title>Test wiedzy instruktorskiej | STOP KRWOTOKOM SYSTEM</title>
+  <meta name="description" content="Roboczy podgląd testu wiedzy instruktorskiej STOP KRWOTOKOM SYSTEM.">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../assets/css/exam.css">
+  <script type="module" src="../assets/js/exam/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Przejdź do treści</a>
+  <header class="exam-header">
+    <div class="shell-container header-inner">
+      <a class="brand" href="../" aria-label="STOP KRWOTOKOM SYSTEM - strona główna">
+        <span class="brand-crop"><img src="../assets/images/logo-stop-krwotokom-system-20261130.webp" width="1200" height="600" alt="STOP KRWOTOKOM SYSTEM"></span>
+      </a>
+      <div class="header-right"><span class="header-section">ŚCIEŻKA INSTRUKTORSKA / TEST WIEDZY</span><span class="draft-chip">WERSJA ROBOCZA</span></div>
+    </div>
+  </header>
+
+  <main id="content">
+    <p class="storage-warning shell-container" id="storage-warning" role="alert" hidden>Przeglądarka blokuje zapis lokalny. Test działa, ale odświeżenie strony może usunąć odpowiedzi. Użyj standardowego okna przeglądarki.</p>
+    <section class="intro" id="start-screen" aria-labelledby="intro-title">
+      <div class="shell-container intro-grid">
+        <div class="intro-copy">
+          <div class="eyebrow"><span class="eyebrow-square" aria-hidden="true"></span> WERYFIKACJA WIEDZY</div>
+          <h1 id="intro-title">Znasz standard.<br><span>Potrafisz go uczyć.</span></h1>
+          <p class="intro-lead">Test dla kandydatów na instruktorów STOP KRWOTOKOM SYSTEM. Pytania dotyczą rozpoznania zagrożenia, kontroli krwawienia oraz zasad prowadzenia kursu.</p>
+          <div class="metrics" aria-label="Zasady testu">
+            <div><strong>30</strong><span>pytań jednokrotnego wyboru</span></div>
+            <div><strong>45 min</strong><span>od rozpoczęcia testu</span></div>
+            <div><strong>70%</strong><span>próg zaliczenia: 21 odpowiedzi</span></div>
+          </div>
+          <p class="intro-detail">Możesz wracać do pytań. Odpowiedzi zapisują się w tej przeglądarce. Po upływie czasu test kończy się automatycznie, również po zamknięciu i ponownym otwarciu strony.</p>
+          <div class="intro-actions"><button class="primary-button" id="start-button" type="button" disabled>Rozpocznij test</button></div>
+          <p class="intro-note" id="resume-note" hidden>Masz rozpoczęty test. Czas biegnie także wtedy, gdy karta jest zamknięta.</p>
+        </div>
+        <div class="intro-visual" aria-hidden="true">
+          <img src="../assets/images/hero-szkolenie.webp" alt="" width="1280" height="730" decoding="async">
+          <div class="visual-label"><small>STOP KRWOTOKOM SYSTEM</small><strong>ROZPOZNAJ.<br> DZIAŁAJ.<br> SPRAWDŹ SKUTECZNOŚĆ.</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="exam" id="exam-screen" aria-labelledby="question-title" hidden>
+      <div class="shell-container">
+        <div class="exam-strip"><span>TEST WIEDZY INSTRUKTORSKIEJ</span><div class="timer-wrap"><span>POZOSTAŁO</span><strong id="timer" role="timer" aria-label="Pozostały czas">45:00</strong></div></div>
+        <div class="progress-track" role="progressbar" aria-label="Udzielone odpowiedzi" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="progress-track"><span id="progress-fill"></span></div>
+        <div class="exam-grid">
+          <div class="question-card" id="question-card">
+            <div class="question-top"><span class="question-category" id="question-category"></span><span class="question-count" id="question-count"></span></div>
+            <h2 id="question-title" tabindex="-1"></h2>
+            <figure class="question-image" id="question-image" hidden><img id="question-photo" src="" alt="" decoding="async" loading="lazy"><figcaption>Zdjęcie z ćwiczeń STOP KRWOTOKOM SYSTEM</figcaption></figure>
+            <fieldset class="answer-group" id="answer-group"><legend>Wybierz jedną odpowiedź</legend><div id="options"></div></fieldset>
+            <div class="question-footer"><button class="secondary-button" id="previous-button" type="button">Poprzednie</button><button class="primary-button" id="next-button" type="button">Następne pytanie</button></div>
+          </div>
+          <aside class="navigator" aria-label="Nawigacja po pytaniach">
+            <div class="navigator-title"><strong>Twoje odpowiedzi</strong><span id="answered-count">0 / 30</span></div>
+            <p>Wybierz numer, aby wrócić do pytania.</p>
+            <div class="question-map" id="question-map"></div>
+            <div class="map-key"><span><i class="key-answered"></i> Udzielono odpowiedzi</span><span><i class="key-current"></i> Bieżące pytanie</span></div>
+            <button class="review-link" id="review-button" type="button">Przejdź do podsumowania</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="review" id="review-screen" aria-labelledby="review-title" hidden>
+      <div class="shell-container review-layout">
+        <div class="review-top"><div class="eyebrow"><span class="eyebrow-square" aria-hidden="true"></span> PODSUMOWANIE</div><div class="timer-wrap"><span>POZOSTAŁO</span><strong id="review-timer" role="timer" aria-label="Pozostały czas">45:00</strong></div></div>
+        <h2 id="review-title" tabindex="-1">Sprawdź odpowiedzi przed zakończeniem.</h2>
+        <p id="review-message"></p>
+        <div class="review-map" id="review-map" aria-label="Pytania do przejrzenia"></div>
+        <div class="review-actions"><button class="secondary-button" id="back-button" type="button">Wróć do pytań</button><button class="primary-button" id="submit-button" type="button">Zakończ i zobacz wynik</button></div>
+      </div>
+    </section>
+
+    <section class="result" id="result-screen" aria-labelledby="result-title" hidden>
+      <div class="shell-container result-layout">
+        <div class="eyebrow"><span class="eyebrow-square" aria-hidden="true"></span> WYNIK TESTU</div>
+        <div class="result-panel" id="result-panel">
+          <div><span class="result-status" id="result-status"></span><h2 id="result-title" tabindex="-1"></h2><p id="result-detail"></p></div>
+          <div class="result-score"><strong id="result-number"></strong><span id="result-percent"></span></div>
+        </div>
+        <p class="result-warning">To podgląd techniczny. Wynik jest zapisany wyłącznie w Twojej przeglądarce. Nie stanowi potwierdzenia zdania oficjalnego egzaminu ani nie nadaje uprawnień instruktorskich.</p>
+        <div class="result-actions"><a class="secondary-button" href="../">Wróć do strony głównej</a><button class="primary-button" id="retry-button" type="button">Rozpocznij nową próbę roboczą</button></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="exam-footer"><div class="shell-container"><span>STOP KRWOTOKOM SYSTEM / H-CORE EDU</span><span>Roboczy test wiedzy instruktorskiej</span></div></footer>
+  <dialog id="submit-dialog" aria-labelledby="submit-dialog-title">
+    <h2 id="submit-dialog-title">Zakończyć test?</h2>
+    <p id="submit-dialog-description"></p>
+    <div class="dialog-actions"><button class="secondary-button" id="cancel-submit" type="button">Wróć do testu</button><button class="primary-button" id="confirm-submit" type="button">Tak, zakończ</button></div>
+  </dialog>
+  <p class="sr-only" role="status" aria-live="polite" id="exam-announcement"></p>
+</body>
+</html>

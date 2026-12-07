@@ -5,6 +5,6 @@
   "description": "Strona publiczna i portal instruktora STOP KRWOTOKOM SYSTEM",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "check": "node --check assets/js/app.js && node --check assets/js/portal-auth.js && node --check assets/js/account.js && node --check assets/js/portal-config.js"
+    "check": "node --check assets/js/app.js && node --check assets/js/portal-auth.js && node --check assets/js/account.js && node --check assets/js/portal-config.js && node --check assets/js/exam/app.mjs && node --check assets/js/exam/engine.mjs && node --check assets/js/exam/questions.mjs"
   }
 }
