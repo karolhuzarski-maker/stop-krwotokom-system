@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex,nofollow"/>
+  <meta name="referrer" content="no-referrer"/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co http://127.0.0.1:54321 http://localhost:54321; base-uri 'none'; form-action 'none'"/>
+  <title>Test autoryzacyjny | Stop Krwotokom System</title>
+  <link rel="icon" href="favicon.ico"/>
+  <link rel="stylesheet" href="assets/css/account.css"/>
+  <link rel="stylesheet" href="assets/css/egzamin.css"/>
+  <script defer src="assets/js/portal-config.js"></script>
+  <script defer src="assets/js/egzamin.js?v=20261208-zapis"></script>
+</head>
+<body class="account-page">
+  <main class="account-card exam">
+    <a href="./" aria-label="Strona główna Stop Krwotokom System"><img class="account-logo" src="assets/images/logo-stop-krwotokom-system-20261130.webp" width="1200" height="600" alt="Stop Krwotokom System"/></a>
+    <h1>Test autoryzacyjny</h1>
+    <p id="exam-message" class="account-message" role="status" hidden></p>
+    <form id="exam-code-form" hidden>
+      <label for="exam-code">8-cyfrowy kod z wiadomości e-mail</label>
+      <input id="exam-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required/>
+      <button class="button" type="submit">Otwórz zaproszenie</button>
+    </form>
+    <section id="exam-intro" hidden>
+      <p>Test ma 30 pytań. Do zaliczenia potrzeba 21 poprawnych odpowiedzi (70%). Limit 45 minut ruszy po kliknięciu przycisku.</p>
+      <button class="button" id="exam-start" type="button">Rozpocznij test</button>
+    </section>
+    <form id="exam-form" hidden>
+      <div class="exam-progress">
+        <p>Odpowiedzi <span id="exam-answered">0/30</span></p>
+        <p>Pozostały czas <strong id="exam-clock" role="timer">45:00</strong></p>
+      </div>
+      <div id="exam-questions"></div>
+      <p id="exam-save-status" role="status"></p>
+      <button class="button" id="exam-submit" type="submit">Zakończ i wyślij test</button>
+      <button class="button" id="exam-retry-result" type="button" hidden>Sprawdź wynik</button>
+    </form>
+    <section id="exam-result" hidden>
+      <h2 tabindex="-1" id="exam-result-title"></h2>
+      <p id="exam-result-score"></p>
+      <p id="exam-result-note"></p>
+    </section>
+    <div class="account-help"><a href="mailto:stop@h-core.edu.pl">Kontakt z organizatorem</a> · <a href="polityka-prywatnosci.html">Polityka prywatności</a></div>
+    <noscript><p>Włącz JavaScript, aby otworzyć test.</p></noscript>
+  </main>
+</body>
+</html>

@@ -1,0 +1,254 @@
+(() => {
+  'use strict';
+
+  const byId = id => document.getElementById(id);
+  const invitation = window.location.hash.slice(1);
+  const config = window.SK_PORTAL_CONFIG;
+  const codeForm = byId('exam-code-form');
+  const codeInput = byId('exam-code');
+  const intro = byId('exam-intro');
+  const start = byId('exam-start');
+  const exam = byId('exam-form');
+  const questions = byId('exam-questions');
+  const submit = byId('exam-submit');
+  const retryResult = byId('exam-retry-result');
+  const saveStatus = byId('exam-save-status');
+  const result = byId('exam-result');
+  let code = '';
+  let answers = {};
+  let editorId = null;
+  let revision = 0;
+  let savedRevision = 0;
+  let clock = null;
+  let expiresAt = 0;
+  let ending = false;
+  let saving = false;
+  let saveTimer = null;
+
+  function showMessage(message) {
+    const notice = byId('exam-message');
+    notice.textContent = message;
+    notice.hidden = !message;
+  }
+
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(invitation)) {
+    showMessage('Otwórz indywidualny link przesłany po wpłacie.');
+    return;
+  }
+  if (!config?.supabaseUrl) {
+    showMessage('Test jest chwilowo niedostępny. Skontaktuj się z organizatorem.');
+    return;
+  }
+
+  const endpoint = new URL('/functions/v1/sks-autoryzacja/test', config.supabaseUrl);
+
+  async function request(action, draft = {}, version = 0, editor = null, keepalive = false) {
+    const sentAt = performance.now();
+    const response = await fetch(endpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: invitation, code, action, answers: draft, revision: version, editorId: editor }),
+      signal: AbortSignal.timeout(12000), keepalive
+    });
+    if (!response.ok) throw new Error('test_request_failed');
+    const state = await response.json();
+    return { state, observedAt: (sentAt + performance.now()) / 2 };
+  }
+
+  function updateProgress() {
+    byId('exam-answered').textContent = `${Object.keys(answers).length}/30`;
+  }
+
+  function renderQuestions(items) {
+    const list = document.createDocumentFragment();
+    items.forEach((question, index) => {
+      const field = document.createElement('fieldset');
+      const title = document.createElement('legend');
+      title.textContent = `${index + 1}. ${question.prompt}`;
+      field.append(title);
+      question.choices.forEach((choice, position) => {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `question-${question.id}`;
+        input.value = String(position + 1);
+        input.checked = answers[question.id] === position + 1;
+        input.addEventListener('change', () => {
+          if (ending || performance.now() >= expiresAt) return;
+          answers[question.id] = Number(input.value);
+          revision += 1;
+          updateProgress();
+          saveStatus.textContent = 'Zapisuję odpowiedzi…';
+          scheduleSave();
+        });
+        const caption = document.createElement('span');
+        caption.textContent = choice;
+        label.append(input, caption);
+        field.append(label);
+      });
+      list.append(field);
+    });
+    questions.replaceChildren(list);
+  }
+
+  function setExamDisabled(disabled) {
+    submit.disabled = disabled;
+    for (const field of questions.querySelectorAll('fieldset')) field.disabled = disabled;
+  }
+
+  function tick() {
+    const seconds = Math.max(0, Math.ceil((expiresAt - performance.now()) / 1000));
+    byId('exam-clock').textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    if (seconds === 0 && !ending && retryResult.hidden) finishExam('status');
+  }
+
+  function stopEditing() {
+    editorId = null;
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    clearInterval(clock);
+    code = '';
+    exam.hidden = true;
+  }
+
+  function showState({ state, observedAt }) {
+    if (['invalid', 'locked', 'reopened'].includes(state.status)) {
+      stopEditing();
+      codeForm.hidden = false;
+      intro.hidden = true;
+      const notice = {
+        invalid: 'Sprawdź indywidualny link i kod w wiadomości e-mail.',
+        locked: 'Zbyt wiele prób wpisania kodu. Spróbuj ponownie za 15 minut.',
+        reopened: 'Test otwarto w innym oknie. Wpisz kod, aby kontynuować tutaj.'
+      };
+      showMessage(notice[state.status]);
+      return;
+    }
+    if (state.status === 'unavailable') {
+      showMessage('Test jest chwilowo niedostępny. Skontaktuj się z organizatorem.');
+      return;
+    }
+    codeForm.hidden = true;
+
+    if (state.status === 'ready') {
+      showMessage('');
+      intro.hidden = false;
+      start.focus();
+    } else if (state.status === 'active') {
+      if (state.editor_id) {
+        editorId = state.editor_id;
+        answers = state.answers;
+        revision = state.revision;
+        savedRevision = state.revision;
+        renderQuestions(state.questions);
+        updateProgress();
+        showMessage('');
+        intro.hidden = true;
+        exam.hidden = false;
+        retryResult.hidden = true;
+        setExamDisabled(false);
+        saveStatus.textContent = Object.keys(answers).length ? 'Wczytano zapisane odpowiedzi.' : '';
+      }
+      savedRevision = Math.max(savedRevision, state.revision);
+      expiresAt = observedAt + Date.parse(state.deadline) - Date.parse(state.server_time);
+      clearInterval(clock);
+      clock = setInterval(tick, 250);
+      tick();
+    } else if (state.status === 'finished') {
+      stopEditing();
+      codeInput.value = '';
+      showMessage('');
+      intro.hidden = true;
+      result.hidden = false;
+      const title = byId('exam-result-title');
+      title.textContent = state.passed ? 'Test zaliczony' : 'Test niezaliczony';
+      byId('exam-result-score').textContent = `Wynik ${state.score}/${state.total} (próg 21/30).`;
+      byId('exam-result-note').textContent = state.passed ? 'Wynik zapisaliśmy przy Twoim zgłoszeniu. Organizator zweryfikuje je przed nadaniem uprawnień.' : 'Wynik zapisaliśmy przy Twoim zgłoszeniu.';
+      title.focus();
+    }
+  }
+
+  async function enter(action, button) {
+    button.disabled = true;
+    showMessage('');
+    try { showState(await request(action)); }
+    catch { showMessage('Nie udało się połączyć. Spróbuj ponownie.'); }
+    finally { button.disabled = false; }
+  }
+
+  function scheduleSave(delay = 250) {
+    if (saveTimer !== null || saving || ending || !editorId || revision <= savedRevision || performance.now() >= expiresAt) return;
+    saveTimer = setTimeout(saveAnswers, delay);
+  }
+
+  async function saveAnswers() {
+    saveTimer = null;
+    if (!editorId || ending || performance.now() >= expiresAt) return;
+    const editor = editorId;
+    saving = true;
+    let delay = 250;
+    try {
+      const response = await request('save', { ...answers }, revision, editor);
+      if (editor === editorId && !ending) {
+        showState(response);
+        if (editorId && savedRevision >= revision) saveStatus.textContent = 'Odpowiedzi zapisane.';
+      }
+    } catch {
+      delay = 2000;
+      if (editor === editorId && !ending) saveStatus.textContent = 'Zapis się nie udał. Ponawiam połączenie…';
+    } finally {
+      saving = false;
+      scheduleSave(delay);
+    }
+  }
+
+  async function finishExam(action) {
+    if (ending || !editorId) return;
+    ending = true;
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    retryResult.hidden = true;
+    setExamDisabled(true);
+    const submitAnswers = action === 'submit';
+    const version = submitAnswers ? ++revision : revision;
+    saveStatus.textContent = submitAnswers ? 'Wysyłam test…' : 'Sprawdzam stan testu…';
+    try {
+      // The final snapshot goes straight to the server while earlier saves may still be in flight.
+      showState(await request(action, submitAnswers ? { ...answers } : {}, version, editorId));
+      saveStatus.textContent = '';
+    } catch {
+      saveStatus.textContent = 'Nie udało się połączyć. Spróbuj ponownie.';
+      retryResult.hidden = performance.now() < expiresAt;
+    } finally {
+      ending = false;
+      if (editorId) {
+        setExamDisabled(performance.now() >= expiresAt);
+        scheduleSave();
+      }
+    }
+  }
+
+  codeForm.addEventListener('submit', event => {
+    event.preventDefault();
+    code = codeInput.value.trim();
+    enter('open', codeForm.querySelector('button'));
+  });
+  start.addEventListener('click', () => enter('start', start));
+  exam.addEventListener('submit', event => {
+    event.preventDefault();
+    finishExam('submit');
+  });
+  retryResult.addEventListener('click', () => finishExam('status'));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !editorId || ending) return;
+    const editor = editorId;
+    request('status', {}, revision, editor).then(response => {
+      if (editorId === editor && !ending) showState(response);
+    }).catch(() => {});
+  });
+  window.addEventListener('pagehide', () => {
+    if (editorId && !ending && revision > savedRevision && performance.now() < expiresAt) {
+      request('save', { ...answers }, revision, editorId, true).catch(() => {});
+    }
+  });
+  codeForm.hidden = false;
+})();

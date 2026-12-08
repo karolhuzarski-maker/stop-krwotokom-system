@@ -62,12 +62,14 @@ function harness(options = {}) {
       async resetPasswordForEmail(email, input) { calls.push(['reset', email, input]); return { error: null }; }
     },
     from(table) { calls.push(['from', table]); return query; },
-    async rpc(name) {
-      calls.push(['rpc', name]);
+    async rpc(name, args) {
+      calls.push(args === undefined ? ['rpc', name] : ['rpc', name, args]);
       if (name === 'portal_has_access') return options.permission || { data: true, error: null };
       if (name === 'portal_is_admin') return options.centralPermission || { data: false, error: null };
       if (name === 'portal_admin_list_instructors') return options.centralList || { data: [], error: null };
       if (name === 'portal_admin_list_courses') return options.courseCentralList || { data: [], error: null };
+      if (name === 'portal_admin_list_exam_invitations') return options.examInvitationList || { data: [], error: null };
+      if (name === 'portal_admin_resend_exam_invitation') return options.examResend || { data: true, error: null };
       throw new Error('Unexpected RPC: ' + name);
     }
   };
@@ -261,6 +263,25 @@ test('the browser exposes no signup or privileged administration method', () => 
   assert.equal(Object.isFrozen(auth), true);
 });
 
+
+test('only an administrator can read or queue email for existing exam invitations', async () => {
+  const id = '77095af8-ba67-46ef-a652-67d54dcfb43e';
+  const ordinary = harness();
+  await ordinary.auth.init();
+  await assert.rejects(ordinary.auth.listCentralExamInvitations(), /Brak uprawnień/);
+  await assert.rejects(ordinary.auth.resendExamInvitation(id), /Brak uprawnień/);
+  assert.equal(ordinary.calls.some(call => call[1]?.startsWith?.('portal_admin_')), false);
+
+  const admin = harness({ centralPermission: { data: true, error: null }, examResend: { data: false, error: null } });
+  await admin.auth.init();
+  assert.deepEqual(await admin.auth.listCentralExamInvitations(' test@example.test '), []);
+  await assert.rejects(admin.auth.resendExamInvitation('bad-id'), /Nieprawidłowe zaproszenie/);
+  assert.equal(await admin.auth.resendExamInvitation(id), false);
+  assert.deepEqual(admin.calls.filter(call => call[1]?.startsWith?.('portal_admin_')), [
+    ['rpc', 'portal_admin_list_exam_invitations', { p_email: 'test@example.test' }],
+    ['rpc', 'portal_admin_resend_exam_invitation', { p_id: id }]
+  ]);
+});
 
 test('ordinary instructor never receives the Central SKS role', async () => {
   const { auth, calls } = harness();
