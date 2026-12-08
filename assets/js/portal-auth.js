@@ -401,6 +401,23 @@
     if (error || !Array.isArray(data)) throw new Error('Nie udało się pobrać centralnego rejestru szkoleń.');
     return data;
   }
+  async function listCentralExamInvitations(email = '') {
+    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    const api = await requireClient();
+    const { data, error } = await api.rpc('portal_admin_list_exam_invitations', { p_email: String(email).trim().slice(0, 254) });
+    if (error || !Array.isArray(data)) throw new Error('Nie udało się pobrać zaproszeń do testu.');
+    return data;
+  }
+  async function resendExamInvitation(id) {
+    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    if (typeof id !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) {
+      throw new Error('Nieprawidłowe zaproszenie.');
+    }
+    const api = await requireClient();
+    const { data, error } = await api.rpc('portal_admin_resend_exam_invitation', { p_id: id });
+    if (error || typeof data !== 'boolean') throw new Error('Nie udało się ponowić wysyłki.');
+    return data;
+  }
   async function setPassword(password) {
     if (typeof password !== 'string' || password.length < 12) throw new Error('Hasło musi mieć co najmniej 12 znaków.');
     const api = await requireClient();
@@ -432,6 +449,7 @@
     getState: snapshot, getSessionTiming, extendSession, init, refresh, signIn, signOut,
     setPassword, resetPassword, mountCaptcha, listCentralInstructors,
     listInstructorMaterials, getInstructorMaterialUrl, uploadInstructorMaterials,
-    addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listMyCourses, listCentralCourses
+    addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listMyCourses, listCentralCourses,
+    listCentralExamInvitations, resendExamInvitation
   });
 });

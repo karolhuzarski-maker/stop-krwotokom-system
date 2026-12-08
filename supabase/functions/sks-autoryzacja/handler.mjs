@@ -1,7 +1,11 @@
 const encoder = new TextEncoder();
 const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const stripeEvents = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded']);
-const examActions = new Set(['open', 'start', 'save', 'submit']);
+const examActions = new Set(['open', 'start', 'save', 'submit', 'status']);
+const deliveryStates = new Map([
+  ['email.sent', 'accepted'], ['email.delivered', 'delivered'], ['email.delivery_delayed', 'delayed'],
+  ['email.bounced', 'bounced'], ['email.failed', 'failed'], ['email.suppressed', 'suppressed']
+]);
 
 const json = (body, status = 200, headers = {}) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
@@ -41,10 +45,29 @@ export async function deriveExamCode(id, secret) {
   return String(new DataView(mac).getBigUint64(0) % 100000000n).padStart(8, '0');
 }
 
-function matchingCodes(entered, expected) {
+function safeEqual(entered, expected) {
+  if (entered.length !== expected.length) return false;
   let mismatch = 0;
   for (let i = 0; i < expected.length; i++) mismatch |= entered.charCodeAt(i) ^ expected.charCodeAt(i);
   return mismatch === 0;
+}
+
+export async function verifyResendSignature(raw, headers, secret, now) {
+  const id = headers.get('svix-id') ?? '';
+  const timestamp = headers.get('svix-timestamp') ?? '';
+  const signatures = (headers.get('svix-signature') ?? '').split(/\s+/);
+  if (!/^[a-z0-9_-]+$/i.test(id) || !/^\d+$/.test(timestamp) || Math.abs(now / 1000 - Number(timestamp)) > 300) {
+    return false;
+  }
+  const secretBytes = Uint8Array.from(atob(secret.replace(/^whsec_/, '')), char => char.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', secretBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  const payload = encoder.encode(`${id}.${timestamp}.${raw}`);
+  for (const candidate of signatures) {
+    if (!/^v1,[a-z0-9+/]{43}=?$/i.test(candidate)) continue;
+    const signature = Uint8Array.from(atob(candidate.slice(3)), char => char.charCodeAt(0));
+    if (await crypto.subtle.verify('HMAC', key, signature, payload)) return true;
+  }
+  return false;
 }
 
 function examUrl(env) {
@@ -93,26 +116,86 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
     catch { throw new Error(`Invalid Supabase RPC response for ${name}`); }
   }
 
-  async function sendInvitation(invitation) {
-    const url = examUrl(env);
-    url.hash = invitation.id;
-    const code = await deriveExamCode(invitation.id, required(env, 'SKS_EXAM_CODE_SECRET'));
-    const period = invitation.years === 1 ? 'rok' : '3 lata';
-    const result = await fetcher('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${required(env, 'RESEND_API_KEY')}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': `sks-exam-invitation/${invitation.id}`
-      },
-      body: JSON.stringify({
-        from: required(env, 'SKS_EXAM_FROM'), to: [invitation.email],
-        subject: 'Zaproszenie do testu autoryzacyjnego Stop Krwotokom System',
-        text: `Dziękujemy za wpłatę za wariant na ${period}.\n\nTwój link do testu\n${url.href}\n\nKod dostępu\n${code}\n\nTest ma 30 pytań. Na rozwiązanie masz 45 minut od kliknięcia „Rozpocznij test”. Do zaliczenia potrzeba 21 poprawnych odpowiedzi. Wynik zapiszemy przy Twoim zgłoszeniu.\n\nStop Krwotokom System`
-      }),
-      signal: AbortSignal.timeout(6000)
+  async function sendInvitation(job, sender) {
+    const url = new URL(sender.url);
+    url.hash = job.invitation_id;
+    const code = await deriveExamCode(job.invitation_id, sender.codeSecret);
+    const period = job.years === 1 ? 'rok' : '3 lata';
+    let response;
+    let data;
+    try {
+      response = await fetcher('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${sender.key}`,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': `sks-exam-invitation/${job.id}`
+        },
+        body: JSON.stringify({
+          from: sender.from, to: [job.email], tags: [{ name: 'sks_mail_job', value: job.id }],
+          subject: 'Zaproszenie do testu autoryzacyjnego Stop Krwotokom System',
+          text: `Dziękujemy za wpłatę za wariant na ${period}.\n\nTwój link do testu\n${url.href}\n\nKod dostępu\n${code}\n\nTest ma 30 pytań. Na rozwiązanie masz 45 minut od kliknięcia „Rozpocznij test”. Do zaliczenia potrzeba 21 poprawnych odpowiedzi. Wynik zapiszemy przy Twoim zgłoszeniu.\n\nStop Krwotokom System`
+        }),
+        signal: AbortSignal.timeout(6000)
+      });
+      data = await response.json();
+    } catch {
+      if (!response || response.ok) return { outcome: 'retry', error: 'resend_response_unknown' };
+    }
+    if (response.ok) {
+      if (typeof data?.id !== 'string' || !uuidPattern.test(data.id)) return { outcome: 'retry', error: 'resend_response_unknown' };
+      return { outcome: 'accepted', providerId: data.id };
+    }
+    const error = typeof data?.name === 'string' && /^[a-z_]{1,60}$/.test(data.name) ? data.name : `resend_http_${response.status}`;
+    if (response.status === 429 || response.status >= 500 || error === 'concurrent_idempotent_requests') {
+      const retryAfter = response.headers.get('Retry-After');
+      return { outcome: 'retry', error, retryAfter: /^\d+$/.test(retryAfter ?? '') ? Math.min(Number(retryAfter), 86400) : 0 };
+    }
+    return { outcome: response.status === 409 ? 'review' : 'failed', error };
+  }
+
+  async function drainMail(request) {
+    const workerSecret = required(env, 'SKS_EXAM_WORKER_SECRET');
+    if (workerSecret.length < 32) throw new Error('SKS_EXAM_WORKER_SECRET is too short');
+    if (!safeEqual(request.headers.get('X-SKS-Worker-Secret') ?? '', workerSecret)) return json({ error: 'unauthorized' }, 401);
+    const sender = { url: examUrl(env), codeSecret: required(env, 'SKS_EXAM_CODE_SECRET'),
+      from: required(env, 'SKS_EXAM_FROM'), key: required(env, 'RESEND_API_KEY') };
+    if (sender.codeSecret.length < 32) throw new Error('SKS_EXAM_CODE_SECRET is too short');
+    let processed = 0;
+    for (let i = 0; i < 4; i++) {
+      const job = await rpc('sks_claim_exam_email', {});
+      if (!job) break;
+      const result = await sendInvitation(job, sender);
+      await rpc('sks_finish_exam_email', {
+        p_job_id: job.id, p_claim_id: job.claim_id, p_outcome: result.outcome,
+        p_provider_id: result.providerId ?? null, p_error: result.error ?? null, p_retry_after: result.retryAfter ?? 0
+      });
+      processed += 1;
+    }
+    return json({ processed });
+  }
+
+  async function receiveResend(request) {
+    const raw = await request.text();
+    if (raw.length > 1024 * 1024) return json({ error: 'payload_too_large' }, 413);
+    if (!await verifyResendSignature(raw, request.headers, required(env, 'RESEND_WEBHOOK_SECRET'), now())) {
+      return json({ error: 'invalid_signature' }, 400);
+    }
+    let event;
+    try { event = JSON.parse(raw); }
+    catch { return json({ error: 'invalid_payload' }, 400); }
+    const status = deliveryStates.get(event?.type);
+    const providerId = event?.data?.email_id;
+    const jobId = event?.data?.tags?.sks_mail_job;
+    const eventTime = Date.parse(event?.created_at);
+    if (!status || typeof providerId !== 'string' || !uuidPattern.test(providerId) || !Number.isFinite(eventTime)) {
+      return json({ received: true });
+    }
+    await rpc('sks_exam_email_event', {
+      p_job_id: typeof jobId === 'string' && uuidPattern.test(jobId) ? jobId : null,
+      p_provider_id: providerId, p_status: status, p_event_at: new Date(eventTime).toISOString()
     });
-    if (!result.ok) throw new Error(`Invitation sender returned ${result.status}`);
+    return json({ received: true });
   }
 
   async function receiveStripe(request) {
@@ -128,13 +211,9 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
     if (!payment) return json({ received: true });
     if (payment.invalid) return json({ error: 'missing_payment_details' }, 422);
 
-    const invitation = await rpc('sks_register_exam_invitation', {
+    await rpc('sks_register_exam_invitation', {
       p_session: payment.id, p_email: payment.email, p_years: payment.years
     });
-    if (!invitation.sent) {
-      await sendInvitation(invitation);
-      await rpc('sks_mark_exam_invitation_sent', { p_id: invitation.id });
-    }
     return json({ received: true });
   }
 
@@ -153,13 +232,22 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
     const id = input.id.toLowerCase();
     const code = await deriveExamCode(id, required(env, 'SKS_EXAM_CODE_SECRET'));
     const answers = input.answers ?? {};
+    const revision = input.revision ?? 0;
+    const editorId = input.editorId ?? null;
     const selections = Object.entries(answers);
     if (typeof answers !== 'object' || Array.isArray(answers) || selections.length > 30 ||
       selections.some(([question, choice]) => !/^\d{1,19}$/.test(question) || !Number.isInteger(choice) || choice < 1 || choice > 8)) {
       return json({ status: 'invalid' }, 400, headers);
     }
+    if ((editorId !== null && (typeof editorId !== 'string' || !uuidPattern.test(editorId))) ||
+      !Number.isInteger(revision) || revision < 0 || revision > 2147483647 ||
+      (['save', 'submit', 'status'].includes(input.action) && !editorId) ||
+      (['save', 'submit'].includes(input.action) && revision === 0)) {
+      return json({ status: 'invalid' }, 400, headers);
+    }
     return json(await rpc('sks_exam_operation', {
-      p_id: id, p_code_verified: matchingCodes(input.code, code), p_action: input.action, p_answers: answers
+      p_id: id, p_code_verified: safeEqual(input.code, code), p_action: input.action, p_answers: answers,
+      p_revision: revision, p_editor_id: editorId
     }), 200, headers);
   }
 
@@ -168,12 +256,14 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
     try {
       const path = new URL(request.url).pathname;
       if (path.endsWith('/stripe') && request.method === 'POST') return await receiveStripe(request);
+      if (path.endsWith('/resend') && request.method === 'POST') return await receiveResend(request);
+      if (path.endsWith('/mail-worker') && request.method === 'POST') return await drainMail(request);
       if (path.endsWith('/test')) {
         const origin = examUrl(env).origin;
         if (request.headers.get('Origin') !== origin) return json({ error: 'origin_not_allowed' }, 403);
         headers = {
           'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin'
+          'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600', Vary: 'Origin'
         };
         if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
         if (request.method === 'POST') return await candidateExam(request, headers);

@@ -1,0 +1,33 @@
+name: PostgreSQL test autoryzacji SKS
+on:
+  push:
+    branches:
+      - codex/sks-stripe-test
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 3s
+          --health-timeout 2s
+          --health-retries 10
+    steps:
+      - name: Checkout isolated draft commit
+        run: |
+          git init
+          git fetch --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
+      - name: Apply migrations and check PostgreSQL
+        env:
+          PGPASSWORD: local-test-password
+        run: psql -h 127.0.0.1 -U postgres -d postgres -f tests/sks-exam-postgres.sql

@@ -162,6 +162,11 @@ function renderCentralInstructors(rows) {
       '</tr></thead><tbody id="sk-central-list">' + items + '</tbody></table></div>' :
       '<p class="sk-master-empty">Nie ma jeszcze zarejestrowanych instruktorów.</p>') +
     '</section>' +
+    '<section id="sk-central-exam" class="card sk-central-register"><h2>Zaproszenia do testu</h2>' +
+    '<form class="sk-central-search"><label for="sk-central-exam-email">E-mail kandydata</label>' +
+    '<input type="search" id="sk-central-exam-email" maxlength="254">' +
+    '<button class="button secondary" type="submit">Odśwież listę</button></form>' +
+    '<p role="status" id="sk-central-exam-message"></p><div id="sk-central-exam-list"></div></section>' +
     '<div id="sk-central-course-slot"><section class="card sk-course-register"><p>Ładowanie rejestru szkoleń…</p></section></div>' +
     '<div class="sk-central-future"><section class="card"><h2>Ośrodki</h2>' +
     '<p>W kolejnym etapie dołączymy profile i licencje ośrodków szkoleniowych.</p></section>' +
@@ -181,6 +186,7 @@ async function drawCentral(state) {
     if (version !== centralDrawVersion || current !== 'central' || window.SKAuth.getState().isAdmin !== true) return;
     v.innerHTML = head('Centrala SKS', 'Zarządzanie ogólnopolskim systemem instruktorów.') +
       renderCentralInstructors(instructors);
+    drawCentralExamInvitations(version);
     try {
       const courses = await window.SKAuth.listCentralCourses();
       if (version !== centralDrawVersion || current !== 'central' || window.SKAuth.getState().isAdmin !== true) return;
@@ -200,6 +206,70 @@ async function drawCentral(state) {
       '<p>Nie udało się pobrać danych. Upewnij się, że skrypt uprawnień Centrali SKS jest uruchomiony w Supabase.</p>' +
       '<button class="button secondary" type="button" onclick="go(\'central\')" style="margin-top:16px">Spróbuj ponownie</button></section>';
   }
+}
+
+function renderCentralExamRows(rows) {
+  if (!rows.length) return '<p>Brak zaproszeń dla tego adresu.</p>';
+  const mailStatus = {
+    pending: 'W kolejce', sending: 'Wysyłanie', accepted: 'Przyjęty do wysyłki', delayed: 'Opóźniony',
+    delivered: 'Dostarczony', bounced: 'Odbity', suppressed: 'Zablokowany', failed: 'Błąd wysyłki', review: 'Do sprawdzenia'
+  };
+  const items = rows.map(row => '<tr><td>' + mk(row.candidate_email) + '</td><td>' +
+    (row.licence_years === 1 ? '1 rok' : '3 lata') + '</td><td>' + centralDate(row.created_at) + '</td><td>' +
+    mk(mailStatus[row.mail_status] || 'Brak statusu') + '</td><td>' +
+    (row.finished_at ? mk(row.correct_count + '/30') : '—') + '</td><td>' +
+    '<button class="button secondary" type="button" data-exam-invitation="' + mk(row.id) + '"' +
+    (['pending', 'sending'].includes(row.mail_status) ? ' disabled' : '') + '>Wyślij ponownie</button></td></tr>').join('');
+  return '<div class="sk-table-scroll"><table class="table"><thead><tr>' +
+    '<th>E-mail</th><th>Wariant</th><th>Wpłata</th><th>Mail</th><th>Wynik</th><th>Zaproszenie</th>' +
+    '</tr></thead><tbody>' + items + '</tbody></table></div>';
+}
+
+function drawCentralExamInvitations(version) {
+  const section = document.getElementById('sk-central-exam');
+  const email = document.getElementById('sk-central-exam-email');
+  const list = document.getElementById('sk-central-exam-list');
+  const notice = document.getElementById('sk-central-exam-message');
+  const queuedHere = new Set();
+  let listVersion = 0;
+  const active = () => version === centralDrawVersion && current === 'central' && window.SKAuth.getState().isAdmin === true;
+
+  async function load(message = '') {
+    const requestVersion = ++listVersion;
+    notice.textContent = message || 'Ładowanie zaproszeń…';
+    try {
+      const rows = await window.SKAuth.listCentralExamInvitations(email.value);
+      if (!active() || requestVersion !== listVersion) return;
+      list.innerHTML = renderCentralExamRows(rows);
+      notice.textContent = message;
+    } catch (_) {
+      if (!active() || requestVersion !== listVersion) return;
+      list.replaceChildren();
+      notice.textContent = [message, 'Nie udało się pobrać zaproszeń. Spróbuj odświeżyć listę.'].filter(Boolean).join(' ');
+    }
+  }
+
+  section.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (active()) load();
+  });
+  list.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-exam-invitation]');
+    const id = button?.dataset.examInvitation;
+    if (!active() || !id || button.disabled || queuedHere.has(id)) return;
+    queuedHere.add(id);
+    button.disabled = true;
+    try {
+      const queued = await window.SKAuth.resendExamInvitation(id);
+      if (active()) await load(queued ? 'Dodano wysyłkę do kolejki.' : 'Wysyłka już oczekuje lub została zlecona przed chwilą.');
+    } catch (_) {
+      if (active()) notice.textContent = 'Nie udało się ponowić wysyłki.';
+    } finally {
+      queuedHere.delete(id);
+      button.disabled = false;
+    }
+  });
+  load();
 }
 
 
