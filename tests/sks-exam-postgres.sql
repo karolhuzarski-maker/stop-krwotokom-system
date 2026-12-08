@@ -29,6 +29,7 @@ declare
   editing uuid;
   old_editor uuid;
   job jsonb;
+  expired_claim jsonb;
   state jsonb;
   chosen jsonb;
   updated_again boolean;
@@ -65,8 +66,9 @@ begin
   job := public.sks_claim_exam_email();
   update public.sks_exam_email_jobs set first_attempt_at = clock_timestamp() - interval '25 hours',
     available_at = clock_timestamp() - interval '1 minute' where id = (job->>'id')::uuid;
-  if public.sks_claim_exam_email() is not null or
-    (select status from public.sks_exam_email_jobs where id = (job->>'id')::uuid) <> 'review' then
+  expired_claim := public.sks_claim_exam_email();
+  if expired_claim is not null or
+    (select status from public.sks_exam_email_jobs where id = (job->>'id')::uuid) is distinct from 'review' then
     raise exception 'Automatic retries should stop before the provider deduplication window expires';
   end if;
 
