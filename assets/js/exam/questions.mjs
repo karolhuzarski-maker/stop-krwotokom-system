@@ -1,306 +1,369 @@
 /*
- * Wersja robocza pytań do przeglądu merytorycznego przez właściciela programu.
- * Ten plik jest PUBLICZNY w repozytorium i zawiera klucz odpowiedzi. Nie wolno
- * używać go do produkcyjnej certyfikacji bez serwerowej bazy pytań i oceniania.
- * Każde pytanie ma jedną najlepszą odpowiedź, indeksowaną od zera.
+ * Autorskie pytania do roboczego podglądu testu instruktorskiego SKS.
+ * Źródła i uzasadnienia są informacją redakcyjną, nie częścią interfejsu.
+ * PUBLICZNE repozytorium zawiera ten plik i klucz; nie używać go do
+ * certyfikacji przed przeniesieniem pytań i oceniania na serwer.
+ * Wersja pytań: 2; przed użyciem kwalifikacyjnym wymagany przegląd kliniczny.
  */
 export const QUESTION_BANK = Object.freeze([
   {
     id: 'sk-001', category: 'Rozpoznanie i bezpieczeństwo', source: 'SK-03 §4',
-    prompt: 'Po urazie kończyny spodnie szybko nasiąkają krwią. Poszkodowany odpowiada na pytania, ale krew nadal wypływa. Jaką ocenę i pierwsze działanie powinien wskazać kursant?',
+    prompt: 'Po skaleczeniu przedramienia rękaw szybko nasiąka krwią, a pod poszkodowanym tworzy się kałuża. Poszkodowany jest przytomny, lecz nie widać pulsującego strumienia. Jak ocenić sytuację?',
     options: [
-      'Najpierw całkowicie odsłonić kończynę, a dopiero potem ocenić, czy zacząć ucisk.',
-      'Uznać krwawienie za potencjalnie zagrażające życiu i od razu rozpocząć jego kontrolę.',
-      'Najpierw określić rodzaj uszkodzonego naczynia, potem dobrać sposób tamowania.',
-      'Odłożyć ucisk do przyjazdu ZRM, ponieważ poszkodowany pozostaje przytomny.'
-    ], correctIndex: 1
+      'Odłożyć działanie do czasu odsłonięcia i rozpoznania rodzaju uszkodzonego naczynia.',
+      'Uznać, że przytomność wyklucza krwotok wymagający pilnej kontroli.',
+      'Potraktować obraz jako potencjalnie zagrażający życiu i rozpocząć kontrolę krwawienia.',
+      'Najpierw ocenić ciśnienie tętnicze, aby ustalić, czy ucisk jest konieczny.'
+    ],
+    correctIndex: 2,
+    rationale: 'O skali zagrożenia świadczą obfity wypływ i szybkie przesiąkanie odzieży, niezależnie od koloru krwi i przytomności.'
   },
   {
-    id: 'sk-002', category: 'Rozpoznanie i bezpieczeństwo', source: 'SK-03 §4',
-    prompt: 'Kursant chce przed działaniem odróżnić krwawienie żylne od tętniczego na podstawie koloru krwi. Krew intensywnie wypływa i gromadzi się na podłożu. Jak powinien poprowadzić go instruktor?',
+    id: 'sk-002', category: 'Rozpoznanie i bezpieczeństwo', source: 'SK-03 §14',
+    prompt: 'Świadek widzi osobę z mocno krwawiącą nogą w zadymionym pomieszczeniu. Poszkodowany odpowiada i może się poruszać. Jak świadek powinien zacząć pomagać?',
     options: [
-      'Pozwolić mu najpierw sprawdzić kolor przy lepszym oświetleniu, bo od tego zależy rozpoczęcie ucisku.',
-      'Skierować uwagę na skalę i dynamikę krwawienia oraz rozpoczęcie jego kontroli.',
-      'Najpierw zebrać wywiad i oznaczyć klasę wstrząsu, potem zająć się raną.',
-      'Polecić czekać na pomiar ciśnienia, bo obraz krwawienia nie pozwala ocenić zagrożenia.'
-    ], correctIndex: 1
+      'Z bezpiecznego miejsca polecić wyjście ze strefy zagrożenia i ucisk rany, a następnie wezwać pomoc.',
+      'Wejść do zadymionego pomieszczenia, założyć opatrunek i dopiero potem ocenić zagrożenie.',
+      'Pozostać przy wejściu i czekać, nie kierując żadnych działań poszkodowanego.',
+      'Wejść tylko po rękawiczki i wrócić po ich założeniu, niezależnie od rozwoju sytuacji.'
+    ],
+    correctIndex: 0,
+    rationale: 'Bezpieczeństwo dojścia i możliwość samopomocy wyprzedzają bezpośrednie działanie świadka w aktywnym zagrożeniu.'
   },
   {
-    id: 'sk-003', category: 'Rozpoznanie i bezpieczeństwo', source: 'SK-03 §14',
-    prompt: 'Przy poszkodowanym widać intensywne krwawienie, ale dojście prowadzi przez miejsce z aktywnym zagrożeniem. Co należy zrobić przed podejściem?',
+    id: 'sk-003', category: 'Rozpoznanie i bezpieczeństwo', source: 'SK-03 §5, §14',
+    prompt: 'Jesteś sam przy poszkodowanym z obfitym krwawieniem. Miejsce jest bezpieczne, masz telefon i możesz połączyć się w trybie głośnomówiącym. Jak połączyć tamowanie z wezwaniem pomocy?',
     options: [
-      'Podejść natychmiast, bo przy krwotoku bezpieczeństwo ratownika ma mniejsze znaczenie.',
-      'Najpierw ocenić możliwość bezpiecznego podejścia i nie tworzyć kolejnego poszkodowanego.',
-      'Poczekać bez żadnego działania do przyjazdu zespołu ratownictwa.',
-      'Wejść tylko wtedy, gdy są dostępne rękawiczki.'
-    ], correctIndex: 1
+      'Wykonać telefon, kończąc rozmowę przed rozpoczęciem ucisku.',
+      'Utrzymywać ucisk i odłożyć wezwanie pomocy do czasu przyjazdu innego świadka.',
+      'Zająć się wyłącznie fotografowaniem rany, aby opisać ją dyspozytorowi.',
+      'Rozpocząć ucisk i możliwie wcześnie wezwać pomoc w trybie głośnomówiącym.'
+    ],
+    correctIndex: 3,
+    rationale: 'Przy jednym ratowniku dostępny telefon głośnomówiący pozwala równolegle utrzymywać ucisk i uruchomić pomoc.'
   },
   {
-    id: 'sk-004', category: 'Rozpoznanie i bezpieczeństwo', source: 'SK-03 §14',
-    prompt: 'Świadkowie mogą podzielić się zadaniami przy osobie z ciężkim krwotokiem. Która organizacja działania odpowiada standardowi?',
+    id: 'sk-004', category: 'Rozpoznanie i bezpieczeństwo', source: 'SK-03 §4, §12',
+    prompt: 'Po odsłonięciu nogi widać niewielkie sączenie z łydki i obfity wypływ krwi z rany uda. Który uraz wymaga pierwszego działania?',
     options: [
-      'Wszyscy najpierw czekają, aż jedna osoba zakończy rozmowę telefoniczną.',
-      'Jedna osoba uruchamia pomoc medyczną, a druga równolegle kontroluje krwawienie.',
-      'Pomoc można wezwać dopiero po całkowitym zakończeniu opatrunku.',
-      'Zgłoszenie jest niepotrzebne, jeżeli ktoś rozpoczął ucisk.'
-    ], correctIndex: 1
+      'Rana łydki, ponieważ łatwiej ją szybko zaopatrzyć.',
+      'Rana uda, ponieważ odpowiada za intensywne krwawienie.',
+      'Obie rany jednocześnie, po równo rozkładając nacisk dłoni.',
+      'Najpierw żadna; trzeba ustalić czas powstania obu ran.'
+    ],
+    correctIndex: 1,
+    rationale: 'Najpierw kontroluje się źródło ciężkiego krwawienia, po czym ocenia pozostałe obrażenia.'
   },
   {
-    id: 'sk-005', category: 'Rozpoznanie i bezpieczeństwo', source: 'SK-03 §14',
-    prompt: 'Jakiego numeru jako pierwszego wyboru dla nagłego zdarzenia medycznego uczą materiały STOP KRWOTOKOM SYSTEM?',
-    options: ['998, a 999 jest błędny.', '999; numer 112 także jest prawidłową alternatywą.', '112; numer 999 nie jest już używany.', 'Wyłącznie numeru lokalnej izby przyjęć.'],
-    correctIndex: 1
+    id: 'sk-005', category: 'Ucisk i opatrunek', source: 'SK-03 §2.3, §5',
+    prompt: 'Krew intensywnie przesiąka przez nogawkę. W tej chwili nie masz fabrycznej opaski ani nożyczek, ale możesz dotrzeć dłonią do miejsca krwawienia przez spodnie. Co robisz najpierw?',
+    options: [
+      'Rozcinasz lub zsuwasz spodnie przed rozpoczęciem jakiegokolwiek ucisku.',
+      'Mocno uciskasz miejsce krwawienia przez odzież, a następnie uzyskujesz dostęp do rany.',
+      'Zakładasz luźny opatrunek na odzież i czekasz na ocenę rany przez ZRM.',
+      'Uciskasz kończynę powyżej rany bez nacisku na miejsce krwawienia.'
+    ],
+    correctIndex: 1,
+    rationale: 'Brak pełnego dostępu nie powinien opóźniać mocnego ucisku bezpośredniego; ranę odsłania się, gdy jest to możliwe.'
   },
   {
-    id: 'sk-006', category: 'Rozpoznanie i bezpieczeństwo', source: 'SK-03 §15',
-    prompt: 'Na miejscu nie ma rękawiczek, ale dostępna jest nieprzepuszczalna torba foliowa. Który przekaz dla kursanta jest zgodny ze standardem?',
+    id: 'sk-006', category: 'Ucisk i opatrunek', source: 'SK-03 §5, §19',
+    prompt: 'Na trenażerze kursant uciska skórę obok rany. Mimo dużej siły nacisku krew nadal wypływa ze środka rany. Którą zmianę trzeba wprowadzić?',
     options: [
-      'Każda pomoc wymaga obowiązkowego kontaktu gołą dłonią z krwią.',
-      'Można rozważyć torbę jako barierę, oceniając bezpieczeństwo i możliwość skutecznego ucisku.',
-      'Nie wolno użyć żadnej bariery poza certyfikowanymi rękawiczkami.',
-      'Bariera zastępuje potrzebę ucisku na miejsce krwawienia.'
-    ], correctIndex: 1
+      'Zachować miejsce nacisku i wydłużyć czas, ponieważ sama siła wystarczy.',
+      'Dodać materiał na powierzchni bez zmiany miejsca nacisku.',
+      'Przenieść nacisk dalej od rany, aby nie nasilać wypływu.',
+      'Przenieść mocny, ciągły ucisk bezpośrednio na źródło krwawienia.'
+    ],
+    correctIndex: 3,
+    rationale: 'Nacisk obok źródła nie zapewnia kompresji miejsca krwawienia mimo dużej siły.'
   },
   {
-    id: 'sk-007', category: 'Ucisk bezpośredni', source: 'SK-03 §2.3, §5',
-    prompt: 'Krew intensywnie przesiąka przez spodnie. Miejsce urazu nie jest jeszcze odsłonięte. Jaka jest właściwa pierwsza czynność?',
+    id: 'sk-007', category: 'Ucisk i opatrunek', source: 'SK-03 §5, §12',
+    prompt: 'Kursant co kilka sekund unosi dłoń i opatrunek, żeby obejrzeć dno mocno krwawiącej rany. Jak powinien sprawdzać efekt bez osłabiania działania?',
     options: [
-      'Najpierw odsłonić całe miejsce urazu, nawet jeśli opóźni to rozpoczęcie ucisku.',
-      'Rozpocząć mocny ucisk przez odzież, a następnie uzyskać dostęp do rany.',
-      'Założyć opatrunek na odzież i uznać działanie za zakończone bez oceny źródła.',
-      'Poczekać na nożyczki, ponieważ ucisk przez odzież jest zabroniony.'
-    ], correctIndex: 1
+      'Utrzymywać ciągły ucisk i obserwować, czy świeża krew nadal wydostaje się spod materiału.',
+      'Odrywać materiał po każdym ucisku, bo tylko tak można sprawdzić dno rany.',
+      'Zamienić ucisk na samo oglądanie rany, gdy materiał zacznie nasiąkać.',
+      'Ocenić wyłącznie kolor zużytego opatrunku po zakończeniu ćwiczenia.'
+    ],
+    correctIndex: 0,
+    rationale: 'Ocena trwającego krwawienia nie wymaga ciągłego zdejmowania skutecznie dociskanego materiału.'
   },
   {
-    id: 'sk-008', category: 'Ucisk bezpośredni', source: 'SK-03 §5',
-    prompt: 'Uczestnik uciska kilka centymetrów obok rany, a krew nadal wypływa. Jaką korektę powinien wprowadzić instruktor?',
+    id: 'sk-008', category: 'Ucisk i opatrunek', source: 'SK-03 §8, §12',
+    prompt: 'Ucisk dłonią zatrzymał krwawienie z rany przedramienia. Zakładany następnie opatrunek ma umożliwić utrzymanie uzyskanego efektu. Co jest jego najważniejszą cechą?',
     options: [
-      'Zwiększyć nacisk w tym samym, przypadkowym miejscu.',
-      'Zlokalizować źródło i przenieść mocny, ciągły ucisk bezpośrednio nad miejsce krwawienia.',
-      'Całkowicie zrezygnować z ucisku bezpośredniego.',
-      'Co kilka sekund zdejmować materiał, żeby sprawdzać kolor krwi.'
-    ], correctIndex: 1
+      'Pokrywa ranę grubą warstwą, nawet jeśli nie wytwarza nacisku.',
+      'Pozwala często odkrywać ranę bez zdejmowania całego bandaża.',
+      'Utrzymuje nacisk na miejsce krwawienia i pozwala kontrolować efekt.',
+      'Jest ciasny po obu stronach rany, lecz omija samo miejsce urazu.'
+    ],
+    correctIndex: 2,
+    rationale: 'Opatrunek uciskowy ma utrzymywać nacisk w miejscu krwawienia; samo zakrycie rany nie wystarcza.'
   },
   {
-    id: 'sk-009', category: 'Ucisk bezpośredni', source: 'SK-03 §5',
-    prompt: 'Kursant co kilka sekund odrywa rękę od krwawiącej rany, żeby zobaczyć, czy ucisk działa. Co należy poprawić?',
+    id: 'sk-009', category: 'Ucisk i opatrunek', source: 'SK-03 §6, §7, §15',
+    prompt: 'Przy ciężko krwawiącej ranie nie ma apteczki ani rękawiczek. Dostępne są czysta koszulka i nieprzepuszczalna torba foliowa. Jaką pomoc przewiduje program?',
     options: [
-      'Niepotrzebne przerywanie ucisku; nacisk powinien być mocny i ciągły.',
-      'Używanie dłoni, ponieważ uciskać wolno wyłącznie opatrunkiem.',
-      'Brak wcześniejszego określenia grupy krwi.',
-      'Ułożenie ręki; ucisk trzeba przenieść daleko od rany.'
-    ], correctIndex: 0
+      'Poczekać na rękawiczki, ponieważ bez nich nie można ucisnąć rany.',
+      'Wykonać opaskę ze skręconej koszulki, aby zwolnić obie ręce.',
+      'Przyłożyć koszulkę bez nacisku, aby ograniczyć kontakt z krwią.',
+      'Rozważyć torbę jako barierę i mocno uciskać ranę przez odpowiedni materiał.'
+    ],
+    correctIndex: 3,
+    rationale: 'Dostępna bariera i materiał mogą pomóc w wykonaniu skutecznego ucisku bez uczenia improwizowanej opaski.'
   },
   {
-    id: 'sk-010', category: 'Ucisk bezpośredni', source: 'SK-03 §6, §7',
-    prompt: 'Nie ma apteczki ani fabrycznej opaski uciskowej. Którą czynność powinien ćwiczyć uczestnik zgodnie z programem?',
+    id: 'sk-010', category: 'Pakowanie ran', source: 'SK-03 §9',
+    prompt: 'Głęboka rana pachwiny silnie krwawi mimo ucisku powierzchniowego. Masz gazę, a zwykłej opaski kończynowej nie można skutecznie założyć na to miejsce. Jakie działanie odpowiada kursowi?',
     options: [
-      'Skręcanie paska od spodni w improwizowaną opaskę.',
-      'Mocny, nieprzerwany ucisk na miejsce krwawienia z użyciem dostępnego materiału.',
-      'Samo uniesienie kończyny bez kontaktu z raną.',
-      'Wstrzymanie działania do chwili dostarczenia specjalistycznego sprzętu.'
-    ], correctIndex: 1
+      'Założyć opaskę na najbliższy fragment uda, bez zmiany sposobu ucisku pachwiny.',
+      'Przyłożyć gazę na skórę obok rany i pozostawić ją bez nacisku.',
+      'Wypełnić ranę przy źródle krwawienia, a następnie utrzymywać odpowiedni ucisk.',
+      'Odstąpić od miejscowego tamowania, ponieważ opaska kończynowa nie pasuje.'
+    ],
+    correctIndex: 2,
+    rationale: 'Odpowiednia głęboka rana pachwiny wymaga kompresji źródła przez pakowanie i utrzymanie nacisku.'
   },
   {
-    id: 'sk-011', category: 'Ucisk bezpośredni', source: 'SK-03 §2.3',
-    prompt: 'Po rozpoczęciu ucisku przez odzież warunki pozwalają już na odsłonięcie rany. Jaka jest kolejna logiczna sekwencja?',
+    id: 'sk-011', category: 'Pakowanie ran', source: 'SK-03 §9, §19',
+    prompt: 'Podczas ćwiczenia pakowania głębokiej rany kursant pozostawia gazę tylko przy jej wejściu. Trenażer nadal pokazuje krwawienie z głębi. Co instruktor powinien skorygować?',
     options: [
-      'Przerwać pomoc, poczekać na ZRM, potem odsłonić.',
-      'Odsłonić, zlokalizować źródło i dobrać technikę, pilnując kontroli krwawienia.',
-      'Zająć się tylko zapisem czasu zdarzenia.',
-      'Założyć opaskę na każdą ranę bez względu na lokalizację.'
-    ], correctIndex: 1
+      'Doprowadzenie materiału do źródła, pełne wypełnienie przestrzeni i późniejszy ucisk.',
+      'Zwiększenie nacisku tylko na skórę wokół rany, bez zmiany ułożenia gazy.',
+      'Dodanie kolejnej warstwy opatrunku na wierzchu bez wypełnienia głębi rany.',
+      'Dłuższe utrzymanie obecnego pakowania bez ponownego wykonania techniki.'
+    ],
+    correctIndex: 0,
+    rationale: 'Pakowanie powierzchniowe pozostawia źródło bez kompresji i jest błędem krytycznym.'
   },
   {
-    id: 'sk-012', category: 'Ucisk bezpośredni', source: 'SK-03 §2.2, §12',
-    prompt: 'Instruktor pokazuje prawidłowy chwyt ucisku, ale po pokazie krew nadal wypływa z trenażera. Jaki wniosek jest najważniejszy dydaktycznie?',
+    id: 'sk-012', category: 'Pakowanie ran', source: 'SK-03 §9, §10',
+    prompt: 'Kandydat wkłada gazę hemostatyczną do odpowiedniej rany, po czym natychmiast puszcza ucisk, licząc na samo działanie materiału. Jakiej korekty należy od niego wymagać?',
     options: [
-      'Technika została pokazana, więc cel został osiągnięty.',
-      'Celem jest zatrzymanie krwawienia; trzeba skorygować działanie i ponownie ocenić efekt.',
-      'Ocena efektu ma sens dopiero po zakończeniu całego kursu.',
-      'Wystarczy zmienić slajd, aby nie zatrzymywać tempa zajęć.'
-    ], correctIndex: 1
+      'Zastąpienia ucisku samym opatrunkiem uciskowym tuż po włożeniu gazy.',
+      'Utrzymania nacisku tylko na brzegach rany, aby nie poruszyć materiału.',
+      'Odczekania na działanie materiału bez nacisku, a następnie oceny rany.',
+      'Utrzymania odpowiedniego ucisku zgodnie z użytym materiałem i sprawdzenia efektu.'
+    ],
+    correctIndex: 3,
+    rationale: 'Materiał hemostatyczny nie zastępuje techniki ani ucisku wymaganego przez dany produkt.'
   },
   {
-    id: 'sk-013', category: 'Opatrunek i pakowanie', source: 'SK-03 §8',
-    prompt: 'Opatrunek wygląda schludnie, ale nie wywiera nacisku na miejsce urazu. Jak należy ocenić jego działanie?',
+    id: 'sk-013', category: 'Pakowanie ran', source: 'SK-03 §9',
+    prompt: 'Na stacji są dwie rany: płytka, rozległa rana skóry uda oraz głęboka, silnie krwawiąca rana pachy. Którą z nich można pakować gazą w ramach nauczanej techniki?',
     options: [
-      'Jest prawidłowy, jeśli zakrywa całą ranę.',
-      'Nie spełnia celu; opatrunek uciskowy ma utrzymywać odpowiedni nacisk i wymaga kontroli skuteczności.',
-      'Można uznać go za skuteczny bez sprawdzania krwawienia.',
-      'Nacisk jest zbędny, jeśli materiał jest sterylny.'
-    ], correctIndex: 1
+      'Przy obu, ponieważ głębokość nie zmienia zastosowania pakowania.',
+      'Przy głębokiej ranie pachy, jeśli materiał może dosięgnąć źródła krwawienia.',
+      'Wyłącznie przy płytkiej ranie uda, ponieważ jest łatwiejsza do odsłonięcia.',
+      'Przy żadnej, ponieważ pakowanie dotyczy tylko ran poniżej kolana.'
+    ],
+    correctIndex: 1,
+    rationale: 'Pakowanie służy kompresji źródła w odpowiedniej głębokiej ranie, nie rutynowemu wypełnianiu płytkich ran.'
   },
   {
-    id: 'sk-014', category: 'Opatrunek i pakowanie', source: 'SK-03 §8, §12',
-    prompt: 'Po założeniu opatrunku krew nadal wyraźnie wypływa. Co powinien zrobić uczestnik?',
+    id: 'sk-014', category: 'Pakowanie ran', source: 'SK-03 §6, §9, §10',
+    prompt: 'Głęboka rana pachwiny wymaga pilnego pakowania. Na miejscu jest zwykła gaza, a gaza hemostatyczna dotrze dopiero później. Co jest właściwą decyzją?',
     options: [
-      'Uznać opatrunek za zakończony, bo został prawidłowo zamocowany.',
-      'Zastosować odpowiednie działanie korygujące i ponownie sprawdzić, czy krwawienie ustało.',
-      'Odczekać bez dalszej oceny do przyjazdu ZRM.',
-      'Zacząć szukać rozpoznania rodzaju naczynia zamiast działać.'
-    ], correctIndex: 1
+      'Wstrzymać pakowanie do czasu przywiezienia gazy hemostatycznej.',
+      'Ograniczyć się do luźnego osłonięcia rany, bo zwykła gaza nie wywiera ucisku.',
+      'Użyć dostępnej gazy do pakowania i ucisku, oceniając zatrzymanie krwawienia.',
+      'Zastąpić gazę bandażem obwiązanym wokół uda bez nacisku na ranę.'
+    ],
+    correctIndex: 2,
+    rationale: 'Odpowiedni dostępny materiał może zapewnić kompresję; nie czeka się bezczynnie na opatrunek hemostatyczny.'
   },
   {
-    id: 'sk-015', category: 'Opatrunek i pakowanie', source: 'SK-03 §9; zakres ran do pakowania: decyzja programowa',
-    prompt: 'W którym z poniższych przypadków instruktor powinien rozważyć nauczaną technikę pakowania rany?',
+    id: 'sk-015', category: 'Opaska uciskowa', source: 'SK-03 §11; SK-02 §8',
+    prompt: 'Poszkodowany ma niemal amputowane podudzie i obfite krwawienie. Odpowiednia fabryczna opaska jest przy poszkodowanym. Jakie działanie ma pierwszeństwo?',
     options: [
-      'Głęboka, silnie krwawiąca rana pachwiny odpowiednia do wypełnienia.',
-      'Powierzchowne otarcie skóry głowy.',
-      'Każda rana klatki piersiowej niezależnie od charakteru.',
-      'Każde krwawienie z nosa.'
-    ], correctIndex: 0
+      'Bezzwłoczne założenie opaski na kończynie i dokręcenie jej do ustania krwawienia.',
+      'Pakowanie rany przed sięgnięciem po opaskę, niezależnie od nasilenia krwawienia.',
+      'Długotrwały ucisk samym opatrunkiem i ocena opaski dopiero przy przekazaniu ZRM.',
+      'Luźne zabezpieczenie opaski, aby możliwe było częste oglądanie rany.'
+    ],
+    correctIndex: 0,
+    rationale: 'Przy oczywistym ciężkim krwotoku z niemal amputowanej kończyny nie opóźnia się dostępnej opaski.'
   },
   {
-    id: 'sk-016', category: 'Opatrunek i pakowanie', source: 'SK-03 §9',
-    prompt: 'Podczas pakowania rany kursant układa gazę wyłącznie na powierzchni, nie docierając do miejsca krwawienia. Jaka korekta jest właściwa?',
-    image: { src: '../assets/images/sks-pakowanie-rany-ostre.webp', alt: 'Ćwiczenie pakowania rany na fantomie' },
+    id: 'sk-016', category: 'Opaska uciskowa', source: 'SK-03 §11; doprecyzowanie położenia w SK-03 EN 0.9',
+    prompt: 'Rana przedramienia silnie krwawi. Kursant chce założyć fabryczną opaskę dokładnie na staw łokciowy, bo tam wypada odległość odmierzona od rany. Co powinien zrobić?',
     options: [
-      'Docisnąć gazę jedynie na powierzchni i zakończyć pakowanie bez oceny źródła.',
-      'Zlokalizować źródło, wypełnić przestrzeń rany materiałem i zastosować odpowiedni ucisk.',
-      'Usunąć cały materiał i zakończyć ćwiczenie bez powtórzenia.',
-      'Zastąpić ucisk oceną koloru krwi.'
-    ], correctIndex: 1
+      'Pozostawić ją na stawie, jeśli mocno dociśnie mechanizm.',
+      'Przesunąć ją poniżej rany, aby ominąć staw.',
+      'Zastąpić opaskę opatrunkiem nawet wtedy, gdy krwotok pozostaje nieopanowany.',
+      'Przesunąć ją wyżej na ramię, poza staw, i dokręcić do zatrzymania krwawienia.'
+    ],
+    correctIndex: 3,
+    rationale: 'Opaski nie umieszcza się na stawie ani poniżej źródła; skuteczność potwierdza ustanie krwawienia.'
   },
   {
-    id: 'sk-017', category: 'Opatrunek i pakowanie', source: 'SK-03 §10',
-    prompt: 'Kursant twierdzi, że gaza hemostatyczna sama zatrzyma krwawienie, nawet gdy jest położona obok źródła. Która odpowiedź instruktora jest zgodna ze standardem?',
+    id: 'sk-017', category: 'Opaska uciskowa', source: 'SK-03 §11, §12; doprecyzowanie w SK-03 EN 0.9',
+    prompt: 'Kursant nakłada opaskę na gruby, wielokrotnie złożony rękaw kurtki. Przed dokręceniem widzi, że materiał tworzy nierówną warstwę pod paskiem. Jak najlepiej przygotować miejsce założenia?',
     options: [
-      'Tak, właściwe położenie i ucisk nie mają znaczenia.',
-      'Nie; materiał należy umieścić we właściwym miejscu, ucisnąć i sprawdzić efekt.',
-      'Tak, jeśli producent użył słowa „hemostatyczna”.',
-      'Nie, ponieważ program zabrania wszelkich opatrunków hemostatycznych.'
-    ], correctIndex: 1
+      'Pozostawić fałdy i skrócić czas oceny skuteczności opaski.',
+      'Usunąć grube fałdy lub odsłonić ramię, umieścić opaskę prawidłowo i sprawdzić efekt.',
+      'Przenieść opaskę na przedramię poniżej rany, gdzie rękaw jest cieńszy.',
+      'Dodać kolejną warstwę odzieży, aby opaska nie uciskała bezpośrednio kończyny.'
+    ],
+    correctIndex: 1,
+    rationale: 'Grube fałdy utrudniają właściwą kompresję; jeśli warunki pozwalają, usuwa się przeszkodę przed oceną efektu.'
   },
   {
-    id: 'sk-018', category: 'Opatrunek i pakowanie', source: 'SK-03 §9, §10',
-    prompt: 'Rana została wypełniona materiałem. Co w standardzie następuje po samym umieszczeniu gazy?',
+    id: 'sk-018', category: 'Opaska uciskowa', source: 'SK-03 §11, §12',
+    prompt: 'Na trenażerze kursant umieścił opaskę na kończynie, ale przed użyciem mechanizmu pozostawił wyraźny luz na pasku. Jaki błąd trzeba skorygować teraz?',
     options: [
-      'Przykrywa się ranę opatrunkiem, ale nie uciska, by nie poruszyć umieszczonej gazy.',
-      'Stosuje się odpowiedni ucisk, utrzymuje go i ocenia, czy krwawienie zostało zatrzymane.',
-      'Natychmiast usuwa się gazę, by obejrzeć dno rany.',
-      'Wystarcza zapisanie marki użytego opatrunku.'
-    ], correctIndex: 1
+      'Rozpocząć dokręcanie bez zmiany ułożenia paska i ocenić wynik na końcu.',
+      'Zabezpieczyć mechanizm przed dokręceniem, aby utrzymać położenie opaski.',
+      'Napiąć pasek, dokręcić mechanizm do zatrzymania krwawienia i sprawdzić efekt.',
+      'Dołożyć drugą opaskę, pozostawiając luz w pierwszej opasce.'
+    ],
+    correctIndex: 2,
+    rationale: 'Wstępne napięcie paska jest potrzebne, aby dokręcenie mechanizmu mogło skutecznie zatrzymać krwawienie.'
   },
   {
     id: 'sk-019', category: 'Opaska uciskowa', source: 'SK-03 §11',
-    prompt: 'Którego zastosowania fabrycznej opaski uciskowej uczy kurs podstawowy?',
+    prompt: 'Pierwsza fabryczna opaska jest umieszczona prawidłowo i dokręcona do granicy działania, ale z rany kończyny nadal wypływa krew. Dostępna jest druga odpowiednia opaska. Co teraz?',
     options: [
-      'Kontroli krwotoku z kończyny, gdy sytuacja tego wymaga.',
-      'Tamowania wszystkich krwotoków z głowy.',
-      'Zakładania opaski na szyję przy każdej ranie penetrującej.',
-      'Zastępowania ucisku przy każdym drobnym skaleczeniu.'
-    ], correctIndex: 0
+      'Zastosować drugą opaskę bezpośrednio powyżej pierwszej i ponownie sprawdzić krwawienie.',
+      'Odczekać kilka minut, ponieważ samo umieszczenie pierwszej opaski kończy interwencję.',
+      'Poluzować pierwszą opaskę, by przywrócić krążenie przed kolejną próbą.',
+      'Założyć drugą opaskę poniżej rany, aby równomiernie rozłożyć nacisk.'
+    ],
+    correctIndex: 0,
+    rationale: 'Gdy prawidłowej pierwszej opaski nie da się już skutecznie poprawić, druga odpowiednia opaska może zatrzymać krwawienie.'
   },
   {
-    id: 'sk-020', category: 'Opaska uciskowa', source: 'SK-03 §11; SK-02 §8',
-    prompt: 'Na kończynie występuje masywny krwotok, a fabryczna opaska jest pod ręką. Jakie kryterium prowadzi dalsze działanie?',
-    image: { src: '../assets/images/trening-opaska.webp', alt: 'Ćwiczenie założenia opaski uciskowej na trenażerze kończyny' },
+    id: 'sk-020', category: 'Opaska uciskowa', source: 'SK-03 §11; doprecyzowanie w SK-03 EN 0.9',
+    prompt: 'Opaska zatrzymała ciężkie krwawienie z kończyny. Poszkodowany zgłasza ból i prosi, by ją na chwilę poluzować przed przyjazdem ZRM. Jaka odpowiedź odpowiada nauczanej opiece?',
     options: [
-      'Najpierw długo próbować innych technik i sięgnąć po opaskę dopiero po ich wyczerpaniu.',
-      'Zastosować ją bez zbędnej zwłoki i dokręcić do zatrzymania krwawienia.',
-      'Założyć ją luźniej, gdy pojawi się ból, i ocenić skuteczność dopiero po kilku minutach.',
-      'Założyć na tułów, żeby zmniejszyć dopływ krwi do kończyny.'
-    ], correctIndex: 1
+      'Poluzować ją na kilka sekund i ponownie dokręcić, jeśli pojawi się krew.',
+      'Zdjąć ją po ustaniu krwawienia, a na ranę założyć zwykły opatrunek.',
+      'Pozostawić ją luźniej, jeśli rana nie krwawi bezpośrednio po zmianie.',
+      'Pozostawić skuteczną opaskę na miejscu, monitorować krwawienie i przekazać informację ZRM.'
+    ],
+    correctIndex: 3,
+    rationale: 'Ból nie jest powodem do poluzowania skutecznej opaski przez uczestnika kursu podstawowego.'
   },
   {
-    id: 'sk-021', category: 'Opaska uciskowa', source: 'SK-03 §11',
-    prompt: 'Po założeniu fabrycznej opaski krwawienie z kończyny nadal trwa. Jaka jest prawidłowa ocena sytuacji?',
+    id: 'sk-021', category: 'Opaska uciskowa', source: 'SK-03 §11, §13; SK-02 §8',
+    prompt: 'Po założeniu opaski krwawienie ustało. Poszkodowany zostaje przekazany zespołowi ratownictwa. Która informacja o interwencji jest szczególnie ważna?',
     options: [
-      'Opaska działa, jeżeli jest zapięta i poszkodowany odczuwa ucisk, nawet gdy rana nadal krwawi.',
-      'Opaska jest nieskuteczna; trzeba ją skorygować, a jeśli potrzeba zastosować kolejną odpowiednią opaskę.',
-      'Należy ją poluzować, poczekać na ponowną ocenę i w tym czasie nie uciskać rany.',
-      'Wystarczy zakryć ranę, nie sprawdzając wyniku.'
-    ], correctIndex: 1
+      'Wyłącznie kolor opakowania i marka opaski.',
+      'Miejsce założenia, czas jej założenia i wynik kontroli krwawienia.',
+      'Jedynie czas przyjazdu zespołu, bez danych o opasce.',
+      'Sama liczba wykonanych obrotów mechanizmu opaski.'
+    ],
+    correctIndex: 1,
+    rationale: 'Miejsce, czas i skuteczność interwencji są potrzebne zespołowi przejmującemu opiekę.'
   },
   {
-    id: 'sk-022', category: 'Opaska uciskowa', source: 'SK-03 §11',
-    prompt: 'Co jest podstawowym kryterium skuteczności opaski uciskowej w standardzie?',
+    id: 'sk-022', category: 'Dobór techniki', source: 'SK-03 §5, §8, §11',
+    prompt: 'Z płytkiej rany łydki krew wypływa umiarkowanie. Mocny ucisk szybko zatrzymuje krwawienie i może być utrzymany opatrunkiem uciskowym. Który plan jest najbardziej odpowiedni?',
     options: [
-      'Samo zapięcie opaski.',
-      'Ustanie krwawienia.',
-      'Kolor opakowania producenta.',
-      'Brak bólu podczas zakładania.'
-    ], correctIndex: 1
+      'Wypełnić płytką ranę gazą, a potem ocenić, czy krwawienie było ciężkie.',
+      'Założyć opaskę przed oceną działania skutecznego ucisku.',
+      'Utrzymać miejscowy nacisk opatrunkiem i kontrolować, czy krwawienie nie wraca.',
+      'Zrezygnować z ucisku po pierwszym zatrzymaniu krwi i zostawić ranę odkrytą.'
+    ],
+    correctIndex: 2,
+    rationale: 'Skuteczny miejscowy ucisk można utrzymać opatrunkiem; opaska nie jest automatyczna przy każdym krwawieniu.'
   },
   {
-    id: 'sk-023', category: 'Opaska uciskowa', source: 'SK-03 §7, §11',
-    prompt: 'Kursant proponuje ćwiczenie wykonywania opaski ze sznurka jako element kursu podstawowego. Jak powinien postąpić instruktor?',
+    id: 'sk-023', category: 'Dobór techniki', source: 'SK-03 §11; SK-02 §8',
+    prompt: 'Rana uda powoduje intensywny wypływ krwi. Bezpośredni ucisk nie opanował krwawienia; masz przy sobie fabryczną opaskę. Co jest właściwym następnym działaniem?',
     options: [
-      'Włączyć ćwiczenie, bo każdy przypadkowy materiał jest równoważny fabrycznej opasce.',
-      'Nie włączać go; program uczy fabrycznej opaski, a przy jej braku mocnego ucisku bezpośredniego.',
-      'Zastąpić nim wszystkie ćwiczenia ucisku bezpośredniego.',
-      'Dopuścić ćwiczenie tylko wtedy, gdy sznurek jest sterylny.'
-    ], correctIndex: 1
+      'Założyć opaskę na kończynę, dokręcić do ustania krwawienia i sprawdzić wynik.',
+      'Kontynuować ten sam nieskuteczny ucisk bez zmiany działania do przyjazdu ZRM.',
+      'Założyć tylko luźny opatrunek, aby nie zwiększać bólu poszkodowanego.',
+      'Rozpocząć ocenę rodzaju uszkodzonego naczynia przed wyborem techniki.'
+    ],
+    correctIndex: 0,
+    rationale: 'Przy ciężkim krwotoku z kończyny, którego ucisk nie opanował, dostępna opaska jest właściwą następną interwencją.'
   },
   {
-    id: 'sk-024', category: 'Opaska uciskowa', source: 'SK-03 §11, §12',
-    prompt: 'W jakiej kolejności kursant powinien wykonać i zakończyć aplikację fabrycznej opaski na kończynie?',
+    id: 'sk-024', category: 'Dobór techniki', source: 'SK-03 §11, §12; doprecyzowanie w SK-03 EN 0.9',
+    prompt: 'Po urazie tej samej nogi krwawią rana łydki i rana w połowie uda. Opaska umieszczona tylko nad raną łydki zatrzymała krwawienie z łydki, lecz rana uda nadal mocno krwawi. Co trzeba zmienić?',
     options: [
-      'Umieścić opaskę, zabezpieczyć ją luźno i założyć, że krwawienie ustało.',
-      'Prawidłowo umieścić, napiąć, dokręcić do zatrzymania krwawienia, zabezpieczyć i sprawdzić efekt.',
-      'Najpierw ocenić efekt, potem umieścić opaskę i pominąć jej zabezpieczenie.',
-      'Dokręcić mechanizm tylko do pierwszego oporu i uznać zapięcie za potwierdzenie skuteczności.'
-    ], correctIndex: 1
+      'Dokręcić opaskę na łydce, nie sprawdzając położenia drugiej rany.',
+      'Zasłonić ranę uda opatrunkiem bez ucisku i uznać działanie za zakończone.',
+      'Poluzować opaskę przy łydce, by sprawdzić, czy krwawienie uda ustąpi.',
+      'Skontrolować oba źródła i założyć odpowiednią opaskę powyżej rany uda.'
+    ],
+    correctIndex: 3,
+    rationale: 'Opaska poniżej bardziej proksymalnej rany nie kontroluje jej krwawienia; trzeba objąć interwencją wszystkie źródła.'
   },
   {
-    id: 'sk-025', category: 'Kontrola i instruktaż', source: 'SK-03 §13',
-    prompt: 'Krwawienie opanowano, ale podczas przenoszenia poszkodowanego ponownie pojawia się krew. Jakiej reakcji uczy standard?',
+    id: 'sk-025', category: 'Dobór techniki', source: 'SK-03 §9, §11, §12',
+    prompt: 'Opaska skutecznie zatrzymała krwawienie z łydki. Podczas dalszej oceny odkrywasz osobną głęboką, silnie krwawiącą ranę pachy. Jak postąpić z nowym źródłem?',
     options: [
-      'Uznać poprzednią interwencję za wystarczającą i nie wracać do rany.',
-      'Natychmiast ponownie ocenić miejsce urazu i skorygować kontrolę krwawienia.',
-      'Poczekać na koniec transportu przed jakąkolwiek oceną.',
-      'Zdjąć wszystkie zastosowane środki bez zastępczego ucisku.'
-    ], correctIndex: 1
+      'Dokręcać opaskę na nodze do czasu ustania krwawienia z pachy.',
+      'Zastosować ucisk na ranę pachy i, jeśli jest odpowiednia do pakowania, wypełnić ją i dalej uciskać.',
+      'Pozostać przy ocenie łydki, ponieważ opaska rozwiązuje problem wszystkich zewnętrznych krwotoków.',
+      'Założyć kolejną zwykłą opaskę kończynową wokół tułowia pod pachą.'
+    ],
+    correctIndex: 1,
+    rationale: 'Każde źródło wymaga osobnej kontroli; opaska na nodze nie oddziałuje na głęboką ranę pachy.'
   },
   {
-    id: 'sk-026', category: 'Kontrola i instruktaż', source: 'SK-03 §16',
-    prompt: 'Po opanowaniu bezpośredniego krwawienia poszkodowany leży na zimnym, mokrym podłożu. Co należy uwzględnić w dalszej opiece?',
+    id: 'sk-026', category: 'Ponowna ocena', source: 'SK-03 §12, §13',
+    prompt: 'Głęboka rana pachwiny została zapakowana i przestała krwawić. Podczas przekładania poszkodowanego spod opatrunku znów pojawia się świeża krew. Jaka jest właściwa reakcja?',
     options: [
-      'Pozostawić go odsłoniętego, by stale obserwować całe ciało.',
-      'W miarę możliwości odizolować od podłoża, okryć i chronić przed wiatrem oraz wilgocią.',
-      'Wychłodzenie nie jest częścią programu kontroli krwotoków.',
-      'Przenieść uwagę tylko na dokumentowanie użytych materiałów.'
-    ], correctIndex: 1
+      'Uznać to za krew pozostałą z wcześniejszego krwawienia i odłożyć ocenę do transportu.',
+      'Zdjąć cały materiał i pozostawić ranę bez nacisku, by ocenić ją od początku.',
+      'Natychmiast przywrócić mocny ucisk, ocenić źródło i poprawić nieskuteczną interwencję.',
+      'Założyć zwykłą opaskę kończynową na udo bez oceny rany pachwiny.'
+    ],
+    correctIndex: 2,
+    rationale: 'Świeże krwawienie po przeniesieniu wymaga natychmiastowej ponownej kontroli i korekty.'
   },
   {
-    id: 'sk-027', category: 'Kontrola i instruktaż', source: 'SK-02 §7; SK-03 §17',
-    prompt: 'Instruktor pokazał pakowanie rany, a grupa tylko obejrzała film. Jaki następny etap jest konieczny, żeby zrealizować praktyczny standard?',
+    id: 'sk-027', category: 'Ponowna ocena', source: 'SK-03 §16',
+    prompt: 'Po opanowaniu krwawienia poszkodowany leży na mokrym betonie, a jego odzież jest wilgotna. Jak ograniczyć dalszą utratę ciepła bez zaniedbania kontroli rany?',
     options: [
-      'Poprosić wybraną osobę o wykonanie techniki dla grupy i zakończyć stację po jej sukcesie.',
-      'Dać każdemu możliwość samodzielnego wykonania, obserwować, korygować i pozwolić powtórzyć.',
-      'Przejść do testu pisemnego, a ćwiczenie zostawić wyłącznie osobom, które popełnią błąd.',
-      'Zalecać samodzielny trening po kursie bez sprawdzenia wykonania podczas zajęć.'
-    ], correctIndex: 1
+      'Odizolować od podłoża, osłonić przed wilgocią i wiatrem oraz nadal obserwować krwawienie.',
+      'Pozostawić na podłożu i całkowicie odkrytego, aby stale widzieć każdą część ciała.',
+      'Zająć się wyłącznie zmianą opatrunku, odkładając ochronę cieplną do transportu.',
+      'Zakryć ranę i przerwać obserwację, ponieważ wcześniejsza hemostaza wystarcza.'
+    ],
+    correctIndex: 0,
+    rationale: 'Po opanowaniu bezpośredniego zagrożenia należy ograniczać wychłodzenie i dalej kontrolować efekt.'
   },
   {
-    id: 'sk-028', category: 'Kontrola i instruktaż', source: 'SK-03 §17, §19',
-    prompt: 'Podczas ćwiczenia jeden uczestnik wykonuje technikę nieprawidłowo; pozostaje aktywne krwawienie. Jaka powinna być reakcja instruktora?',
+    id: 'sk-028', category: 'Prowadzenie ćwiczeń', source: 'SK-03 §17, §18',
+    prompt: 'Na stacji kursu podstawowego jedna osoba prawidłowo założyła opaskę, a pięciu pozostałych uczestników obserwowało pokaz. Czego potrzeba przed zakończeniem tej stacji?',
     options: [
-      'Zaliczyć ćwiczenie za samą próbę.',
-      'Wskazać błąd krytyczny, skorygować go i doprowadzić do ponownego wykonania.',
-      'Zakończyć stację bez komentarza, by nie opóźniać grupy.',
-      'Podać wyłącznie punktową ocenę bez poprawy techniki.'
-    ], correctIndex: 1
+      'Zaliczyć całej grupie umiejętność, skoro poprawne wykonanie zostało pokazane.',
+      'Poprosić wyłącznie ochotnika o jeszcze jedno powtórzenie przy całej grupie.',
+      'Zastąpić dalszą praktykę pytaniem ustnym skierowanym do każdej osoby.',
+      'Dać każdemu możliwość samodzielnego wykonania z obserwacją i korektą.'
+    ],
+    correctIndex: 3,
+    rationale: 'Standard wymaga samodzielnego wykonania techniki przez każdego uczestnika i bieżącej korekty.'
   },
   {
-    id: 'sk-029', category: 'Kontrola i instruktaż', source: 'SK-02 §11; SK-03 §18, §21',
-    prompt: 'Jak standard odróżnia ocenę uczestnika kursu podstawowego od weryfikacji kandydata na instruktora?',
+    id: 'sk-029', category: 'Prowadzenie ćwiczeń', source: 'SK-03 §19',
+    prompt: 'Uczestnik sprawnie i zgodnie z kolejnością zakłada opaskę na trenażer, ale krwawienie nie ustaje. Jak instruktor powinien zakończyć ocenę tego wykonania?',
     options: [
-      'Obie grupy kończą taki sam formalny egzamin pisemny zamiast oceny działania w praktyce.',
-      'Uczestnik jest oceniany na bieżąco podczas ćwiczeń; formalna weryfikacja dotyczy ścieżki instruktorskiej.',
-      'Uczestnik podstawowy jest oceniany wyłącznie po kursie, a kandydat na instruktora nie podlega weryfikacji.',
-      'Uczestnika podstawowego ocenia się tylko z teorii, a instruktora tylko po liczbie przeprowadzonych kursów.'
-    ], correctIndex: 1
+      'Zaliczyć próbę, ponieważ kolejność czynności była poprawna.',
+      'Wskazać brak skuteczności jako błąd krytyczny, skorygować technikę i polecić powtórzenie.',
+      'Zaliczyć próbę po dopisaniu uwagi, bez dalszej pracy na trenażerze.',
+      'Przenieść ocenę na pytanie o teorię opasek, bez sprawdzania efektu na trenażerze.'
+    ],
+    correctIndex: 1,
+    rationale: 'Utrzymujące się krwawienie jest błędem krytycznym, którego nie zastępuje poprawna kolejność ruchów.'
   },
   {
-    id: 'sk-030', category: 'Kontrola i instruktaż', source: 'SK-03 §20, §22',
-    prompt: 'Instruktor ma starsze slajdy, a standard programu został zaktualizowany. Co powinien zrobić przed prowadzeniem kolejnych zajęć?',
+    id: 'sk-030', category: 'Prowadzenie ćwiczeń', source: 'SK-03 §20, §22',
+    prompt: 'Instruktor ma starsze slajdy zalecające procedurę sprzeczną z aktualnym standardem SKS. Ma poprowadzić następny kurs. Co powinien zrobić?',
     options: [
-      'Prowadzić według starszych materiałów, bo autoryzacja nigdy nie wymaga aktualizacji.',
-      'Zapoznać się z aktualną wersją standardu i prowadzić zajęcia zgodnie z nią oraz oficjalnymi materiałami.',
-      'Dodać własną sprzeczną procedurę, jeśli jest efektowna.',
-      'Zrezygnować z obserwacji i korekty ćwiczeń.'
-    ], correctIndex: 1
+      'Pokazać oba warianty bez wskazania, który obowiązuje w programie.',
+      'Pozostać przy starszych slajdach, jeśli wcześniej prowadził według nich kurs.',
+      'Przygotować zajęcia według aktualnego standardu i oficjalnych materiałów.',
+      'Pominąć temat procedury w części praktycznej, ale zostawić go na slajdach.'
+    ],
+    correctIndex: 2,
+    rationale: 'Instruktor odpowiada za zgodność kursu z aktualnym standardem i oficjalnymi materiałami.'
   }
 ]);

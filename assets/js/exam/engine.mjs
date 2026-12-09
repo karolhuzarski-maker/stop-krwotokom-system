@@ -1,5 +1,5 @@
 export const EXAM_CONFIG = Object.freeze({
-  version: 1,
+  version: 2,
   durationMs: 45 * 60 * 1000,
   passPercent: 70
 });
@@ -14,11 +14,16 @@ export function validateQuestions(questions) {
     throw new Error('Wersja robocza egzaminu wymaga dokładnie 30 pytań.');
   }
   const ids = new Set();
+  const prompts = new Set();
   for (const question of questions) {
+    const normalizedPrompt = typeof question?.prompt === 'string' ? question.prompt.trim().toLocaleLowerCase('pl') : '';
     if (!question || typeof question.id !== 'string' || ids.has(question.id) ||
         typeof question.category !== 'string' || typeof question.source !== 'string' ||
-        typeof question.prompt !== 'string' || !Array.isArray(question.options) ||
+        !normalizedPrompt || prompts.has(normalizedPrompt) ||
+        typeof question.rationale !== 'string' || !question.rationale.trim() ||
+        !Array.isArray(question.options) ||
         question.options.length !== 4 || question.options.some(option => typeof option !== 'string' || !option.trim()) ||
+        new Set(question.options.map(option => option.trim().toLocaleLowerCase('pl'))).size !== 4 ||
         (question.image !== undefined && (!question.image ||
           !/^\.\.\/assets\/images\/[a-z0-9.-]+\.(?:webp|png|jpg)$/.test(question.image.src) ||
           typeof question.image.alt !== 'string' || !question.image.alt.trim())) ||
@@ -26,6 +31,7 @@ export function validateQuestions(questions) {
       throw new Error('Nieprawidłowe pytanie lub powtórzony identyfikator: ' + (question?.id ?? '?'));
     }
     ids.add(question.id);
+    prompts.add(normalizedPrompt);
   }
 }
 

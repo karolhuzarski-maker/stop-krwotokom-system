@@ -4,13 +4,15 @@ Strona: `test-instruktora/index.html`. Nie ma odnośnika do niej na stronie gł�
 
 ## Zakres
 
-- 30 pytań jednokrotnego wyboru, po cztery odpowiedzi; kolejność odpowiedzi jest losowana osobno dla każdej próby. Wybrane pytania zawierają oryginalne fotografie z istniejącej strony.
+- 30 autorskich pytań jednokrotnego wyboru, po cztery odpowiedzi; kolejność odpowiedzi jest losowana osobno dla każdej próby. Każde pytanie ma zapisane źródło i redakcyjne uzasadnienie odpowiedzi. Zdjęcia z poprzedniej wersji usunięto z pytań, ponieważ nie przedstawiały jednoznacznie opisanego błędu.
 - 45 minut od naciśnięcia „Rozpocznij test”, także po zamknięciu karty. Po upływie czasu odpowiedzi są automatycznie podliczane po powrocie na stronę.
 - Próg 70%, czyli minimum 21 prawidłowych odpowiedzi z 30. Brak odpowiedzi daje zero punktów.
 - Powrót do pytań, mapa postępu, podsumowanie przed zakończeniem, wynik oraz nowa próba robocza.
 - Zapis postępu i wyniku w `localStorage` przeglądarki. Bez wysyłania danych kandydatów i wyników na serwer.
 
-Pytania z pliku `assets/js/exam/questions.mjs` przygotowano na podstawie roboczej Karty programu SK-02 i Standardu SK-03 w wersji 0.9 oraz ustaleń programowych. Wymagają merytorycznego zatwierdzenia po przyjęciu docelowego standardu. Referencja `source` przy każdym pytaniu ułatwia przegląd. Nie publikować ani nie traktować tej wersji jako oficjalnego egzaminu kwalifikacyjnego.
+Pytania z pliku `assets/js/exam/questions.mjs` przygotowano na podstawie roboczej Karty programu SK-02 i Standardu SK-03 w wersji 0.9, późniejszej roboczej wersji angielskiej SK-03 oraz ustaleń programowych. To wersja 2 banku, przygotowana do przeglądu merytorycznego. Pytania dotyczące miejsca założenia opaski, grubej odzieży, niepoluzowywania jej po założeniu, przekazania czasu i kontroli dwóch ran kończyny wymagają doprecyzowania w polskim SK-03 przed zatwierdzeniem. Każde pytanie trzeba jeszcze sprawdzić klinicznie i redakcyjnie; nie traktować tej wersji jako oficjalnego egzaminu kwalifikacyjnego.
+
+Zmiana banku unieważnia stary lokalny zapis próby (wersja sesji i klucz pamięci przeglądarki zostały podniesione do v2), aby wcześniejsze odpowiedzi nie były oceniane według nowego klucza.
 
 ## Istotne ograniczenie
 

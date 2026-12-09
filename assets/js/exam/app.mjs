@@ -4,7 +4,7 @@ import {
   completeSession, validateQuestions
 } from './engine.mjs';
 
-const STORAGE_KEY = 'sk-instructor-exam-prototype-v1';
+const STORAGE_KEY = 'sk-instructor-exam-prototype-v2';
 const $ = id => document.getElementById(id);
 const screens = ['start-screen', 'exam-screen', 'review-screen', 'result-screen'];
 let session = null;
