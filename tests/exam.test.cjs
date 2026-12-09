@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const exam = import('../assets/js/exam/engine.mjs');
 const bank = import('../assets/js/exam/questions.mjs');
 
-test('bank has 30 distinct, reviewed single-choice questions with source and rationale', async () => {
+test('bank has 30 distinct single-choice questions with source and editorial rationale', async () => {
   const { validateQuestions, requiredCorrect } = await exam;
   const { QUESTION_BANK } = await bank;
   assert.doesNotThrow(() => validateQuestions(QUESTION_BANK));
