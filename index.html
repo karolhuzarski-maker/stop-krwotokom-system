@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <!-- STOP KRWOTOKOM SYSTEM | strona publiczna i portal instruktora -->
-<html lang="pl"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Tamowanie krwotoków i kurs instruktorski | STOP KRWOTOKOM SYSTEM</title><meta name="description" content="Praktyczne szkolenia z tamowania krwotoków: ucisk bezpośredni, opaska uciskowa TQ i pakowanie ran. Poznaj polski program STOP KRWOTOKOM SYSTEM oraz kurs instruktorski."/><meta name="theme-color" content="#963032"/><link rel="stylesheet" href="assets/css/style.css?v=20261123-sksdocs"><link rel="stylesheet" href="assets/css/public.css?v=20261206-ncage-label"><link rel="stylesheet" href="assets/css/switcher.css?v=20261123-switch1">
+<html lang="pl"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Tamowanie krwotoków i kurs instruktorski | STOP KRWOTOKOM SYSTEM</title><meta name="description" content="Praktyczne szkolenia z tamowania krwotoków: ucisk bezpośredni, opaska uciskowa TQ i pakowanie ran. Poznaj polski program STOP KRWOTOKOM SYSTEM oraz kurs instruktorski."/><meta name="theme-color" content="#963032"/><link rel="stylesheet" href="assets/css/style.css?v=20261123-sksdocs"><link rel="stylesheet" href="assets/css/public.css?v=20261206-ncage-label"><link rel="stylesheet" href="assets/css/switcher.css?v=20261209-site-links">
 
 
 
@@ -28,10 +28,31 @@
 <a class="skip-link" href="#start">Przejdź do treści</a>
 <header class="sitebar"><div class="sitecontainer header-inside">
 <a aria-label="STOP KRWOTOKOM SYSTEM — polski standard kontroli krwotoków, początek" class="brand-link" href="#start"><span class="brand-mark"><img alt="STOP KRWOTOKOM SYSTEM" class="brand-logo" src="assets/images/logo-stop-krwotokom-system-20261130.webp" width="1200" height="600" decoding="async"/></span></a>
-<button class="mobile-menu-btn" onclick="togglePublicMenu()" type="button" aria-expanded="false" aria-controls="mainPublicNav"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+<div class="public-mobile-controls">
+  <button class="mobile-menu-btn" onclick="togglePublicMenu()" type="button" aria-expanded="false" aria-controls="mainPublicNav"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+  <button class="public-site-switch" type="button" aria-label="Międzynarodowa strona PBCS (EN)" aria-haspopup="dialog" aria-controls="sk-public-site-dialog" onclick="document.getElementById('sk-public-site-dialog').showModal()">
+    <img src="assets/images/flag-gb.png" width="96" height="48" alt=""/>
+    <span>EN</span>
+  </button>
+</div>
 <button class="mobile-panel-entry" aria-haspopup="dialog" aria-controls="sk-instructor-entry-dialog" onclick="demoEntry()" type="button"><span>Panel instruktora</span><span class="switch-arrow" aria-hidden="true">→</span></button>
-<nav aria-label="Nawigacja strony" class="sitenav" id="mainPublicNav"><a href="#program">Kurs STOP KRWOTOKOM SYSTEM</a><a href="#instruktor">Zostań instruktorem</a><a href="#osrodki">Ośrodki</a><a href="#terminy">Terminy</a><button class="sk-contact-nav" type="button" aria-haspopup="dialog" aria-controls="sk-contact-dialog" onclick="showContact()">Kontakt</button><button class="panel-btn" aria-haspopup="dialog" aria-controls="sk-instructor-entry-dialog" onclick="demoEntry()" type="button">Panel instruktora ↗</button></nav>
+<nav aria-label="Nawigacja strony" class="sitenav" id="mainPublicNav"><a href="#program">Kurs STOP KRWOTOKOM SYSTEM</a><a href="#instruktor">Zostań instruktorem</a><a href="#osrodki">Ośrodki</a><a href="#terminy">Terminy</a>
+<div class="public-contact-controls">
+  <button class="sk-contact-nav" type="button" aria-haspopup="dialog" aria-controls="sk-contact-dialog" onclick="showContact()">Kontakt</button>
+  <button class="public-site-switch" type="button" aria-label="Międzynarodowa strona PBCS (EN)" aria-haspopup="dialog" aria-controls="sk-public-site-dialog" onclick="document.getElementById('sk-public-site-dialog').showModal()">
+    <img src="assets/images/flag-gb.png" width="96" height="48" alt=""/>
+    <span>EN</span>
+  </button>
+</div>
+<button class="panel-btn" aria-haspopup="dialog" aria-controls="sk-instructor-entry-dialog" onclick="demoEntry()" type="button">Panel instruktora ↗</button></nav>
 </div></header>
+<dialog class="sk-instructor-entry-dialog" id="sk-public-site-dialog" lang="en" aria-labelledby="sk-public-site-title" onclick="if(event.target===this)this.close()">
+  <h3 id="sk-public-site-title">Open the Polish Bleed Control System’s international website?</h3>
+  <div class="sk-instructor-entry-actions">
+    <a class="button" href="https://polbleed-system.eu/" target="_blank" rel="noopener" onclick="this.closest('dialog').close()">Open in new tab</a>
+    <button class="button secondary" type="button" autofocus onclick="this.closest('dialog').close()">Cancel</button>
+  </div>
+</dialog>
 <div class="proof-band"><div class="sitecontainer proof-inner"><div><strong>01</strong><span>Rozpoznaj<br/>krwotok</span></div><div><strong>02</strong><span>Zastosuj<br/>skuteczny ucisk</span></div><div><strong>03</strong><span>Użyj właściwego<br/>sprzętu</span></div><div><strong>04</strong><span>Działaj także<br/>bez apteczki</span></div></div></div>
 <section aria-label="O programie" class="hero-real" id="start" tabindex="-1"><div class="sitecontainer hero-content"><div class="hero-text">
 <div class="small-label"><span class="dot-red"></span> DLA CYWILÓW I INSTRUKTORÓW</div>
