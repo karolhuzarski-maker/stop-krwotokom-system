@@ -2,7 +2,7 @@ SK-02   /   DOKUMENTACJA SYSTEMOWA
 
 # KARTA PROGRAMU
 
-Uzupełnienie o module K9 · 11.12.2026
+Moduł K9 · 11.12.2026   |   Redakcja · 12.12.2026
 
 ## STOP KRWOTOKOM 1.0 · kurs podstawowy
 
@@ -24,9 +24,7 @@ Program koncentruje się wyłącznie na zagadnieniach bezpośrednio związanych 
 
 ## 3. Cel główny programu
 
-Przygotowanie uczestnika do:
-
-rozpoznania krwotoku zagrażającego życiu, natychmiastowego rozpoczęcia działania, zastosowania właściwej techniki kontroli krwawienia oraz sprawdzenia jej skuteczności.
+Przygotowanie uczestnika do rozpoznania krwotoku zagrażającego życiu, natychmiastowego rozpoczęcia działania, zastosowania właściwej techniki kontroli krwawienia oraz sprawdzenia jej skuteczności.
 
 ## 4. Cele szczegółowe
 
@@ -88,7 +86,7 @@ Sposób prowadzenia zajęć może być dostosowany do doświadczenia grupy, przy
 
 Standardowy czas realizacji kursu: 3–4 godziny.
 
-Dokładny czas może zależeć od liczebności grupy i organizacji ćwiczeń, jednak nie może prowadzić do ograniczenia praktycznej części programu poniżej poziomu umożliwiającego każdemu uczestnikowi wykonanie wymaganych umiejętności.
+Czas zajęć zależy od liczebności grupy i organizacji ćwiczeń. Każdy uczestnik musi mieć czas na samodzielne przećwiczenie wszystkich wymaganych technik.
 
 ## 7. Forma szkolenia
 
@@ -102,7 +100,7 @@ WYJAŚNIENIE → POKAZ → ĆWICZENIE → KOREKTA → PRAWIDŁOWE WYKONANIE
 
 ## 8. Zakres programu
 
-Program podstawowy obejmuje:
+W ramach kursu instruktor omawia również, czym różni się udzielanie pomocy dziecku od pomocy osobie dorosłej.
 
 ### MODUŁ 1 — Rozpoznanie zagrożenia
 
@@ -184,7 +182,7 @@ Do wykonania ucisku można wykorzystać dostępny materiał, np.:
 
 - inny odpowiedni materiał.
 
-Dla ran odpowiednich do pakowania może zostać zastosowane wypełnienie rany.
+Pakowanie można zastosować, jeśli rana nadaje się do tej techniki.
 
 ## 10. Efekty uczenia się
 
@@ -232,7 +230,7 @@ Instruktor:
 
 - identyfikuje błędy,
 
-- koryguje uczestnika,
+- wskazuje błąd i pokazuje, jak go poprawić,
 
 - umożliwia ponowne wykonanie czynności,
 
@@ -244,7 +242,7 @@ Formalny egzamin jest elementem procesu przygotowania i certyfikacji instruktor�
 
 Szczegółowe zasady prowadzenia kursu, wymagania dotyczące poszczególnych technik, organizacji ćwiczeń oraz jakości szkolenia określa SK-03 — Standard szkoleniowy STOP KRWOTOKOM SYSTEM.
 
-## 13. Rozwój kursu instruktorskiego - moduł K9
+## 13. Planowany moduł K9 w kursie instruktorskim
 
-W kursie instruktorskim planowany jest obowiązkowy moduł K9 dotyczący kontroli krwotoków u psów. Obejmie bezpieczeństwo, dobór technik i wyposażenia, ćwiczenia praktyczne oraz ocenę skuteczności. Szczegółowy konspekt, czas zajęć i kryteria oceny zostaną ustalone przed uruchomieniem modułu.
+Przygotowujemy moduł K9 poświęcony tamowaniu krwotoków u psów. Po wdrożeniu będzie on obowiązkową częścią praktyczną kursu instruktorskiego. Obejmie bezpieczeństwo, dobór technik i wyposażenia, ćwiczenia praktyczne oraz ocenę skuteczności. Szczegółowy konspekt, czas zajęć i kryteria oceny zostaną ustalone przed uruchomieniem modułu.
 

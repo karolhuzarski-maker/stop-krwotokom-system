@@ -2,7 +2,7 @@ SK-01   /   DOKUMENTACJA SYSTEMOWA
 
 # PREAMBUŁA
 
-Uzupełnienie o module K9 · 11.12.2026
+Moduł K9 · 11.12.2026   |   Redakcja · 12.12.2026
 
 ## Polski system kontroli krwotoków
 
@@ -14,7 +14,7 @@ Ciężki krwotok jest jednym z bezpośrednich zagrożeń życia, w których pier
 
 Zanim na miejsce zdarzenia dotrą profesjonalne służby ratownicze, najbliżej osoby poszkodowanej znajdują się zwykle świadkowie zdarzenia, współpracownicy, członkowie rodziny lub inne osoby obecne w jej otoczeniu.
 
-To ich działanie może rozpocząć kontrolę krwotoku jeszcze przed przybyciem zespołu ratownictwa medycznego.
+To oni mogą rozpocząć tamowanie krwotoku jeszcze przed przybyciem zespołu ratownictwa medycznego.
 
 STOP KRWOTOKOM SYSTEM powstał jako polski, niezależny system edukacyjny poświęcony rozpoznawaniu i kontroli krwotoków zagrażających życiu.
 
@@ -40,35 +40,21 @@ Certyfikat ukończenia szkolenia powinien oznaczać zdobycie określonych umiej�
 
 Instruktor odpowiada za jakość nauczania, zgodność szkolenia ze standardem oraz prawidłowe przygotowanie uczestnika do działania.
 
-STOP KRWOTOKOM SYSTEM powstaje w Polsce i jest rozwijany z uwzględnieniem polskich realiów organizacyjnych, społecznych i systemu ratownictwa medycznego.
+Polski program uwzględnia lokalne warunki i organizację ratownictwa medycznego. Jego międzynarodowa wersja nosi nazwę Polish Bleed Control System (PBCS). Obie wersje opierają się na wspólnych założeniach programowych i metodycznych.
 
 Twórcy systemu uznają znaczenie istniejących międzynarodowych programów edukacyjnych dotyczących kontroli krwotoków, w tym programu STOP THE BLEED®.
 
 STOP KRWOTOKOM SYSTEM nie jest jednak polską wersją ani tłumaczeniem zagranicznego programu.
 
-Jest odrębnym systemem, rozwijanym niezależnie:
-
-- organizacyjnie,
-
-- programowo,
-
-- szkoleniowo,
-
-- instruktorsko,
-
-- certyfikacyjnie.
+Program ma własne zasady organizacji kursów, przygotowania instruktorów i certyfikacji uczestników.
 
 Niezależność ta umożliwia tworzenie własnych standardów jakości, aktualizowanie programu wraz z rozwojem wiedzy oraz dostosowywanie systemu do potrzeb osób szkolonych w Polsce.
 
-Celem nie jest konkurowanie z innymi programami.
+Chcemy stworzyć trwały polski standard nauczania kontroli krwotoków.
 
-Celem jest zbudowanie trwałego, polskiego standardu nauczania kontroli krwotoków.
+Przygotowujemy moduł K9 poświęcony tamowaniu krwotoków u psów. Po wdrożeniu będzie on obowiązkową częścią praktyczną kursu instruktorskiego.
 
-Planowany moduł K9 obejmie kontrolę krwotoków u psów jako obowiązkowy blok kursu instruktorskiego.
-
-STOP KRWOTOKOM SYSTEM ma rozwijać się jako system długoterminowy.
-
-Obejmuje:
+Program obejmuje:
 
 - jednolity program szkoleniowy,
 
@@ -86,8 +72,6 @@ Obejmuje:
 
 - rozwój programu wraz z aktualizacją wiedzy i doświadczeń szkoleniowych.
 
-Podstawą systemu pozostaje jednak zawsze osoba znajdująca się przy poszkodowanym.
-
-Jeżeli potrafi rozpoznać niebezpieczny krwotok, rozpocząć właściwe działanie i sprawdzić jego skuteczność, może rozpocząć ratowanie życia jeszcze przed przybyciem profesjonalnych ratowników.
+Najważniejsze jest to, co potrafi zrobić osoba, która jako pierwsza znajdzie się przy poszkodowanym. Powinna umieć rozpoznać groźny krwotok, podjąć działanie i sprawdzić jego skuteczność.
 
 ## ROZPOZNAJ. DZIAŁAJ. SPRAWDŹ SKUTECZNOŚĆ.
