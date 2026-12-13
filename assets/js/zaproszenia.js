@@ -18,7 +18,7 @@ function drawCentralExamInvitations(version) {
         <option value="waiver">Bez opłaty</option></select></label>
       <button class="button" type="submit" disabled>Zaproś do egzaminu</button>
     </form>
-    <div class="ex-meta"><span>30 pytań</span><span>45 minut od rozpoczęcia</span><span>Zaliczenie od 21/30</span></div>
+    <div class="ex-meta"><span>30 pytań</span><span>45 minut od rozpoczęcia</span><span>Zaliczenie od 21/30</span><span>2 poprawki • od razu i po 7 dniach</span></div>
     <form id="ex-find"><label class="ex-inside">Historia zaproszeń
       <input type="search" name="query" placeholder="Szukaj po adresie e-mail" maxlength="254" autocomplete="off"></label>
       <button class="button secondary" type="submit">Odśwież</button></form>
@@ -40,14 +40,21 @@ function drawCentralExamInvitations(version) {
     const status = done ? (row.correct_count >= 21 ? 'Zaliczony' : 'Niezaliczony') : row.started_at ? 'W toku' : 'Do rozpoczęcia';
     const mark = done ? ' · ' + Number(row.correct_count) + '/30' : '';
     const delivery = row.mail_status ? labels[row.mail_status] || 'Sprawdź wysyłkę' : 'Bez wysyłki';
-    const canMail = mail && !done && !pending && !!row.pilot === pilot;
+    const retry = !!row.retry_at && done;
+    const history = (row.past_results || []).map(r=>'Próba '+Number(r.attempt_no)+' · '+Number(r.score)+'/30 · '+mk(date(r.finished_at))).join('<br>');
+    const when = retry ? (row.can_retry ? 'Poprawka '+Number(row.attempt_no)+' dostępna' :
+      'Poprawka 2 od ' + mk(new Date(Math.ceil(Date.parse(row.retry_at)/1000)*1000).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'}))) :
+      (done && row.correct_count < 21 && row.attempt_no === 3 ? 'Wykorzystano 3 podejścia' : '');
+    const canMail = mail && (!done || retry) && !pending && !!row.pilot === pilot;
     return `<article class="ex-row">
       <div><strong>${mk(row.candidate_email)}</strong><small>${mk(date(row.created_at))} · ${row.licence_years === 1 ? '1 rok' : '3 lata'} · ${row.pilot ? 'Próba własna' : mk(sources[row.source])}</small>
         ${row.conflicts > 0 ? '<b class="ex-bad">Sprawdź dodatkową wpłatę Stripe (' + Number(row.conflicts) + ')</b>' : ''}</div>
-      <div><strong class="${done ? row.correct_count >= 21 ? 'ex-ok' : 'ex-bad' : ''}">${status}${mark}</strong>
+      <div><small>Podejście ${Number(row.attempt_no || 1)} z 3</small><strong class="${done ? row.correct_count >= 21 ? 'ex-ok' : 'ex-bad' : ''}">${status}${mark}</strong>
+        ${when ? '<small class="ex-review">'+when+'</small>' : ''}
+        ${history ? '<small>'+history+'</small>' : ''}
         <small class="${['bounced','failed','review','suppressed'].includes(row.mail_status) ? 'ex-bad' : ''}">${delivery}</small></div>
       <div class="ex-actions">
-        ${own ? '<a class="button secondary" href="test-autoryzacyjny.html#pilot-' + encodeURIComponent(row.id) + '" target="_blank" rel="noopener noreferrer">' + (done ? 'Zobacz wynik' : row.started_at ? 'Wróć do testu' : 'Otwórz mój test') + '</a>' : ''}
+        ${own ? '<a class="button secondary" href="test-autoryzacyjny.html#pilot-' + encodeURIComponent(row.id) + '" target="_blank" rel="noopener noreferrer">' + (retry ? (row.can_retry ? 'Przejdź do poprawki' : 'Wynik i materiały') : done ? 'Zobacz wynik' : row.started_at ? 'Wróć do testu' : 'Otwórz mój test') + '</a>' : ''}
         ${canMail ? '<button type="button" class="button secondary" data-repeat="' + id + '">' + (row.mail_status ? 'Wyślij ponownie' : 'Wyślij na mój e-mail') + '</button>' : ''}
       </div></article>`;
   }
@@ -104,7 +111,7 @@ function drawCentralExamInvitations(version) {
       if (!active()) return;
       previous = null;
       const messages = {pilot:'Próba gotowa. Wybierz „Otwórz mój test”.',queued:'Zaproszenie czeka w kolejce. Odśwież, aby sprawdzić wysyłkę.',
-        repeat:'Zaproszenie było już zapisane.',exists:'Ten adres ma otwartą próbę. Nie utworzono drugiej.',
+        repeat:'Zaproszenie było już zapisane.',exists:'Ten adres ma otwartą próbę lub poprawkę. Użyj istniejącego zaproszenia.',
         questions:'W banku brakuje aktywnych pytań.',mail_unavailable:'Wysyłka niedostępna. Nie utworzono zaproszenia.'};
       search.value = recipient;
       if (!pilot && result.status === 'queued') { address.value = '';source.value = ''; }
@@ -119,7 +126,7 @@ function drawCentralExamInvitations(version) {
     const button = e.target.closest('button[data-repeat]');
     if (!active() || !button || !mail || busy || button.disabled) return;
     const item = report?.items.find(i=>i.id===button.dataset.repeat);
-    if (!item || item.finished_at || !window.confirm('Wysłać link i kod tej samej próby na ' + item.candidate_email + '? Czas testu nie zostanie przedłużony.')) return;
+    if (!item || (item.finished_at && !item.retry_at) || !window.confirm('Wysłać link i kod tej samej próby na ' + item.candidate_email + '? Czas testu nie zostanie przedłużony.')) return;
     busy = true;button.disabled = true;
     try {
       const queued = await auth.resendExamInvitation(item.id);

@@ -2,16 +2,24 @@
 
 ## Pilotaż w Centrali
 
-Po migracji `009_exam_invitations.sql` jedyną osobą, która może utworzyć próbę, jest administrator Centrali z potwierdzonym adresem. Baza pobiera właściciela z `portal_admins` i sprawdza jego tożsamość w Supabase Auth. Domyślne ustawienia to `mode='pilot'` i `mail_enabled=false`. Na tym etapie nie trzeba konfigurować Stripe, poczty ani zadań cyklicznych.
+Po migracjach 009 i 010 jedyną osobą, która może utworzyć próbę, jest administrator Centrali z potwierdzonym adresem. Baza pobiera właściciela z `portal_admins` i sprawdza jego tożsamość w Supabase Auth. Domyślne ustawienia to `mode='pilot'` i `mail_enabled=false`. Na tym etapie nie trzeba konfigurować Stripe, poczty ani zadań cyklicznych.
 
 1. Zaloguj się do Centrali SKS. W sekcji **Zaproszenia do egzaminu** wybierz **Utwórz próbę**.
 2. Wybierz **Otwórz mój test** w tej samej przeglądarce. Sam adres nie wystarczy do otwarcia próby na innym koncie.
-3. Kliknij **Rozpocznij test**. Od tego momentu masz 45 minut na 30 pytań. Zaliczenie wymaga 21 poprawnych odpowiedzi. Jeśli zamkniesz kartę, wróć przez Centralę. Po upływie czasu odświeżenie listy rozliczy zapisane odpowiedzi również wtedy, gdy karta testu była zamknięta.
+3. Wybierz **Najpierw przejrzyj materiały**, aby przejść do lekcji bez uruchamiania czasu. Kiedy będziesz gotowy, kliknij **Rozpocznij test**. Od tego momentu masz 45 minut na 30 pytań. Zaliczenie wymaga 21 poprawnych odpowiedzi. Jeśli zamkniesz kartę, wróć przez Centralę. Po upływie czasu odświeżenie listy rozliczy zapisane odpowiedzi również wtedy, gdy karta testu była zamknięta.
 4. Po zakończeniu w Centrali wybierz **Odśwież**. Próby pilotażowe nie przyznają uprawnień. Zatwierdź treść pytań i klucz przed zaproszeniem pierwszego kandydata.
+
+## Poprawki i nauka
+
+Każde zaproszenie obejmuje najwyżej trzy podejścia. Po niezaliczeniu egzaminu pierwszą poprawkę można rozpocząć od razu. Druga poprawka otwiera się po 168 godzinach od niezaliczenia pierwszej poprawki. Przy wygaśnięciu czasu serwer liczy przerwę od końca limitu 45 minut. Termin wyświetla się według czasu polskiego. Po zaliczeniu lub wykorzystaniu trzech podejść kolejne podejście w ramach tego zaproszenia jest zablokowane.
+
+Kandydat wraca przez oryginalny link i kod, właściciel w pilotażu przez Centralę. Poprawki nie wymagają dodatkowej wpłaty ani nowego zaproszenia. Otwarcie wyniku, materiałów lub odświeżenie dostępności nie uruchamia kolejnej próby. Każda poprawka zaczyna się po kliknięciu odpowiedniego przycisku i ma własne 45 minut. W Centrali widać dotychczasowe wyniki i termin poprawki. Kolejna wpłata na adres z dostępną lub oczekującą poprawką wymaga sprawdzenia.
+
+Po migracji 010 dodaj zatwierdzony materiał do pojedynczego wiersza w tabeli `public.sks_exam_study` w prywatnym środowisku. Przeglądarka pobiera pole `material` po weryfikacji dostępu, przed startem albo po zakończeniu podejścia. Treść zawiera `title`, `intro`, `sections` i `sources`. Każda lekcja zawiera `title`, `lead`, `steps`, `focus` i `cases`. Materiały i bank egzaminacyjny przechowuj osobno. Sprawdź opracowanie przed udostępnieniem kandydatom.
 
 ## Tryby i kolejność uruchomienia
 
-Tryb zmienia administrator bazy w jedynym wierszu `public.sks_exam_control`. Nie udostępniaj tej tabeli w przeglądarce. Migracje uruchamia się jednokrotnie. Jeżeli w projekcie wdrożono już wersję 008, wykonaj tylko migrację 009.
+Tryb zmienia administrator bazy w jedynym wierszu `public.sks_exam_control`. Nie udostępniaj tej tabeli w przeglądarce. Migracje uruchamia się jednokrotnie. Po wersji 008 wykonaj kolejno migracje 009 i 010. Po wersji 009 wykonaj tylko migrację 010.
 
 | Tryb | Dostęp i działanie |
 | --- | --- |
@@ -26,13 +34,13 @@ Po uruchomieniu automatyzacji Supabase zapisuje zaproszenie i zlecenie maila w j
 
 ## Uruchomienie w środowisku testowym
 
-1. W testowym projekcie Supabase zastosuj `backend/007_stripe_exam.sql`, `backend/008_stripe_exam_reliability.sql` i `backend/009_exam_invitations.sql` w tej kolejności. Skorzystaj z uprawnień Centrali SKS skonfigurowanych przez `003_centrala_sks.sql`. W `sks_exam_questions` dodaj zatwierdzone pytania z polami `prompt`, `choices` (tablica tekstów) i `correct_choice` (numer poprawnej odpowiedzi od 1). Test pobiera pierwsze 30 aktywnych pytań według kolejności dodania. Bank i klucz odpowiedzi przechowuj w Supabase.
+1. W testowym projekcie Supabase zastosuj `backend/007_stripe_exam.sql`, `backend/008_stripe_exam_reliability.sql`, `backend/009_exam_invitations.sql` i `backend/010_exam_retakes.sql` w tej kolejności. Skorzystaj z uprawnień Centrali SKS skonfigurowanych przez `003_centrala_sks.sql`. W `sks_exam_questions` dodaj zatwierdzone pytania z polami `prompt`, `choices` (tablica tekstów) i `correct_choice` (numer poprawnej odpowiedzi od 1). Każde podejście losuje 30 aktywnych pytań i miesza warianty odpowiedzi. Przy dokładnie 30 pytaniach zmienia się tylko kolejność. Treść wariantów musi być niezależna od ich pozycji. Bank i klucz odpowiedzi przechowuj w Supabase.
 2. Udostępnij `test-autoryzacyjny.html` z plikami portalu pod adresem środowiska testowego. W jego `portal-config.js` ustaw adres testowego projektu Supabase. `SKS_EXAM_URL` wpisz z dokładną domeną strony testu, łącznie z ewentualnym `www`.
 3. Zweryfikuj domenę nadawcy w Resend i przygotuj klucz do wysyłania wiadomości. W Stripe Sandbox przygotuj dwa linki w PLN do płatności jednorazowych. Ich identyfikatory `plink_…` znajdziesz w szczegółach w Stripe.
 4. W Supabase ustaw poniższe sekrety i wdróż funkcję poleceniem `supabase functions deploy sks-autoryzacja --project-ref <identyfikator-projektu-testowego>`. Funkcja weryfikuje podpisy Stripe i Resend, kod kandydata oraz sekret zadania wysyłki na odpowiednich ścieżkach.
 5. W Stripe Workbench dodaj adres `https://<projekt>.supabase.co/functions/v1/sks-autoryzacja/stripe` jako endpoint zdarzeń typu snapshot. Wybierz `checkout.session.completed` i `checkout.session.async_payment_succeeded`. Klucz podpisu `whsec_…` z tego endpointu ustaw jako `STRIPE_WEBHOOK_SECRET`.
 6. W Resend **Webhooks** podaj `https://<projekt>.supabase.co/functions/v1/sks-autoryzacja/resend`. Zaznacz `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.failed` i `email.suppressed`. Sekret podpisu tego webhooka zapisz jako `RESEND_WEBHOOK_SECRET`.
-7. Włącz zadania w Supabase Cron według instrukcji poniżej. Po osobnym włączeniu wysyłki do właściciela wykonaj dla niego płatność testową dla obu wariantów. Zakończ pierwszą próbę, zanim sprawdzisz drugą. Sprawdź dostarczenie maila i wynik w **Centrala SKS → Zaproszenia do egzaminu**. Przy powtórzeniu zdarzenia Stripe powinna pozostać jedna próba i jedno automatyczne zlecenie wysyłki.
+7. Włącz zadania w Supabase Cron według instrukcji poniżej. Po osobnym włączeniu wysyłki do właściciela wykonaj dla niego płatność testową dla obu wariantów. Przed sprawdzeniem drugiego wariantu zalicz egzamin albo wykorzystaj oba podejścia poprawkowe dla pierwszego wariantu. Sprawdź dostarczenie maila i wynik w **Centrala SKS → Zaproszenia do egzaminu**. Przy powtórzeniu zdarzenia Stripe powinna pozostać jedna próba i jedno automatyczne zlecenie wysyłki.
 
 | Sekret Supabase | Wartość |
 | --- | --- |

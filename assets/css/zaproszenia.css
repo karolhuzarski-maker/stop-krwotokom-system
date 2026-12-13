@@ -26,3 +26,4 @@
 #sk-central-exam .ex-foot{font-size:12px;color:#5d6871;margin:15px 0 0}
 #sk-central-exam .ex-empty{padding:10px 0}
 @media(max-width:780px){#sk-central-exam .ex-row{grid-template-columns:1fr}#sk-central-exam .ex-actions{max-width:none}#sk-central-exam #ex-create .button{width:100%}#sk-central-exam h2{font-size:19px}}
+#sk-central-exam .ex-review{color:#7d3b16;font-weight:700}

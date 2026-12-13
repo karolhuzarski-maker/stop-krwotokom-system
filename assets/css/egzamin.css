@@ -10,3 +10,35 @@
 .exam fieldset label:hover { background: #f7f6f3; }
 .exam input[type="radio"] { display: inline-block; flex: 0 0 auto; width: 18px; height: 18px; margin: 2px 0 0; padding: 0; accent-color: #963032; }
 .exam button:disabled { cursor: default; }
+
+.exam .exam-stage,.exam #exam-attempt{color:#8f2334;font-weight:700}
+.exam .exam-history{color:#59646d;font-size:13px}
+.exam #exam-retry-panel{border-left:3px solid #932733;background:#fbf4f4;padding:14px 18px}
+.exam #exam-retry-note{margin:0}
+.exam #exam-prep{margin-top:24px;padding-top:1px;border-top:1px solid #dfe3e6;scroll-margin-top:12px}
+.exam #prep-tip{color:#495b68;margin-top:8px}
+.exam .prep-link{display:inline-block;margin-left:12px}
+.exam .prep-lesson{border-bottom:1px solid #e1e4e6}
+.exam summary{cursor:pointer;line-height:1.55;padding:13px 4px;font-size:16px;font-weight:700;white-space:pre-line}
+.exam summary::marker{color:#972639}
+.exam summary:hover,.exam summary:focus-visible{color:#912235;background:#fff7f7}
+.exam .prep-lesson[open]>summary{color:#912235}
+.exam .prep-lesson h3{margin:20px 0 4px;font-size:16px}
+.exam .prep-lesson p{margin:4px 0 12px}
+.exam .prep-lesson a{display:block;color:#852337;padding:8px 0}
+.exam .prep-lesson aside{background:#f2f5f6;padding:14px 15px;border-left:3px solid #506679;margin-top:18px}
+.exam .prep-lesson aside p{margin-bottom:0}
+.exam .prep-case{margin:8px 0 12px;padding:0 12px;border:1px solid #e3dadd;border-radius:6px}
+.exam .prep-case summary{font-size:14px}
+.exam .prep-case p{color:#254c47}
+@media (max-width:520px){.account-page{padding:10px}.exam{padding:18px}.exam .prep-link{display:block;margin-left:0}.exam .exam-progress p{font-size:12px}}
+@media print{
+  .prep-print .exam>:not(#exam-prep):not(.account-logo),.prep-print #prep-tip,.prep-print #prep-print{display:none!important}
+  .prep-print,.prep-print .exam{display:block;margin:0;padding:0;background:white;max-width:none;border:0}
+  .prep-print .account-logo{width:125px;margin:0}
+  .prep-print .prep-lesson+.prep-lesson{break-before:page}
+  .prep-print .exam summary{padding:6px 0}
+  .prep-print .exam p,.prep-print .exam summary,.prep-print .exam a{font-size:10pt;line-height:1.38}
+  .prep-print .exam h2,.prep-print .exam h3{font-size:12pt;margin-top:10px}
+  .prep-print .exam .prep-case{break-inside:avoid}
+}

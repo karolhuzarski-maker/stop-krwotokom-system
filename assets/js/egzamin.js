@@ -16,6 +16,12 @@
   const retryResult = byId('exam-retry-result');
   const saveStatus = byId('exam-save-status');
   const result = byId('exam-result');
+  const prep = byId('exam-prep');
+  const content = byId('prep-content');
+  const retake = byId('exam-retake');
+  const recheck = byId('exam-recheck');
+  const retryPanel = byId('exam-retry-panel');
+  let nextAttempt = 0;
   let code = '';
   let answers = {};
   let editorId = null;
@@ -108,19 +114,93 @@
     if (seconds === 0 && !ending && retryResult.hidden) finishExam('status');
   }
 
-  function stopEditing() {
+  function block(tag, text, cls) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+  function showStudy(guide) {
+    content.replaceChildren();
+    const available = !!guide && Array.isArray(guide.sections) && guide.sections.length > 0;
+    prep.hidden = !available;
+    byId('prep-link').hidden = !available;
+    if (!available) return;
+    content.append(block('p',guide.intro));
+    for (const [index,chapter] of guide.sections.entries()) {
+      const lesson = document.createElement('details');
+      lesson.className = 'prep-lesson';
+      lesson.append(block('summary',String(index+1).padStart(2,'0') + '   ' + chapter.title),
+        block('p',chapter.lead,'prep-lead'));
+      for (const [label,body] of chapter.steps) {
+        lesson.append(block('h3',label),block('p',body));
+      }
+      const focus = document.createElement('aside');
+      focus.append(block('strong',chapter.focus[0]),block('p',chapter.focus[1]));
+      lesson.append(focus,block('h3','Sprawdź się'));
+      for (const [prompt,reason] of chapter.cases) {
+        const solution = document.createElement('details');
+        solution.className = 'prep-case';
+        solution.append(block('summary',prompt),block('p',reason));
+        lesson.append(solution);
+      }
+      content.append(lesson);
+    }
+    const refs = document.createElement('details');
+    refs.className = 'prep-lesson';
+    refs.append(block('summary','Źródła i dalsza lektura'));
+    for (const [label,address] of guide.sources || []) {
+      if (!address.startsWith('https://')) continue;
+      const link = block('a',label);
+      link.href = address;
+      link.rel = 'noopener noreferrer';
+      link.target = '_blank';
+      refs.append(link);
+    }
+    content.append(refs);
+  }
+  function showRetry(state) {
+    const n = Number(state.attempt_no || 1);
+    const history = (state.past_results || []).map(r => 'Podejście '+r.attempt_no+' • '+r.score+'/30');
+    byId('exam-result-history').textContent = history.join('   /   ');
+    nextAttempt = 0;
+    retake.hidden = recheck.hidden = true;
+    retryPanel.hidden = state.passed || !state.attempt_no;
+    if (retryPanel.hidden) return;
+    const note = byId('exam-retry-note');
+    if (n >= 3 || !state.retry_at) {
+      note.textContent = 'Wykorzystano wszystkie trzy podejścia. Skontaktuj się z Centralą SKS w sprawie dalszych kroków.';
+    } else if (state.can_retry) {
+      nextAttempt = n + 1;
+      const title = n === 1 ? 'Pierwsza poprawka' : 'Druga i ostatnia poprawka';
+      note.textContent = title + ' jest dostępna. Masz 45 minut od kliknięcia. Możesz najpierw powtórzyć materiał poniżej.';
+      retake.textContent = n === 1 ? 'Rozpocznij pierwszą poprawkę' : 'Rozpocznij drugą poprawkę';
+      retake.hidden = false;
+    } else {
+      const when = new Date(Math.ceil(Date.parse(state.retry_at)/1000)*1000).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'});
+      note.textContent = 'Druga i ostatnia poprawka będzie dostępna od ' + when +
+        ' (czas polski), 7 dni po pierwszej poprawce. ' + (pilot ? 'Wróć tu przez Centralę.' : 'Użyj tego samego linku i kodu z zaproszenia.');
+      recheck.hidden = false;
+    }
+  }
+
+  function stopEditing(keepCode = false) {
     editorId = null;
     clearTimeout(saveTimer);
     saveTimer = null;
     clearInterval(clock);
-    code = '';
+    if (!keepCode) code = '';
     exam.hidden = true;
+    questions.replaceChildren();
+    answers = {};
+    showStudy(null);
   }
 
   function showState({ state, observedAt }) {
     if (pilotAccessLost) return;
     if (['invalid', 'locked', 'reopened'].includes(state.status)) {
       stopEditing();
+      result.hidden = true;
       codeForm.hidden = pilot;
       intro.hidden = true;
       const notice = {
@@ -139,10 +219,16 @@
 
     if (state.status === 'ready') {
       showMessage('');
+      result.hidden = true;
+      showStudy(state.study);
       intro.hidden = false;
       start.focus();
     } else if (state.status === 'active') {
       if (state.editor_id) {
+        showStudy(null);
+        result.hidden = true;
+        retryPanel.hidden = true;
+        byId('exam-attempt').textContent = 'Podejście ' + (state.attempt_no || 1) + '/3';
         editorId = state.editor_id;
         answers = state.answers;
         revision = state.revision;
@@ -162,7 +248,7 @@
       clock = setInterval(tick, 250);
       tick();
     } else if (state.status === 'finished') {
-      stopEditing();
+      stopEditing(!!state.can_retry);
       codeInput.value = '';
       showMessage('');
       intro.hidden = true;
@@ -170,15 +256,17 @@
       const title = byId('exam-result-title');
       title.textContent = state.passed ? 'Test zaliczony' : 'Test niezaliczony';
       byId('exam-result-score').textContent = `Wynik ${state.score}/${state.total} (próg 21/30).`;
-      byId('exam-result-note').textContent = pilot ? 'Wynik próby jest już dostępny w Centrali SKS.' : state.passed ? 'Wynik zapisaliśmy przy Twoim zgłoszeniu. Organizator zweryfikuje je przed nadaniem uprawnień.' : 'Wynik zapisaliśmy przy Twoim zgłoszeniu.';
+      byId('exam-result-note').textContent = 'Podejście '+ (state.attempt_no || 1) + ' z 3. ' + (pilot ? 'Wynik próby jest już dostępny w Centrali SKS.' : state.passed ? 'Wynik zapisaliśmy przy Twoim zgłoszeniu. Organizator zweryfikuje je przed nadaniem uprawnień.' : 'Wynik zapisaliśmy przy Twoim zgłoszeniu.');
+      showRetry(state);
+      showStudy(state.study);
       title.focus();
     }
   }
 
-  async function enter(action, button) {
+  async function enter(action, button, attempt = 0) {
     button.disabled = true;
     showMessage('');
-    try { showState(await request(action)); }
+    try { showState(await request(action, {}, attempt)); }
     catch { showMessage('Nie udało się połączyć. Spróbuj ponownie.'); }
     finally { button.disabled = false; }
   }
@@ -240,6 +328,26 @@
     code = codeInput.value.trim();
     enter('open', codeForm.querySelector('button'));
   });
+  retake.addEventListener('click', () => {
+    if (nextAttempt && !retake.disabled && !pilotAccessLost) enter('start', retake, nextAttempt);
+  });
+  recheck.addEventListener('click', () => window.location.reload());
+  byId('prep-link').addEventListener('click', () => {
+    prep.scrollIntoView({block:'start'});
+    content.querySelector('summary')?.focus({preventScroll:true});
+  });
+  byId('prep-print').addEventListener('click', () => {
+    if (prep.hidden || pilotAccessLost) return;
+    const closed = [...content.querySelectorAll('details:not([open])')];
+    for (const item of closed) item.open = true;
+    document.body.classList.add('prep-print');
+    const restore = () => {
+      for (const item of closed) item.open = false;
+      document.body.classList.remove('prep-print');
+    };
+    window.addEventListener('afterprint',restore,{once:true});
+    try { window.print(); } catch { restore(); }
+  });
   start.addEventListener('click', () => enter('start', start));
   exam.addEventListener('submit', event => {
     event.preventDefault();
@@ -268,6 +376,7 @@
       questions.replaceChildren();
       intro.hidden = true;
       result.hidden = true;
+      byId('exam-result-history').textContent = '';
       byId('exam-result-score').textContent = '';
       byId('exam-result-title').textContent = '';
       showMessage('Zaloguj się do Centrali SKS i otwórz swoją próbę ponownie.');

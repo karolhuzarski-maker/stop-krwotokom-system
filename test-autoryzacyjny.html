@@ -9,10 +9,10 @@
   <title>Test autoryzacyjny | Stop Krwotokom System</title>
   <link rel="icon" href="favicon.ico"/>
   <link rel="stylesheet" href="assets/css/account.css"/>
-  <link rel="stylesheet" href="assets/css/egzamin.css"/>
+  <link rel="stylesheet" href="assets/css/egzamin.css?v=20261213-retakes"/>
   <script defer src="assets/js/portal-config.js"></script>
   <script defer src="assets/js/portal-auth.js?v=20261213-pilot2"></script>
-  <script defer src="assets/js/egzamin.js?v=20261213-pilot2"></script>
+  <script defer src="assets/js/egzamin.js?v=20261213-retakes"></script>
 </head>
 <body class="account-page">
   <main class="account-card exam">
@@ -26,11 +26,15 @@
       <button class="button" type="submit">Otwórz zaproszenie</button>
     </form>
     <section id="exam-intro" hidden>
+      <p class="exam-stage">Podejście 1 z 3</p>
       <p>Test ma 30 pytań. Do zaliczenia potrzeba 21 poprawnych odpowiedzi (70%). Limit 45 minut ruszy po kliknięciu przycisku.</p>
+      <p>Po niezaliczeniu masz dwie poprawki na tym samym zaproszeniu. Pierwszą możesz rozpocząć od razu, drugą po 7 dniach od niezaliczenia pierwszej poprawki.</p>
       <button class="button" id="exam-start" type="button">Rozpocznij test</button>
+      <button class="account-text-button prep-link" type="button" id="prep-link" hidden>Najpierw przejrzyj materiały ↓</button>
     </section>
     <form id="exam-form" hidden>
       <div class="exam-progress">
+        <p id="exam-attempt"></p>
         <p>Odpowiedzi <span id="exam-answered">0/30</span></p>
         <p>Pozostały czas <strong id="exam-clock" role="timer">45:00</strong></p>
       </div>
@@ -42,7 +46,19 @@
     <section id="exam-result" hidden>
       <h2 tabindex="-1" id="exam-result-title"></h2>
       <p id="exam-result-score"></p>
+      <p id="exam-result-history" class="exam-history"></p>
       <p id="exam-result-note"></p>
+      <div id="exam-retry-panel" hidden>
+        <p id="exam-retry-note" role="status"></p>
+        <button type="button" class="button" id="exam-retake" hidden>Rozpocznij poprawkę</button>
+        <button type="button" class="account-text-button" id="exam-recheck" hidden>Sprawdź dostępność</button>
+      </div>
+    </section>
+    <section id="exam-prep" aria-labelledby="prep-title" hidden>
+      <h2 id="prep-title">Materiały do nauki</h2>
+      <p id="prep-tip">Możesz się przygotować bez uruchamiania zegara. Rozwiń lekcję, żeby przejść do ćwiczeń.</p>
+      <div id="prep-content"></div>
+      <button type="button" id="prep-print" class="account-text-button">Drukuj materiały lub zapisz PDF</button>
     </section>
     <div class="account-help"><a href="mailto:stop@h-core.edu.pl">Kontakt z organizatorem</a> · <a href="polityka-prywatnosci.html">Polityka prywatności</a></div>
     <noscript><p>Włącz JavaScript, aby otworzyć test.</p></noscript>
