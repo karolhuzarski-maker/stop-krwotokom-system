@@ -402,7 +402,7 @@
     return data;
   }
   async function setPassword(password) {
-    if (typeof password !== 'string' || password.length < 12) throw new Error('Hasło musi mieć co najmniej 12 znaków.');
+    if (typeof password !== 'string' || Array.from(password).length < 15) throw new Error('Hasło musi mieć co najmniej 15 znaków.');
     const api = await requireClient();
     const verified = await api.auth.getUser();
     if (verified.error || !verified.data.user) throw new Error('Zaproszenie wygasło. Poproś organizatora o nowy link.');
