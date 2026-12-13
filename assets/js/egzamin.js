@@ -2,6 +2,20 @@
   'use strict';
 
   const byId = id => document.getElementById(id);
+  // Keep the address available even when the invitation is missing or expired.
+  const copyEmail = byId('exam-copy');
+  copyEmail.hidden = false;
+  copyEmail.addEventListener('click', async () => {
+    const email = byId('exam-email').textContent.trim();
+    const status = byId('exam-copy-status');
+    try {
+      await navigator.clipboard.writeText(email);
+      status.textContent = 'Skopiowano adres e-mail.';
+    } catch {
+      status.textContent = 'Zaznacz adres i skopiuj go ręcznie.';
+    }
+  });
+
   const pilot = window.location.hash.startsWith('#pilot-');
   let pilotAccessLost = false;
   const invitation = window.location.hash.slice(pilot ? 7 : 1);

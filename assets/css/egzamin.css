@@ -72,8 +72,16 @@
   font-weight: 650;
 }
 .pilot-tag::before { content: ""; display: inline-block; vertical-align: 2px; margin-right: 7px; background: currentColor; width: 6px; height: 6px; border-radius: 50%; }
-.exam .account-help { justify-content: space-between; gap: 12px; margin: 28px auto 0; padding: 20px 0 30px; border-color: #d5dde0; }
+.exam .account-help { flex-wrap: wrap; justify-content: space-between; gap: 16px; margin: 28px auto 0; padding: 20px 0 30px; border-color: #d5dde0; }
 .exam .account-help a { font-size: 13px; color: var(--muted); text-decoration: none; }
+.exam-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: var(--muted); font-size: 13px; }
+#exam-email { display: block; margin-top: 4px; font-size: 16px; color: var(--ink); -webkit-user-select: all; user-select: all; }
+#exam-copy {
+  display: inline-flex; gap: 7px; align-items: center; min-height: 44px; padding: 9px 13px;
+  background: white; border: 1px solid #d5dde0; border-radius: 9px; color: var(--red); font-weight: 650;
+}
+#exam-copy:hover { border-color: currentColor; }
+#exam-copy-status:empty { position: absolute; }
 .exam .button {
   background: var(--red);
   justify-content: center;

@@ -3,16 +3,17 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="format-detection" content="email=no"/>
   <meta name="robots" content="noindex,nofollow"/>
   <meta name="referrer" content="no-referrer"/>
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co http://127.0.0.1:54321 http://localhost:54321; base-uri 'none'; form-action 'none'"/>
   <title>Test autoryzacyjny | Stop Krwotokom System</title>
   <link rel="icon" href="favicon.ico"/>
   <link rel="stylesheet" href="assets/css/account.css"/>
-  <link rel="stylesheet" href="assets/css/egzamin.css?v=20261213-study2"/>
+  <link rel="stylesheet" href="assets/css/egzamin.css?v=20261213-contact"/>
   <script defer src="assets/js/portal-config.js"></script>
   <script defer src="assets/js/portal-auth.js?v=20261213-pilot2"></script>
-  <script defer src="assets/js/egzamin.js?v=20261213-study2"></script>
+  <script defer src="assets/js/egzamin.js?v=20261213-contact"></script>
 </head>
 <body class="account-page">
   <main class="account-card exam">
@@ -84,7 +85,17 @@
         <button class="account-text-button prep-link" type="button" id="prep-link" hidden>Wróć do materiałów</button>
       </section>
     </div>
-    <footer class="account-help"><a href="mailto:stop@h-core.edu.pl">Kontakt z organizatorem</a><a href="polityka-prywatnosci.html">Polityka prywatności</a></footer>
+    <footer class="account-help">
+      <div class="exam-contact">
+        <div>Kontakt z organizatorem<strong id="exam-email">stop@h-core.edu.pl</strong></div>
+        <button type="button" id="exam-copy" hidden>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
+          Kopiuj adres
+        </button>
+        <span id="exam-copy-status" role="status"></span>
+      </div>
+      <a href="polityka-prywatnosci.html">Polityka prywatności</a>
+    </footer>
     <noscript><p>Włącz JavaScript, aby otworzyć test.</p></noscript>
   </main>
 </body>

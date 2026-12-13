@@ -23,6 +23,32 @@ class Element {
   trigger(action) { this.events[action]({ preventDefault() {} }); }
 }
 
+test('organizer address is plain text and copies without an invitation or mail app', async () => {
+  const html = readFileSync(join(__dirname, '../test-autoryzacyjny.html'), 'utf8');
+  const script = readFileSync(join(__dirname, '../assets/js/egzamin.js'), 'utf8');
+  const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+  assert.doesNotMatch(html + script, /mailto:/i);
+  assert.doesNotMatch(footer, /<form\b/i);
+  assert.match(footer, /<button type="button" id="exam-copy"/);
+  const email = footer.match(/<strong id="exam-email">([^<]+)<\/strong>/)[1];
+  assert.equal(email, 'stop@h-core.edu.pl');
+  const nodes = { 'exam-email':{textContent:email}, 'exam-copy':new Element('button'),
+    'exam-copy-status':new Element(), 'exam-message':new Element() };
+  const writes = [];
+  const navigator = {clipboard:{writeText:async text => writes.push(text)}};
+  runInNewContext(script, {
+    window:{location:{hash:''}}, document:{getElementById:id=>nodes[id]}, navigator
+  });
+  assert.equal(nodes['exam-copy'].hidden, false);
+  await nodes['exam-copy'].events.click();
+  assert.deepEqual(writes, [email]);
+  assert.match(nodes['exam-copy-status'].textContent, /Skopiowano/);
+  delete navigator.clipboard;
+  await nodes['exam-copy'].events.click();
+  assert.match(nodes['exam-copy-status'].textContent, /ręcznie/);
+  assert.equal(nodes['exam-email'].textContent, email);
+});
+
 test('final answers are sent immediately while an older autosave is waiting for its response', async () => {
   const html = readFileSync(join(__dirname, '../test-autoryzacyjny.html'), 'utf8');
   const script = readFileSync(join(__dirname, '../assets/js/egzamin.js'), 'utf8');
