@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="assets/css/style.css?v=20261123-central"/>
 <link rel="stylesheet" href="assets/css/account.css?v=20261110-dostep"/>
 <script defer src="assets/js/portal-config.js?v=20261123-portal"></script>
-<script defer src="assets/js/portal-auth.js?v=20261129-session-limit"></script>
+<script defer src="assets/js/portal-auth.js?v=20261213-password"></script>
 <script defer src="assets/js/account.js?v=20261123-invitefix"></script>
 </head>
 <body class="account-page">
@@ -33,10 +33,10 @@
 <p>Zalogowany adres: <strong id="account-email"></strong></p>
 <button id="open-password-form" class="account-text-button" type="button" hidden>Ustaw lub zmień hasło</button>
 <form id="password-form" hidden>
-<label for="account-new-password">Ustaw hasło — co najmniej 12 znaków</label>
-<input id="account-new-password" type="password" minlength="12" autocomplete="new-password" required/>
+<label for="account-new-password">Ustaw hasło — co najmniej 15 znaków</label>
+<input id="account-new-password" type="password" minlength="15" autocomplete="new-password" required/>
 <label for="account-repeat-password">Powtórz hasło</label>
-<input id="account-repeat-password" type="password" minlength="12" autocomplete="new-password" required/>
+<input id="account-repeat-password" type="password" minlength="15" autocomplete="new-password" required/>
 <button id="set-password-submit" class="button" type="submit">Zapisz hasło</button>
 </form>
 <div class="account-actions"><a class="button" href="./#panel/home">Przejdź do portalu ↗</a><button class="account-text-button" id="account-sign-out" type="button">Wyloguj się</button></div>
