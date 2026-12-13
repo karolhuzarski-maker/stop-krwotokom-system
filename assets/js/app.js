@@ -150,6 +150,7 @@ function renderCentralInstructors(rows) {
   ).join('');
 
   return stats +
+    '<section id="sk-central-exam" class="card sk-central-register" aria-label="Zaproszenia do egzaminu"></section>' +
     '<section class="card sk-central-register">' +
     '<div class="sk-central-heading"><div><h2>Rejestr instruktorów</h2>' +
     '<p>Aktualne dane z Supabase. Tylko administracja SKS ma dostęp do pełnej listy.</p></div>' +
@@ -167,7 +168,7 @@ function renderCentralInstructors(rows) {
     '<p>W kolejnym etapie dołączymy profile i licencje ośrodków szkoleniowych.</p></section>' +
     '<section class="card"><h2>Certyfikaty</h2>' +
     '<p>Centralny rejestr i kontrolę dokumentów podłączymy do rzeczywistej bazy kursów.</p></section></div>' +
-    '<p class="subtle" style="margin-top:18px">Centrala SKS w tej wersji umożliwia bezpieczny podgląd instruktorów. Zmiany licencji wykonujesz obecnie w Supabase.</p>';
+    '<p class="subtle" style="margin-top:18px">Uprawnienia i okres ważności licencji ustawiasz w Supabase.</p>';
 }
 
 async function drawCentral(state) {
@@ -181,6 +182,7 @@ async function drawCentral(state) {
     if (version !== centralDrawVersion || current !== 'central' || window.SKAuth.getState().isAdmin !== true) return;
     v.innerHTML = head('Centrala SKS', 'Zarządzanie ogólnopolskim systemem instruktorów.') +
       renderCentralInstructors(instructors);
+    if (typeof drawCentralExamInvitations === 'function') drawCentralExamInvitations(version);
     try {
       const courses = await window.SKAuth.listCentralCourses();
       if (version !== centralDrawVersion || current !== 'central' || window.SKAuth.getState().isAdmin !== true) return;
@@ -201,8 +203,6 @@ async function drawCentral(state) {
       '<button class="button secondary" type="button" onclick="go(\'central\')" style="margin-top:16px">Spróbuj ponownie</button></section>';
   }
 }
-
-
 
 /* Rejestr szkoleń — tylko 4 pola w formularzu i bez danych uczestników. */
 function skCourseDate(value) {
@@ -875,3 +875,4 @@ document.addEventListener('visibilitychange', () => {
 });
 go('home', false);
 syncRouteFromAddress();
+

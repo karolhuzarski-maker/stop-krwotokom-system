@@ -401,6 +401,50 @@
     if (error || !Array.isArray(data)) throw new Error('Nie udało się pobrać centralnego rejestru szkoleń.');
     return data;
   }
+  async function adminExamCall(fn, args) {
+    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    const api = await requireClient();
+    const { data, error } = await api.rpc(fn, args);
+    if (error || !data || typeof data !== 'object') throw new Error('Nie udało się potwierdzić operacji.');
+    return data;
+  }
+  async function examOverview(email = '') {
+    const data = await adminExamCall('portal_admin_exam_overview', { p_email: String(email).trim().slice(0,254) });
+    if (!Array.isArray(data.items) || !['off','pilot','manual','live'].includes(data.mode)) throw new Error('Brak danych.');
+    return data;
+  }
+  async function inviteToExam(email, years, source, requestId) {
+    const address = String(email).trim().toLowerCase();
+    if (address.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(address) ||
+        ![1,3].includes(years) || !['cash','transfer','waiver'].includes(source) || !requestId)
+      throw new Error('Nieprawidłowe dane zaproszenia.');
+    return adminExamCall('portal_admin_create_exam_invitation', {
+      p_email: address, p_years: years, p_source: source, p_request: requestId
+    });
+  }
+  async function pilotAttempt(id, action, answers, revision, editorId) {
+    await init();
+    return adminExamCall('portal_admin_pilot_attempt', {
+      p_id: id, p_action: action, p_answers: answers, p_revision: revision, p_editor_id: editorId
+    });
+  }
+  async function listCentralExamInvitations(email = '') {
+    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    const api = await requireClient();
+    const { data, error } = await api.rpc('portal_admin_list_exam_invitations', { p_email: String(email).trim().slice(0, 254) });
+    if (error || !Array.isArray(data)) throw new Error('Nie udało się pobrać zaproszeń do testu.');
+    return data;
+  }
+  async function resendExamInvitation(id) {
+    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    if (typeof id !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) {
+      throw new Error('Nieprawidłowe zaproszenie.');
+    }
+    const api = await requireClient();
+    const { data, error } = await api.rpc('portal_admin_resend_exam_invitation', { p_id: id });
+    if (error || typeof data !== 'boolean') throw new Error('Nie udało się ponowić wysyłki.');
+    return data;
+  }
   async function setPassword(password) {
     if (typeof password !== 'string' || Array.from(password).length < 15) throw new Error('Hasło musi mieć co najmniej 15 znaków.');
     const api = await requireClient();
@@ -432,6 +476,8 @@
     getState: snapshot, getSessionTiming, extendSession, init, refresh, signIn, signOut,
     setPassword, resetPassword, mountCaptcha, listCentralInstructors,
     listInstructorMaterials, getInstructorMaterialUrl, uploadInstructorMaterials,
-    addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listMyCourses, listCentralCourses
+    addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listMyCourses, listCentralCourses,
+    examOverview, inviteToExam, pilotAttempt, listCentralExamInvitations, resendExamInvitation
   });
 });
+

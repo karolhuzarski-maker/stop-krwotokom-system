@@ -1,0 +1,131 @@
+'use strict';
+// Separate the admin interface from the public landing page and the instructor register.
+function drawCentralExamInvitations(version) {
+  const box = document.getElementById('sk-central-exam');
+  const auth = window.SKAuth;
+  const active = () => box.isConnected && current === 'central' &&
+    version === centralDrawVersion && auth.getState().isAdmin === true;
+  if (!active()) return;
+  box.innerHTML = `
+    <div class="ex-head"><div><div class="ex-overline">EGZAMIN AUTORYZACYJNY</div>
+      <h2>Zaproszenia do egzaminu</h2></div><span class="ex-chip" id="ex-mode">Ładowanie…</span></div>
+    <p id="ex-note"></p>
+    <form id="ex-create" hidden>
+      <label>E-mail kandydata<input type="email" name="recipient" maxlength="254" required autocomplete="off"></label>
+      <label>Licencja<select name="years"><option value="1">1 rok</option><option value="3">3 lata</option></select></label>
+      <label>Rozliczenie<select name="source"><option value="" selected disabled>Wybierz</option>
+        <option value="transfer">Przelew</option><option value="cash">Gotówka</option>
+        <option value="waiver">Bez opłaty</option></select></label>
+      <button class="button" type="submit" disabled>Zaproś do egzaminu</button>
+    </form>
+    <div class="ex-meta"><span>30 pytań</span><span>45 minut od rozpoczęcia</span><span>Zaliczenie od 21/30</span></div>
+    <form id="ex-find"><label class="ex-inside">Historia zaproszeń
+      <input type="search" name="query" placeholder="Szukaj po adresie e-mail" maxlength="254" autocomplete="off"></label>
+      <button class="button secondary" type="submit">Odśwież</button></form>
+    <p role="status" id="ex-notice"></p><div id="ex-list"></div>
+    <p class="ex-foot">Po zaliczeniu egzaminu o nadaniu uprawnień decyduje Centrala SKS.</p>`;
+  const el = id => box.querySelector('#ex-' + id);
+  const form = el('create'), send = form.querySelector('button'), find = el('find');
+  const address = form.elements.recipient, source = form.elements.source, years = form.elements.years;
+  const notice = el('notice'), list = el('list'), search = find.elements.query;
+  const sources = { transfer:'Przelew', cash:'Gotówka', waiver:'Bez opłaty', stripe:'Stripe' };
+  const labels = { pending:'W kolejce', sending:'Wysyłanie', accepted:'Przyjęto do wysyłki', delayed:'Opóźnienie',
+    delivered:'Dostarczono', bounced:'Odbito', suppressed:'Wstrzymano', failed:'Błąd wysyłki', review:'Do sprawdzenia' };
+  let report = null, loadId = 0, busy = false, mail = false, pilot = false, previous = null;
+  const date = value => new Date(value).toLocaleString('pl-PL', {day:'2-digit', month:'2-digit',year:'numeric',
+    hour:'2-digit', minute:'2-digit',timeZone:'Europe/Warsaw'});
+  function render(row) {
+    const id = mk(row.id), own = pilot && row.pilot, done = !!row.finished_at;
+    const pending = ['pending','sending'].includes(row.mail_status);
+    const status = done ? (row.correct_count >= 21 ? 'Zaliczony' : 'Niezaliczony') : row.started_at ? 'W toku' : 'Do rozpoczęcia';
+    const mark = done ? ' · ' + Number(row.correct_count) + '/30' : '';
+    const delivery = row.mail_status ? labels[row.mail_status] || 'Sprawdź wysyłkę' : 'Bez wysyłki';
+    const canMail = mail && !done && !pending && !!row.pilot === pilot;
+    return `<article class="ex-row">
+      <div><strong>${mk(row.candidate_email)}</strong><small>${mk(date(row.created_at))} · ${row.licence_years === 1 ? '1 rok' : '3 lata'} · ${row.pilot ? 'Próba własna' : mk(sources[row.source])}</small>
+        ${row.conflicts > 0 ? '<b class="ex-bad">Sprawdź dodatkową wpłatę Stripe (' + Number(row.conflicts) + ')</b>' : ''}</div>
+      <div><strong class="${done ? row.correct_count >= 21 ? 'ex-ok' : 'ex-bad' : ''}">${status}${mark}</strong>
+        <small class="${['bounced','failed','review','suppressed'].includes(row.mail_status) ? 'ex-bad' : ''}">${delivery}</small></div>
+      <div class="ex-actions">
+        ${own ? '<a class="button secondary" href="test-autoryzacyjny.html#pilot-' + encodeURIComponent(row.id) + '" target="_blank" rel="noopener noreferrer">' + (done ? 'Zobacz wynik' : row.started_at ? 'Wróć do testu' : 'Otwórz mój test') + '</a>' : ''}
+        ${canMail ? '<button type="button" class="button secondary" data-repeat="' + id + '">' + (row.mail_status ? 'Wyślij ponownie' : 'Wyślij na mój e-mail') + '</button>' : ''}
+      </div></article>`;
+  }
+  async function load(message = '') {
+    const seq = ++loadId;
+    send.disabled = true;
+    notice.textContent = message || 'Pobieram zaproszenia…';
+    try {
+      const data = await auth.examOverview(search.value);
+      if (!active() || seq !== loadId) return;
+      report = data;
+      pilot = data.mode === 'pilot';
+      mail = data.mail_enabled && data.worker_ready && data.mode !== 'off' && data.questions >= 30;
+      el('mode').textContent = ({pilot:'Pilotaż · tylko Ty',manual:'Zaproszenia ręczne',live:'Stripe i zaproszenia ręczne',off:'Wstrzymano'})[data.mode];
+      form.hidden = data.mode === 'off';
+      address.readOnly = pilot;
+      if (pilot) { address.value = data.owner; source.value = 'waiver'; }
+      source.closest('label').hidden = pilot;
+      source.required = !pilot;
+      send.textContent = pilot ? 'Utwórz próbę' : 'Zaproś do egzaminu';
+      const text = data.questions < 30 ? 'Bank zawiera ' + data.questions + ' z 30 wymaganych pytań.' :
+        pilot ? (mail ? 'Próba jest dostępna tylko na Twoim koncie. Link i kod trafią na Twój e-mail.' :
+          'Utwórz własną próbę i otwórz test poniżej. Bez wysyłki e-mail i bez płatności.') :
+        data.mode === 'off' ? 'Tworzenie zaproszeń jest wyłączone.' :
+        !mail ? 'Wysyłka jest niedostępna. Sprawdź kolejkę w Supabase.' :
+        data.mode === 'live' ? 'Stripe zleca wysyłkę po potwierdzeniu wpłaty. Tutaj zapraszasz osoby rozliczone poza Stripe.' :
+        'Po potwierdzeniu wyślemy link i kod dostępu na podany adres.';
+      el('note').textContent = text;
+      send.disabled = data.questions < 30 || (!pilot && !mail);
+      list.innerHTML = data.items.map(render).join('') || '<p class="ex-empty">' +
+        (search.value ? 'Brak wyników dla tego adresu.' : 'Nie ma jeszcze zaproszeń.') + '</p>';
+      notice.textContent = message;
+    } catch {
+      if (!active() || seq !== loadId) return;
+      report = null;
+      list.replaceChildren(); form.hidden = true;
+      el('mode').textContent = 'Niedostępne';
+      el('note').textContent = '';
+      notice.textContent = [message, 'Nie udało się odczytać zaproszeń. Kliknij „Odśwież”.'].filter(Boolean).join(' ');
+    }
+  }
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if (busy || !active() || send.disabled || !report || !form.reportValidity()) return;
+    const recipient = address.value.trim().toLowerCase(), period = Number(years.value);
+    const kind = pilot ? 'waiver' : source.value;
+    if (mail && !window.confirm('Wysłać zaproszenie na ' + recipient + '?\n' +
+        (period === 1 ? '1 rok' : '3 lata') + ' · ' + (pilot ? 'próba własna' : sources[kind]))) return;
+    const fingerprint = JSON.stringify([recipient,period,kind]);
+    if (previous?.key !== fingerprint) previous = { key:fingerprint, id:crypto.randomUUID() };
+    busy = true;send.disabled = true;notice.textContent = 'Zapisuję…';
+    try {
+      const result = await auth.inviteToExam(recipient,period,kind,previous.id);
+      if (!active()) return;
+      previous = null;
+      const messages = {pilot:'Próba gotowa. Wybierz „Otwórz mój test”.',queued:'Zaproszenie czeka w kolejce. Odśwież, aby sprawdzić wysyłkę.',
+        repeat:'Zaproszenie było już zapisane.',exists:'Ten adres ma otwartą próbę. Nie utworzono drugiej.',
+        questions:'W banku brakuje aktywnych pytań.',mail_unavailable:'Wysyłka niedostępna. Nie utworzono zaproszenia.'};
+      search.value = recipient;
+      if (!pilot && result.status === 'queued') { address.value = '';source.value = ''; }
+      await load(messages[result.status] || 'Sprawdź status na liście.');
+    } catch {
+      if (active()) await load('Nie potwierdzono zapisu. Sprawdź listę przed ponowieniem.');
+    } finally { busy = false; }
+  });
+  find.addEventListener('submit',e=>{ e.preventDefault(); if(active() && !busy)load(); });
+  search.addEventListener('search',()=>{ if(active() && !busy && !search.value)load(); });
+  list.addEventListener('click',async e=>{
+    const button = e.target.closest('button[data-repeat]');
+    if (!active() || !button || !mail || busy || button.disabled) return;
+    const item = report?.items.find(i=>i.id===button.dataset.repeat);
+    if (!item || item.finished_at || !window.confirm('Wysłać link i kod tej samej próby na ' + item.candidate_email + '? Czas testu nie zostanie przedłużony.')) return;
+    busy = true;button.disabled = true;
+    try {
+      const queued = await auth.resendExamInvitation(item.id);
+      if (active()) await load(queued ? 'Dodano wiadomość do kolejki.' : 'Nie zlecono wysyłki. Sprawdź status próby lub odczekaj minutę.');
+    } catch { if(active()) await load('Nie potwierdzono ponownej wysyłki. Sprawdź status wiadomości.'); }
+    finally { busy = false; }
+  });
+  load();
+}

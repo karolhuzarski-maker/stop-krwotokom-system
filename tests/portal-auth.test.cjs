@@ -62,12 +62,17 @@ function harness(options = {}) {
       async resetPasswordForEmail(email, input) { calls.push(['reset', email, input]); return { error: null }; }
     },
     from(table) { calls.push(['from', table]); return query; },
-    async rpc(name) {
-      calls.push(['rpc', name]);
+    async rpc(name, args) {
+      calls.push(args === undefined ? ['rpc', name] : ['rpc', name, args]);
       if (name === 'portal_has_access') return options.permission || { data: true, error: null };
       if (name === 'portal_is_admin') return options.centralPermission || { data: false, error: null };
       if (name === 'portal_admin_list_instructors') return options.centralList || { data: [], error: null };
       if (name === 'portal_admin_list_courses') return options.courseCentralList || { data: [], error: null };
+      if (name === 'portal_admin_exam_overview') return { data: { mode: 'pilot', items: [] }, error: null };
+      if (name === 'portal_admin_create_exam_invitation') return { data: { status: 'pilot' }, error: null };
+      if (name === 'portal_admin_pilot_attempt') return { data: { status: 'ready' }, error: null };
+      if (name === 'portal_admin_list_exam_invitations') return options.examInvitationList || { data: [], error: null };
+      if (name === 'portal_admin_resend_exam_invitation') return options.examResend || { data: true, error: null };
       throw new Error('Unexpected RPC: ' + name);
     }
   };
@@ -230,9 +235,14 @@ test('returning to a background tab checks elapsed time even if its timers were 
   assert.ok(h.calls.some(call => call[0] === 'signOut'));
 });
 
-test('password setup requires twelve characters and a verified invitation session', async () => {
+test('password setup requires fifteen characters and a verified invitation session', async () => {
   const { auth, calls } = harness({ guest: true });
-  await assert.rejects(auth.setPassword('short'), /12/);
+  await assert.rejects(auth.setPassword('short'), /15/);
+  await assert.rejects(auth.setPassword('x'.repeat(14)), /15/);
+  await assert.rejects(auth.setPassword('😀'.repeat(14)), /15/);
+  const boundary = harness();
+  await boundary.auth.setPassword('x'.repeat(15));
+  assert.equal(boundary.calls.filter(c=>c[0]==='updateUser').length,1);
   await assert.rejects(auth.setPassword('long-enough-test-password'), /Zaproszenie wygasło/);
   assert.equal(calls.some(c => c[0] === 'updateUser'), false);
   const valid = harness();
@@ -261,6 +271,25 @@ test('the browser exposes no signup or privileged administration method', () => 
   assert.equal(Object.isFrozen(auth), true);
 });
 
+
+test('only an administrator can read or queue email for existing exam invitations', async () => {
+  const id = '77095af8-ba67-46ef-a652-67d54dcfb43e';
+  const ordinary = harness();
+  await ordinary.auth.init();
+  await assert.rejects(ordinary.auth.listCentralExamInvitations(), /Brak uprawnień/);
+  await assert.rejects(ordinary.auth.resendExamInvitation(id), /Brak uprawnień/);
+  assert.equal(ordinary.calls.some(call => call[1]?.startsWith?.('portal_admin_')), false);
+
+  const admin = harness({ centralPermission: { data: true, error: null }, examResend: { data: false, error: null } });
+  await admin.auth.init();
+  assert.deepEqual(await admin.auth.listCentralExamInvitations(' test@example.test '), []);
+  await assert.rejects(admin.auth.resendExamInvitation('bad-id'), /Nieprawidłowe zaproszenie/);
+  assert.equal(await admin.auth.resendExamInvitation(id), false);
+  assert.deepEqual(admin.calls.filter(call => call[1]?.startsWith?.('portal_admin_')), [
+    ['rpc', 'portal_admin_list_exam_invitations', { p_email: 'test@example.test' }],
+    ['rpc', 'portal_admin_resend_exam_invitation', { p_id: id }]
+  ]);
+});
 
 test('ordinary instructor never receives the Central SKS role', async () => {
   const { auth, calls } = harness();
@@ -499,4 +528,28 @@ test('course modifications are rejected if auth user session no longer verifies'
   // Here init will become guest, and mutations must not be issued.
   await assert.rejects(auth.deleteInstructorCourse(id));
   assert.equal(calls.some(c => c[0] === 'delete'), false);
+});
+
+
+test('only the central account can use the private exam controls', async () => {
+  const id = '77095af8-ba67-46ef-a652-67d54dcfb43e';
+  const ordinary = harness();
+  await ordinary.auth.init();
+  await assert.rejects(ordinary.auth.examOverview(), /Brak uprawnień/);
+  await assert.rejects(ordinary.auth.inviteToExam('test@example.test',1,'cash',id), /Brak uprawnień/);
+  await assert.rejects(ordinary.auth.pilotAttempt(id,'open',{},0,null), /Brak uprawnień/);
+  assert.equal(ordinary.calls.some(c => c[1]?.startsWith?.('portal_admin_')), false);
+  const admin = harness({ centralPermission: { data: true, error: null } });
+  await admin.auth.init();
+  assert.equal((await admin.auth.examOverview()).mode, 'pilot');
+  await assert.rejects(admin.auth.inviteToExam('bad',1,'waiver',id), /Nieprawidłowe/);
+  await assert.rejects(admin.auth.inviteToExam('test@example.test',2,'cash',id), /Nieprawidłowe/);
+  await assert.rejects(admin.auth.inviteToExam('test@example.test',1,'stripe',id), /Nieprawidłowe/);
+  assert.equal((await admin.auth.inviteToExam(' Test@example.test ',1,'waiver',id)).status, 'pilot');
+  assert.equal((await admin.auth.pilotAttempt(id,'open',{},0,null)).status, 'ready');
+  assert.deepEqual(admin.calls.filter(c => c[1]?.startsWith?.('portal_admin_')), [
+    ['rpc', 'portal_admin_exam_overview', { p_email: '' }],
+    ['rpc', 'portal_admin_create_exam_invitation', { p_email: 'test@example.test', p_years: 1, p_source: 'waiver', p_request: id }],
+    ['rpc', 'portal_admin_pilot_attempt', { p_id: id, p_action: 'open', p_answers: {}, p_revision: 0, p_editor_id: null }]
+  ]);
 });
