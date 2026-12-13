@@ -3,6 +3,7 @@
 
   const byId = id => document.getElementById(id);
   const pilot = window.location.hash.startsWith('#pilot-');
+  let pilotAccessLost = false;
   const invitation = window.location.hash.slice(pilot ? 7 : 1);
   const config = window.SK_PORTAL_CONFIG;
   const codeForm = byId('exam-code-form');
@@ -46,6 +47,7 @@
   async function request(action, draft = {}, version = 0, editor = null, keepalive = false) {
     const sentAt = performance.now();
     if (pilot) {
+      if (pilotAccessLost) throw new Error('Zaloguj się ponownie.');
       const state = await window.SKAuth.pilotAttempt(invitation, action, draft, version, editor);
       return { state, observedAt: (sentAt + performance.now()) / 2 };
     }
@@ -116,6 +118,7 @@
   }
 
   function showState({ state, observedAt }) {
+    if (pilotAccessLost) return;
     if (['invalid', 'locked', 'reopened'].includes(state.status)) {
       stopEditing();
       codeForm.hidden = pilot;
@@ -257,6 +260,18 @@
   });
   if (pilot) {
     byId('pilot-notice').hidden = false;
+    window.addEventListener('sk:access', event => {
+      if (event.detail?.isAdmin || event.detail?.mode === 'unavailable') return;
+      pilotAccessLost = true;
+      stopEditing();
+      answers = {};
+      questions.replaceChildren();
+      intro.hidden = true;
+      result.hidden = true;
+      byId('exam-result-score').textContent = '';
+      byId('exam-result-title').textContent = '';
+      showMessage('Zaloguj się do Centrali SKS i otwórz swoją próbę ponownie.');
+    });
     showMessage('Sprawdzam dostęp do próby…');
     request('open').then(showState).catch(() => {
       showMessage('Otwórz próbę po zalogowaniu do Centrali SKS w tej samej przeglądarce.');

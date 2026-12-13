@@ -55,7 +55,7 @@ function harness(options = {}) {
     },
     auth: {
       async getUser() { calls.push(['getUser']); return options.getUser ? options.getUser() : { data: { user: currentUser }, error: null }; },
-      onAuthStateChange(handler) { calls.push(['subscribe']); },
+      onAuthStateChange(handler) { calls.push(['subscribe']); options.onAuthSubscription?.(handler); },
       async signInWithPassword(input) { calls.push(['signIn', input]); return { data: { user }, error: options.signInError || null }; },
       async signOut(settings) { calls.push(['signOut', settings]); currentUser = null; return { error: null }; },
       async updateUser(input) { calls.push(['updateUser', input]); return { error: null }; },
@@ -552,4 +552,18 @@ test('only the central account can use the private exam controls', async () => {
     ['rpc', 'portal_admin_create_exam_invitation', { p_email: 'test@example.test', p_years: 1, p_source: 'waiver', p_request: id }],
     ['rpc', 'portal_admin_pilot_attempt', { p_id: id, p_action: 'open', p_answers: {}, p_revision: 0, p_editor_id: null }]
   ]);
+});
+
+test('initial session event cannot displace the verified admin during pilot startup', async () => {
+  let confirm, emit;
+  const pending = new Promise(resolve => { confirm = resolve; });
+  const admin = harness({ centralPermission:{ data:true, error:null },
+    getUser: () => pending, onAuthSubscription: handler => { emit = handler; } });
+  const opening = admin.auth.pilotAttempt('77095af8-ba67-46ef-a652-67d54dcfb43e','open',{},0,null);
+  await new Promise(resolve => setImmediate(resolve));
+  emit('INITIAL_SESSION');
+  admin.advance(1);
+  confirm({data:{user:{id:'user-a',email:'admin@example.test'}},error:null});
+  assert.equal((await opening).status, 'ready');
+  assert.equal(admin.calls.filter(c=>c[0]==='getUser').length,1);
 });

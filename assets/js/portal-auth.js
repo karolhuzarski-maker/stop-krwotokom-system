@@ -201,6 +201,9 @@
       });
       bindTimingEvents();
       client.auth.onAuthStateChange(event => {
+        // init() already awaits the first verified profile. A concurrent check
+        // here would invalidate that request while a pilot is opening.
+        if (event === 'INITIAL_SESSION') return;
         if (event === 'SIGNED_OUT') {
           ++revision;
           activeUserId = null;
@@ -424,6 +427,7 @@
   }
   async function pilotAttempt(id, action, answers, revision, editorId) {
     await init();
+    if (action === 'open' && configured && state.mode === 'guest') await refresh();
     return adminExamCall('portal_admin_pilot_attempt', {
       p_id: id, p_action: action, p_answers: answers, p_revision: revision, p_editor_id: editorId
     });
