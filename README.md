@@ -12,7 +12,7 @@ Strona publiczna działa. Kursy, uczestnicy, dokumenty i publiczna weryfikacja c
 
 Przygotowano integrację kont na zaproszenie z Supabase Auth: logowanie, ustawienie i odzyskanie hasła, własny profil, ID i serwerowe sprawdzenie ważności uprawnień. Integracja jest **wyłączona do podłączenia projektu Supabase**. Pusta konfiguracja nie uruchamia formularza haseł ani zewnętrznego SDK. Nie ma publicznej rejestracji.
 
-Administrator zaprasza instruktorów i ustawia uprawnienia w panelu Supabase. Nie edytuje kodu dla każdego użytkownika. Po podłączeniu kont operacje DEMO nie udają funkcji prawdziwego konta.
+W Centrali SKS administrator może poprawić dane instruktora w rejestrze. Po wdrożeniu wersji 011 może też rozpatrywać zaliczone egzaminy w trybie ręcznym lub produkcyjnym. W pilotażu zaproszenia do portalu i nadawanie licencji z egzaminu są zablokowane. [Instrukcja obsługi](docs/PODLACZENIE_PORTALU.md).
 
 ## Mapa kodu
 

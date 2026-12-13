@@ -567,3 +567,33 @@ test('initial session event cannot displace the verified admin during pilot star
   assert.equal((await opening).status, 'ready');
   assert.equal(admin.calls.filter(c=>c[0]==='getUser').length,1);
 });
+
+test('instructor desk is invisible and fails closed for ordinary accounts', async () => {
+  const {auth, calls} = harness();
+  await auth.init();
+  await assert.rejects(auth.instructorDesk(),/Centrali/);
+  await assert.rejects(auth.correctInstructor({},'Adam','Test',''),/Centrali/);
+  await assert.rejects(auth.setInstructorReview({},'decline'),/Centrali/);
+  await assert.rejects(auth.instructorActivation(null),/Centrali/);
+  assert.equal(calls.some(c=>c[0]==='rpc' && c[1].startsWith('portal_admin_')),false);
+});
+test('admin separates corrections, declines, invitation and renewal from permissions', async () => {
+  const {auth,client} = harness({centralPermission:{data:true,error:null}});
+  await auth.init();
+  const calls=[];
+  client.rpc=async(name,args)=>{calls.push([name,args]);return {data:{status:'saved'}};};
+  client.functions={invoke:async(name,opts)=>{calls.push([name,opts.body]);return {data:{status:'ready'}};}};
+  const item={id:'exam',email:'example@example.test',version:'new',stamp:'rev',instructor_id:'SKS-I-test',
+    enabled:false,valid_until:'2099-12-31',contact:'wrong@example.test',isAdmin:true};
+  await auth.correctInstructor(item,'Ala','Nowak','info@example.test');
+  assert.deepEqual(calls.pop(),['portal_admin_correct_instructor',{p_id:'SKS-I-test',p_stamp:'rev',
+    p_first:'Ala',p_last:'Nowak',p_contact:'info@example.test'}]);
+  await assert.rejects(auth.setInstructorReview(item,'invite'));
+  await auth.instructorActivation(null);
+  assert.deepEqual(calls.pop(),['sks-instruktorzy',{action:'check'}]);
+  for (const confirmed of [false,true]) {
+    await auth.instructorActivation({...item,confirmed},'Ala','Nowak');
+    assert.deepEqual(calls.pop(),['sks-instruktorzy',{exam:item.id,email:item.email,first:'Ala',last:'Nowak',
+      action:confirmed?'activate':'invite',version:'new'}]);
+  }
+});

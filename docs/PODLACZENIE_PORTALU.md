@@ -4,7 +4,7 @@ Stan: 10.11.2026. Kod przygotowany; Supabase, poczta i CAPTCHA jeszcze niepodł�
 
 ## Jak to będzie działać
 
-Instruktor podaje organizatorowi e-mail. Organizator zaprasza go w Supabase Dashboard, uzupełnia nazwę i ważność uprawnień. Instruktor otwiera otrzymany link i ustawia własne hasło. Nie ma publicznej rejestracji ani formularza wniosków. Panel Supabase służy na początek jako panel administratora; nie edytujesz kodu dla każdego konta.
+Po zdanym egzaminie administrator Centrali SKS rozpatruje zgłoszenie. Nowy instruktor otrzymuje zaproszenie na adres z egzaminu i ustawia własne hasło. Zasady obsługi i pilotażu opisano poniżej.
 
 ## 1. Projekt i baza
 
@@ -25,7 +25,7 @@ W ustawieniach Auth projektu:
 5. Podłącz własnego nadawcę SMTP. Dane SMTP wpisujesz w Supabase, nigdy w repozytorium. SPF/DKIM i ewentualny DMARC ustaw według instrukcji dostawcy poczty.
 6. Przetestuj polskie wiadomości zaproszenia i resetu. Szablony muszą zachować poprawny link `ConfirmationURL`, a powrót prowadzić do `konto.html`.
 
-Przy zaproszeniu przez API można podać `redirectTo` w `inviteUserByEmail`, ale takie wywołanie wymaga zaufanego serwera. Obecna wersja używa Dashboard, bez klucza administratora w przeglądarce.
+Przy zaproszeniu przez API można podać `redirectTo` w `inviteUserByEmail`, ale takie wywołanie wymaga zaufanego serwera. W Centrali to zadanie wykonuje funkcja serwerowa `sks-instruktorzy`. Klucze administracyjne pozostają na serwerze.
 
 ## 3. Publiczna konfiguracja strony
 
@@ -54,7 +54,18 @@ Przygotowano Cloudflare Turnstile zgodnie z integracją CAPTCHA w Supabase Auth.
 
 Turnstile dobiera sposób potwierdzenia; nie zawsze pokazuje checkbox. Token formularza weryfikuje usługa Auth. Przyszły formularz zapisów wymaga własnej weryfikacji serwerowej i limitów.
 
-## 5. Dodawanie i odbieranie dostępu
+## 5. Autoryzacja w Centrali SKS
+
+Po wersji 010 zastosuj raz `backend/011_instructor_desk.sql` i wdróż `supabase/functions/sks-instruktorzy`. Funkcja używa kluczy ze środowiska Supabase, sprawdza sesję w Auth i wywołuje procedurę decyzji w kontekście zalogowanej osoby. Dozwolony powrót z zaproszenia to `https://stopkrwotokom-system.pl/konto.html`. Sprawdzenie połączenia nie wysyła maila.
+
+- W pilotażu można przetestować formularz na fikcyjnych danych. Nigdy nie przyznawaj licencji za próbę własną. Edycja istniejących danych w rejestrze zapisuje rzeczywiste zmiany również w pilotażu.
+- W trybie ręcznym albo produkcyjnym z włączoną pocztą otwórz **Zdane egzaminy → Odśwież listę**. Wyszukaj e-mail, kliknij **Rozpatrz**, sprawdź tożsamość, kwalifikacje i płatność, uzupełnij imię i nazwisko i potwierdź decyzję. Odrzucenie można cofnąć. Wynik egzaminu pozostaje w historii.
+- Zaproszenie do portalu nadaje Supabase Auth. Adres odbiorcy, wynik i okres licencji pochodzą z bazy. Potwierdzone konto zachowuje numer i dostaje przedłużenie bez drugiego zaproszenia. Okres liczy się od daty zatwierdzenia w Polsce lub od późniejszego dnia ważności dotychczasowej licencji. Dodatkowa nierozliczona płatność blokuje zatwierdzenie.
+- W razie przerwania operacji odśwież listę. Blokada równoczesnej wysyłki trwa do 2 minut. Jeśli zaproszenie wyszło i nie udało się potwierdzić aktywacji, zweryfikuj stan konta przed wznowieniem. Każdy egzamin może nadać uprawnienia raz.
+- **Rejestr instruktorów → Edytuj dane** zmienia wyłącznie imię, nazwisko i opcjonalny kontakt. Domyślny kontakt to adres logowania. Zmiana loginu wymaga oddzielnego potwierdzenia tożsamości. Poprawiona legitymacja jest dostępna po odświeżeniu profilu. Wcześniej pobrane kopie pozostają bez zmian.
+- Przed uruchomieniem dla kandydatów sprawdź wysyłkę i powrót z zaproszenia na kontrolowanym koncie testowym w osobnym środowisku. Przypadki testowe bazy są w `tests/sks-instructors-postgres.sql`.
+
+### Ręczne zarządzanie awaryjne
 
 1. Dashboard → Authentication → Users → Add user → Invite user. Podaj e-mail. Instruktor sam ustawi hasło po otrzymaniu linku.
 2. W Table Editor → `instructor_access` znajdź wiersz z UUID zaproszonego użytkownika. E-mail jest widoczny w Authentication → Users.

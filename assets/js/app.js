@@ -129,7 +129,7 @@ function filterCentralInstructors(search) {
   });
 }
 
-function renderCentralInstructors(rows) {
+function renderCentralInstructors(rows, editable = false) {
   const total = rows.length;
   const active = rows.filter(row => row.status === 'active').length;
   const expired = rows.filter(row => row.status === 'expired').length;
@@ -140,21 +140,26 @@ function renderCentralInstructors(rows) {
     stat('Wszyscy instruktorzy', total) + stat('Aktywne autoryzacje', active) +
     stat('Wymagają uwagi', other) + stat('Wygasłe', expired) + '</div>';
 
-  const items = rows.map(row =>
-    '<tr><td><b>' + mk(row.instructor_id) + '</b></td>' +
+  const items = rows.map((row, index) =>
+    '<tr><td><b>' + mk(row.instructor_id) + '</b>' +
+    (editable ? '<button class="sk-edit-profile" type="button" data-edit="' + index +
+      '" aria-label="Edytuj dane ' + mk(row.display_name || row.instructor_id) + '">Edytuj dane</button>' : '') + '</td>' +
     '<td>' + mk(row.display_name || 'Nieuzupełnione') + '</td>' +
-    '<td>' + mk(row.email || '—') + '</td>' +
+    '<td>' + mk(row.email || '—') + (row.contact && row.contact !== row.email ?
+      '<small class="sk-contact">Kontakt · ' + mk(row.contact) + '</small>' : '') + '</td>' +
     '<td>' + centralStateLabel(row.status) + '</td>' +
     '<td>' + (row.valid_until ? mk(dateFormat(row.valid_until)) : '—') + '</td>' +
     '<td>' + centralDate(row.created_at) + '</td></tr>'
   ).join('');
 
   return stats +
+    '<section id="sk-instructor-desk" class="card sk-central-register" aria-label="Autoryzacja instruktorów"></section>' +
     '<section id="sk-central-exam" class="card sk-central-register" aria-label="Zaproszenia do egzaminu"></section>' +
-    '<section class="card sk-central-register">' +
+    '<section id="sk-registry" class="card sk-central-register" tabindex="-1">' +
     '<div class="sk-central-heading"><div><h2>Rejestr instruktorów</h2>' +
-    '<p>Aktualne dane z Supabase. Tylko administracja SKS ma dostęp do pełnej listy.</p></div>' +
-    '<a class="button secondary" href="https://supabase.com/dashboard/project/ovujnymvsjptpexnwyao/editor" target="_blank" rel="noopener noreferrer">Zarządzaj w Supabase ↗</a></div>' +
+    '<p>' + (editable ? 'Wybierz „Edytuj dane” przy numerze instruktora, aby poprawić dane na legitymacji lub adres kontaktowy.' :
+      'Podgląd rejestru. Edycja jest chwilowo niedostępna.') + '</p></div></div>' +
+    '<div id="sk-registry-notice" role="status"></div>' +
     (total ?
       '<div class="sk-central-search"><label for="sk-central-search">Wyszukaj instruktora</label>' +
       '<input type="search" id="sk-central-search" placeholder="Numer, nazwisko lub e-mail" oninput="filterCentralInstructors(this.value)"></div>' +
@@ -167,21 +172,25 @@ function renderCentralInstructors(rows) {
     '<div class="sk-central-future"><section class="card"><h2>Ośrodki</h2>' +
     '<p>W kolejnym etapie dołączymy profile i licencje ośrodków szkoleniowych.</p></section>' +
     '<section class="card"><h2>Certyfikaty</h2>' +
-    '<p>Centralny rejestr i kontrolę dokumentów podłączymy do rzeczywistej bazy kursów.</p></section></div>' +
-    '<p class="subtle" style="margin-top:18px">Uprawnienia i okres ważności licencji ustawiasz w Supabase.</p>';
+    '<p>Centralny rejestr i kontrolę dokumentów podłączymy do rzeczywistej bazy kursów.</p></section></div>';
 }
 
-async function drawCentral(state) {
+async function drawCentral(state, feedback) {
   const v = document.getElementById('view');
   const version = ++centralDrawVersion;
   v.innerHTML = head('Centrala SKS', 'Zarządzanie ogólnopolskim systemem instruktorów.') +
     '<section class="card"><p>Ładowanie rejestru instruktorów…</p></section>';
 
   try {
-    const instructors = await window.SKAuth.listCentralInstructors();
+    const desk = typeof drawInstructorDesk === 'function' && window.SKAuth.instructorDesk ?
+      await window.SKAuth.instructorDesk().catch(() => null) : null;
+    const instructors = desk ? desk.profiles : await window.SKAuth.listCentralInstructors();
     if (version !== centralDrawVersion || current !== 'central' || window.SKAuth.getState().isAdmin !== true) return;
     v.innerHTML = head('Centrala SKS', 'Zarządzanie ogólnopolskim systemem instruktorów.') +
-      renderCentralInstructors(instructors);
+      renderCentralInstructors(instructors, !!desk);
+    if (desk) drawInstructorDesk(version, desk, feedback);
+    else document.getElementById('sk-instructor-desk').textContent =
+      'Nie udało się pobrać listy zdanych egzaminów. Odśwież Centralę, aby spróbować ponownie.';
     if (typeof drawCentralExamInvitations === 'function') drawCentralExamInvitations(version);
     try {
       const courses = await window.SKAuth.listCentralCourses();

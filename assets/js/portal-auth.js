@@ -411,6 +411,31 @@
     if (error || !data || typeof data !== 'object') throw new Error('Nie udało się potwierdzić operacji.');
     return data;
   }
+  async function instructorDesk() {
+    const data = await adminExamCall('portal_admin_instructor_desk', {});
+    if (!Array.isArray(data.profiles) || !Array.isArray(data.cases)) throw new Error('Brak rejestru.');
+    return data;
+  }
+  async function correctInstructor(row, first, last, contact) {
+    return adminExamCall('portal_admin_correct_instructor', {
+      p_id:row.instructor_id, p_stamp:row.stamp, p_first:first, p_last:last, p_contact:contact
+    });
+  }
+  async function setInstructorReview(row, action) {
+    if (!['restore','decline'].includes(action)) throw new Error('Nieznana decyzja.');
+    return adminExamCall('portal_admin_instructor_decision', {
+      p_exam:row.id,p_action:action,p_email:row.email,p_first:null,p_last:null,p_version:null
+    });
+  }
+  async function instructorActivation(row, first, last) {
+    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    const api = await requireClient();
+    const body = row ? { action:row.confirmed ? 'activate' : 'invite', exam:row.id,
+      email:row.email, first, last, version:row.version } : {action:'check'};
+    const { data, error } = await api.functions.invoke('sks-instruktorzy', {body});
+    if (error || !data?.status) throw new Error('Nie udało się potwierdzić operacji.');
+    return data;
+  }
   async function examOverview(email = '') {
     const data = await adminExamCall('portal_admin_exam_overview', { p_email: String(email).trim().slice(0,254) });
     if (!Array.isArray(data.items) || !['off','pilot','manual','live'].includes(data.mode)) throw new Error('Brak danych.');
@@ -481,6 +506,7 @@
     setPassword, resetPassword, mountCaptcha, listCentralInstructors,
     listInstructorMaterials, getInstructorMaterialUrl, uploadInstructorMaterials,
     addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listMyCourses, listCentralCourses,
+    instructorDesk, correctInstructor, setInstructorReview, instructorActivation,
     examOverview, inviteToExam, pilotAttempt, listCentralExamInvitations, resendExamInvitation
   });
 });
