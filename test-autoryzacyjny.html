@@ -9,32 +9,30 @@
   <title>Test autoryzacyjny | Stop Krwotokom System</title>
   <link rel="icon" href="favicon.ico"/>
   <link rel="stylesheet" href="assets/css/account.css"/>
-  <link rel="stylesheet" href="assets/css/egzamin.css?v=20261213-retakes"/>
+  <link rel="stylesheet" href="assets/css/egzamin.css?v=20261213-study2"/>
   <script defer src="assets/js/portal-config.js"></script>
   <script defer src="assets/js/portal-auth.js?v=20261213-pilot2"></script>
-  <script defer src="assets/js/egzamin.js?v=20261213-retakes"></script>
+  <script defer src="assets/js/egzamin.js?v=20261213-study2"></script>
 </head>
 <body class="account-page">
   <main class="account-card exam">
-    <a href="./" aria-label="Strona główna Stop Krwotokom System"><img class="account-logo" src="assets/images/logo-stop-krwotokom-system-20261130.webp" width="1200" height="600" alt="Stop Krwotokom System"/></a>
-    <h1>Test autoryzacyjny</h1>
-    <div id="pilot-notice" hidden><p class="account-kicker">PILOTAŻ CENTRALI SKS</p><p>Pytania robocze. Ta próba nie wpływa na uprawnienia. <a href="./#panel/central">Wróć do Centrali</a></p></div>
+    <header class="exam-head">
+      <a href="./" aria-label="Strona główna Stop Krwotokom System"><img class="account-logo" src="assets/images/logo-stop-krwotokom-system-20261130.webp" width="1200" height="600" alt="Stop Krwotokom System"/></a>
+      <h1>Test autoryzacyjny</h1>
+      <div id="pilot-notice" hidden>
+        <span class="pilot-tag">Pilotaż SKS</span>
+        <a href="./#panel/central"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>Wróć do Centrali</a>
+      </div>
+    </header>
     <p id="exam-message" class="account-message" role="status" hidden></p>
     <form id="exam-code-form" hidden>
       <label for="exam-code">8-cyfrowy kod z wiadomości e-mail</label>
       <input id="exam-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required/>
       <button class="button" type="submit">Otwórz zaproszenie</button>
     </form>
-    <section id="exam-intro" hidden>
-      <p class="exam-stage">Podejście 1 z 3</p>
-      <p>Test ma 30 pytań. Do zaliczenia potrzeba 21 poprawnych odpowiedzi (70%). Limit 45 minut ruszy po kliknięciu przycisku.</p>
-      <p>Po niezaliczeniu masz dwie poprawki na tym samym zaproszeniu. Pierwszą możesz rozpocząć od razu, drugą po 7 dniach od niezaliczenia pierwszej poprawki.</p>
-      <button class="button" id="exam-start" type="button">Rozpocznij test</button>
-      <button class="account-text-button prep-link" type="button" id="prep-link" hidden>Najpierw przejrzyj materiały ↓</button>
-    </section>
     <form id="exam-form" hidden>
       <div class="exam-progress">
-        <p id="exam-attempt"></p>
+        <p id="exam-attempt" tabindex="-1"></p>
         <p>Odpowiedzi <span id="exam-answered">0/30</span></p>
         <p>Pozostały czas <strong id="exam-clock" role="timer">45:00</strong></p>
       </div>
@@ -43,24 +41,50 @@
       <button class="button" id="exam-submit" type="submit">Zakończ i wyślij test</button>
       <button class="button" id="exam-retry-result" type="button" hidden>Sprawdź wynik</button>
     </form>
-    <section id="exam-result" hidden>
-      <h2 tabindex="-1" id="exam-result-title"></h2>
-      <p id="exam-result-score"></p>
-      <p id="exam-result-history" class="exam-history"></p>
-      <p id="exam-result-note"></p>
-      <div id="exam-retry-panel" hidden>
-        <p id="exam-retry-note" role="status"></p>
-        <button type="button" class="button" id="exam-retake" hidden>Rozpocznij poprawkę</button>
-        <button type="button" class="account-text-button" id="exam-recheck" hidden>Sprawdź dostępność</button>
-      </div>
-    </section>
-    <section id="exam-prep" aria-labelledby="prep-title" hidden>
-      <h2 id="prep-title">Materiały do nauki</h2>
-      <p id="prep-tip">Możesz się przygotować bez uruchamiania zegara. Rozwiń lekcję, żeby przejść do ćwiczeń.</p>
-      <div id="prep-content"></div>
-      <button type="button" id="prep-print" class="account-text-button">Drukuj materiały lub zapisz PDF</button>
-    </section>
-    <div class="account-help"><a href="mailto:stop@h-core.edu.pl">Kontakt z organizatorem</a> · <a href="polityka-prywatnosci.html">Polityka prywatności</a></div>
+    <div class="exam-layout">
+      <section id="exam-result" class="exam-side" hidden>
+        <h2 tabindex="-1" id="exam-result-title"></h2>
+        <p id="exam-result-score"></p>
+        <p id="exam-result-history" class="exam-history"></p>
+        <p id="exam-result-note"></p>
+        <div id="exam-retry-panel" hidden>
+          <p id="exam-retry-note" role="status"></p>
+          <button type="button" class="button" id="exam-retake" hidden>Rozpocznij poprawkę</button>
+          <button type="button" class="account-text-button" id="exam-recheck" hidden>Sprawdź dostępność</button>
+        </div>
+      </section>
+      <section id="exam-prep" aria-labelledby="prep-title" hidden>
+        <div class="study-cover">
+          <div class="study-caption">
+            <span class="study-kicker">Kurs instruktorski SKS</span>
+            <h2 id="prep-title" tabindex="-1">Materiały do nauki</h2>
+            <div class="study-meta"><span><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15"/></svg><span id="prep-count"></span></span><span><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l5 5M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16l-1 5Z"/></svg><span id="case-count"></span></span></div>
+          </div>
+        </div>
+        <button type="button" class="mobile-jump" id="goto-rules" hidden>Zobacz zasady testu <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></button>
+        <p id="prep-tip"></p>
+        <div id="prep-content"></div>
+        <div class="study-tools">
+          <button type="button" id="prep-print"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-3M6 14h12v7H6zM17.5 11.5h.5"/></svg> Drukuj lub zapisz jako PDF</button>
+        </div>
+      </section>
+      <section id="exam-intro" class="exam-side" aria-labelledby="rule-title" hidden>
+        <div class="attempt-line"><span>Podejście 1 z 3</span><span class="attempt-meter" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <h2 id="rule-title" tabindex="-1">Zasady testu</h2>
+        <dl class="exam-stats">
+          <div><dt><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12h8m-8 5h6"/></svg>Liczba pytań</dt><dd>30</dd></div>
+          <div><dt><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 6v6l4 2"/></svg>Czas na test</dt><dd>45 min</dd></div>
+          <div><dt><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7.5 12l3 3 6-6"/></svg>Próg zaliczenia</dt><dd>21/30 <span>(70%)</span></dd></div>
+        </dl>
+        <h3>Masz dwie poprawki</h3>
+        <p>Jeśli nie zdasz, pierwszą poprawkę możesz rozpocząć od razu. Jeśli jej nie zaliczysz, druga będzie dostępna 7 dni po zakończeniu pierwszej.</p>
+        <button class="button" id="exam-start" type="button" aria-describedby="start-tip">Rozpocznij test <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        <p id="start-tip">Czas zacznie płynąć dopiero po kliknięciu „Rozpocznij test”.</p>
+        <p id="pilot-detail" hidden>To próba w ramach pilotażu. Wynik nie wpływa na Twoje uprawnienia.</p>
+        <button class="account-text-button prep-link" type="button" id="prep-link" hidden>Wróć do materiałów</button>
+      </section>
+    </div>
+    <footer class="account-help"><a href="mailto:stop@h-core.edu.pl">Kontakt z organizatorem</a><a href="polityka-prywatnosci.html">Polityka prywatności</a></footer>
     <noscript><p>Włącz JavaScript, aby otworzyć test.</p></noscript>
   </main>
 </body>

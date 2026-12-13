@@ -120,38 +120,95 @@
     if (cls) node.className = cls;
     return node;
   }
+  function jumpTo(node) {
+    node.focus({ preventScroll: true });
+    node.scrollIntoView({ block: 'start' });
+  }
+
+  function studyButton(label, action) {
+    const button = block('button', label, 'study-nav');
+    button.type = 'button';
+    button.addEventListener('click', action);
+    return button;
+  }
+
+  function studyRow(label, kind, number = '') {
+    const row = block('details', '', 'prep-lesson ' + kind);
+    const heading = document.createElement('summary');
+    heading.append(block('span', number, 'lesson-number'), block('span', label));
+    row.append(heading);
+    return row;
+  }
+
   function showStudy(guide) {
+    restoreAfterPrint();
     content.replaceChildren();
+    byId('prep-tip').textContent = '';
     const available = !!guide && Array.isArray(guide.sections) && guide.sections.length > 0;
     prep.hidden = !available;
     byId('prep-link').hidden = !available;
+    byId('goto-rules').hidden = !available || !result.hidden;
     if (!available) return;
-    content.append(block('p',guide.intro));
-    for (const [index,chapter] of guide.sections.entries()) {
-      const lesson = document.createElement('details');
-      lesson.className = 'prep-lesson';
-      lesson.append(block('summary',String(index+1).padStart(2,'0') + '   ' + chapter.title),
-        block('p',chapter.lead,'prep-lead'));
-      for (const [label,body] of chapter.steps) {
-        lesson.append(block('h3',label),block('p',body));
+
+    const count = guide.sections.reduce((total, item) => total + item.cases.length, 0);
+    byId('prep-count').textContent = guide.sections.length + ' lekcji';
+    byId('case-count').textContent = count + ' zadań';
+    byId('prep-tip').textContent = guide.intro;
+
+    const lessons = guide.sections.map((chapter, i) =>
+      studyRow(chapter.title, 'chapter', String(i + 1).padStart(2, '0')));
+    const closeLesson = lesson => {
+      lesson.open = false;
+      jumpTo(content.querySelector('summary'));
+    };
+    for (const [index, chapter] of guide.sections.entries()) {
+      const lesson = lessons[index];
+      const body = block('div', '', 'lesson-body');
+      body.append(block('p', chapter.lead, 'prep-lead'));
+      const steps = document.createElement('ol');
+      for (const [label, text] of chapter.steps) {
+        const item = document.createElement('li');
+        item.append(block('h3', label), block('p', text));
+        steps.append(item);
       }
       const focus = document.createElement('aside');
-      focus.append(block('strong',chapter.focus[0]),block('p',chapter.focus[1]));
-      lesson.append(focus,block('h3','Sprawdź się'));
-      for (const [prompt,reason] of chapter.cases) {
-        const solution = document.createElement('details');
-        solution.className = 'prep-case';
-        solution.append(block('summary',prompt),block('p',reason));
-        lesson.append(solution);
+      focus.append(block('strong', chapter.focus[0]), block('p', chapter.focus[1]));
+      body.append(steps, focus, block('h3', 'Sprawdź się', 'case-title'));
+      for (const [prompt, reason] of chapter.cases) {
+        const exercise = block('details', '', 'prep-case');
+        const answer = block('div', '', 'case-answer');
+        answer.append(block('strong', 'Omówienie'), block('p', reason));
+        exercise.append(block('summary', prompt), answer);
+        body.append(exercise);
       }
+      const nav = block('div', '', 'lesson-nav');
+      nav.append(studyButton('Do listy lekcji', () => closeLesson(lesson)));
+      const next = lessons[index + 1];
+      if (next) nav.append(studyButton('Następna lekcja', () => {
+        lesson.open = false;
+        next.open = true;
+        jumpTo(next.querySelector('summary'));
+      }));
+      body.append(nav);
+      lesson.append(body);
       content.append(lesson);
     }
-    const refs = document.createElement('details');
-    refs.className = 'prep-lesson';
-    refs.append(block('summary','Źródła i dalsza lektura'));
-    for (const [label,address] of guide.sources || []) {
+
+    if (guide.plan?.length === 7) {
+      const plan = studyRow('Plan powtórki na 7 dni', 'study-plan');
+      const list = block('ol', '', 'plan-days');
+      for (const [day, task] of guide.plan.entries()) {
+        const entry = document.createElement('li');
+        entry.append(block('strong', 'Dzień ' + (day + 1)), block('p', task));
+        list.append(entry);
+      }
+      plan.append(list);
+      content.append(plan);
+    }
+    const refs = studyRow('Źródła i dalsza lektura', 'study-refs');
+    for (const [label, address] of guide.sources || []) {
       if (!address.startsWith('https://')) continue;
-      const link = block('a',label);
+      const link = block('a', label);
       link.href = address;
       link.rel = 'noopener noreferrer';
       link.target = '_blank';
@@ -159,6 +216,7 @@
     }
     content.append(refs);
   }
+
   function showRetry(state) {
     const n = Number(state.attempt_no || 1);
     const history = (state.past_results || []).map(r => 'Podejście '+r.attempt_no+' • '+r.score+'/30');
@@ -169,11 +227,11 @@
     if (retryPanel.hidden) return;
     const note = byId('exam-retry-note');
     if (n >= 3 || !state.retry_at) {
-      note.textContent = 'Wykorzystano wszystkie trzy podejścia. Skontaktuj się z Centralą SKS w sprawie dalszych kroków.';
+      note.textContent = 'Wykorzystano wszystkie trzy podejścia. Skontaktuj się z Centralą SKS, żeby ustalić, co dalej.';
     } else if (state.can_retry) {
       nextAttempt = n + 1;
       const title = n === 1 ? 'Pierwsza poprawka' : 'Druga i ostatnia poprawka';
-      note.textContent = title + ' jest dostępna. Masz 45 minut od kliknięcia. Możesz najpierw powtórzyć materiał poniżej.';
+      note.textContent = title + ' jest dostępna. Na rozwiązanie testu masz 45 minut od kliknięcia przycisku. Przed rozpoczęciem możesz wrócić do materiałów.';
       retake.textContent = n === 1 ? 'Rozpocznij pierwszą poprawkę' : 'Rozpocznij drugą poprawkę';
       retake.hidden = false;
     } else {
@@ -222,7 +280,7 @@
       result.hidden = true;
       showStudy(state.study);
       intro.hidden = false;
-      start.focus();
+      (prep.hidden ? byId('rule-title') : byId('prep-title')).focus({ preventScroll: true });
     } else if (state.status === 'active') {
       if (state.editor_id) {
         showStudy(null);
@@ -238,6 +296,8 @@
         showMessage('');
         intro.hidden = true;
         exam.hidden = false;
+        byId('exam-attempt').focus({ preventScroll: true });
+        exam.scrollIntoView?.({ block: 'start' });
         retryResult.hidden = true;
         setExamDisabled(false);
         saveStatus.textContent = Object.keys(answers).length ? 'Wczytano zapisane odpowiedzi.' : '';
@@ -332,21 +392,29 @@
     if (nextAttempt && !retake.disabled && !pilotAccessLost) enter('start', retake, nextAttempt);
   });
   recheck.addEventListener('click', () => window.location.reload());
-  byId('prep-link').addEventListener('click', () => {
-    prep.scrollIntoView({block:'start'});
-    content.querySelector('summary')?.focus({preventScroll:true});
-  });
+  byId('prep-link').addEventListener('click', () => jumpTo(byId('prep-title')));
+  byId('goto-rules').addEventListener('click', () => jumpTo(byId('rule-title')));
+
+  // Expand the teaching material for printing, then restore the reader's place.
+  let printState = null;
+  function expandForPrint() {
+    if (prep.hidden || pilotAccessLost || printState) return;
+    printState = [...content.querySelectorAll('details:not([open])')];
+    for (const item of printState) item.open = true;
+    document.body.classList.add('prep-print');
+  }
+  function restoreAfterPrint() {
+    if (!printState) return;
+    for (const item of printState) item.open = false;
+    printState = null;
+    document.body.classList.remove('prep-print');
+  }
+  window.addEventListener('beforeprint', expandForPrint);
+  window.addEventListener('afterprint', restoreAfterPrint);
   byId('prep-print').addEventListener('click', () => {
     if (prep.hidden || pilotAccessLost) return;
-    const closed = [...content.querySelectorAll('details:not([open])')];
-    for (const item of closed) item.open = true;
-    document.body.classList.add('prep-print');
-    const restore = () => {
-      for (const item of closed) item.open = false;
-      document.body.classList.remove('prep-print');
-    };
-    window.addEventListener('afterprint',restore,{once:true});
-    try { window.print(); } catch { restore(); }
+    expandForPrint();
+    try { window.print(); } catch { restoreAfterPrint(); }
   });
   start.addEventListener('click', () => enter('start', start));
   exam.addEventListener('submit', event => {
@@ -368,6 +436,7 @@
   });
   if (pilot) {
     byId('pilot-notice').hidden = false;
+    byId('pilot-detail').hidden = false;
     window.addEventListener('sk:access', event => {
       if (event.detail?.isAdmin || event.detail?.mode === 'unavailable') return;
       pilotAccessLost = true;
