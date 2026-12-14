@@ -482,7 +482,7 @@ body.guest-mode #visitor .hero-photo-wrap img.sk-cutout-photo {
 #visitor .sk-certificate-trigger:hover img { box-shadow: 0 20px 50px rgba(25, 30, 32, .2); }
 #visitor .sk-certificate-dialog { box-sizing: border-box; width: min(600px, calc(100vw - 28px)); max-width: none; max-height: calc(100dvh - 28px); margin: auto; padding: 10px; border: 1px solid var(--sk-line); border-radius: 6px; background: #fff; box-shadow: 0 24px 70px rgba(15, 20, 24, .28); overflow: auto; }
 #visitor .sk-certificate-gallery .sk-certificate-dialog { width: min(900px, calc(100vw - 28px), calc(141.85dvh - 112px)); }
-#visitor .sk-instructor-dialog { width: min(400px, calc(100vw - 28px)); }
+#visitor .sk-instructor-dialog { width: min(488px, calc(100vw - 28px), max(312px, 70dvh - 75px)); padding: 10px 15px; }
 #visitor .sk-ncage-dialog { width: min(480px, calc(100vw - 28px)); }
 #visitor .sk-ncage-dialog img { width: auto; max-width: 100%; max-height: calc(100dvh - 100px); margin-inline: auto; object-fit: contain; }
 #visitor .sk-certificate-dialog::backdrop { background: rgba(15, 20, 24, .76); }
@@ -535,14 +535,46 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
 #visitor .sk-instructor-id figcaption strong { color: var(--sk-ink); font-size: 11px; font-weight: 750; letter-spacing: .1em; }
 #visitor .sk-instructor-id figcaption small { color: var(--sk-muted); font-size: 10px; font-weight: 550; letter-spacing: .015em; }
 #visitor .sk-instructor-trigger { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
-#visitor .sk-instructor-id img { display: block; width: 100%; height: auto; border: 1px solid var(--sk-line); border-radius: 4px; box-shadow: 0 10px 28px rgba(25, 30, 32, .11); transition: box-shadow .2s ease; }
-#visitor .sk-instructor-trigger:hover img { box-shadow: 0 14px 34px rgba(25, 30, 32, .18); }
-#visitor .sk-inst-tools { max-width: 530px; margin-top: 30px; }
-#visitor .sk-id-pair-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; max-width: 428px; margin-bottom: 15px; }
+#visitor .sk-inst-tools { max-width: 530px; margin-top: 30px; scroll-margin-top: 135px; }
+#visitor .sk-id-pair-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
 #visitor .sk-id-pair-heading strong { color: var(--sk-ink); font-size: 11px; font-weight: 750; letter-spacing: .11em; }
 #visitor .sk-id-pair-heading span { color: var(--sk-muted); font-size: 11px; }
-#visitor .sk-id-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 205px)); align-items: start; gap: 18px; max-width: 428px; }
-#visitor .sk-inst-tags { display: flex; flex-wrap: wrap; gap: 9px 18px; max-width: 428px; margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--sk-line); list-style: none; }
+#visitor .sk-id-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+
+/* Keep the header and footer of each issued design. The sample identity and QR stay public. */
+#visitor .sk-id-sample {
+  display: block; position: relative; container-type: inline-size; width: 100%; aspect-ratio: 105/148;
+  border-radius: 5px; overflow: hidden; background: #fafafb url("../images/legitymacja-instruktora-wzor.png?v=20261205-round-pl") center/100% 100% no-repeat;
+  box-shadow: 0 0 0 1px var(--sk-line), 0 10px 24px #191e2017; transition: box-shadow .2s ease;
+}
+#visitor .sk-id-sample[lang="en"] { background-color: #f1f0eb; background-image: url("../images/legitymacja-instruktora-miedzynarodowa.png?v=20261204-en-ncage"); }
+#visitor .sk-instructor-trigger:hover .sk-id-sample { box-shadow: 0 0 0 1px #cec9c1, 0 14px 30px #191e2026; }
+#visitor .sk-sample-data {
+  position: absolute; inset: 25.55% 0 23.2%; display: block; padding: 4.5% 7.7% 0;
+  background-color: inherit; color: #202729; text-align: left; text-transform: uppercase;
+  font: 800 4.75cqi/1.12 "Segoe UI", Arial, sans-serif; letter-spacing: 0;
+}
+#visitor .sk-sample-data > * { display: block; }
+#visitor .sk-sample-data .sk-sample-title { display: flex; justify-content: space-between; align-items: center; color: #ad1026; font-size: 3cqi; letter-spacing: .16em; }
+#visitor .sk-sample-title b { border: .32cqi solid; border-radius: .7cqi; padding: .8cqi 1.65cqi; font-size: 3cqi; letter-spacing: .12em; }
+#visitor .sk-sample-data strong { font-size: 7.3cqi; font-weight: 850; letter-spacing: -.025em; padding: 3.2cqi 0 5cqi; border-bottom: .3cqi solid #c9cdd0; }
+#visitor :is(.sk-sample-number,.sk-sample-date) { font-size: 2.7cqi; letter-spacing: .115em; color: #515c61; margin: 6cqi 0 1.6cqi; }
+#visitor .sk-sample-data > b { font-weight: 800; }
+#visitor .sk-sample-data .sk-sample-date { margin-top: 5cqi; }
+#visitor .sk-sample-data img.sk-sample-code {
+  position: absolute; width: 32%; height: auto; aspect-ratio: 1; bottom: 5.3%; right: 7.7%;
+  background: white; outline: 1px solid #d5dadb;
+}
+#visitor .sk-qr-info { margin: 20px 0 0; }
+#visitor .sk-qr-info p { margin: 0 0 4px; color: #51595d; font-size: 13px; line-height: 1.6; }
+#visitor .sk-sample-link { color: var(--sk-red-dark); font-size: 13px; font-weight: 700; line-height: 1.5; }
+#visitor .sk-qr-info .sk-sample-link { display: inline-block; padding-block: 9px; margin-block: -6px; }
+#visitor .sk-sample-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+#visitor .sk-instructor-dialog form { align-items: center; justify-content: space-between; margin: 0 0 9px; font-size: 13px; font-weight: 650; color: var(--sk-muted); }
+#visitor .sk-instructor-dialog .sk-sample-link { display: block; text-align: center; padding-bottom: 5px; }
+#visitor .sk-sample-zoom { display: block; margin-bottom: 15px; }
+#visitor .sk-sample-zoom .sk-id-sample { box-shadow: 0 0 0 1px var(--sk-line); }
+#visitor .sk-inst-tags { display: flex; flex-wrap: wrap; gap: 9px 18px; margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--sk-line); list-style: none; }
 #visitor .sk-inst-tags li { display: inline-flex; align-items: center; gap: 7px; color: #555b5c; font-size: 11px; font-weight: 600; line-height: 1.4; }
 #visitor .sk-inst-tags li::before { content: ""; flex: 0 0 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--sk-red); }
 #visitor .sk-control-point { display: block; width: min(100%, 530px); margin-top: 21px; padding: 14px 17px; border: 1px solid var(--sk-line); border-left: 3px solid var(--sk-red); border-radius: 5px; background: #fff; color: var(--sk-ink); text-align: left; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease; }
@@ -598,6 +630,7 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
 
 @media (max-width: 1000px) {
   #visitor .sitebar, #visitor .header-inside { min-height: 96px; }
+  #visitor .sk-inst-tools { scroll-margin-top: 186px; }
   #visitor .header-inside { position: relative; display: flex; flex-wrap: wrap; gap: 0; padding-block: 8px; }
   #visitor .brand-link { flex-basis: 200px; width: 200px; }
   #visitor .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 84px; min-height: 43px; margin-left: auto; padding: 10px 12px; border: 1px solid #dedbd6; border-radius: 4px; color: var(--sk-ink); background: #fff; font-size: 11px; font-weight: 600; }
@@ -674,7 +707,8 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
   body.guest-mode #visitor .sk-inst-aside { padding: 23px; }
   #visitor .sk-aside-photo { margin: -23px -23px 23px; }
   #visitor .sk-inst-aside b { font-size: 17px; }
-  #visitor .sk-id-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #visitor .sk-id-pair { gap: 12px; }
+  #visitor .sk-instructor-trigger img.sk-sample-code { width: clamp(32%, 54px, 40%); right: 6%; }
   #visitor .sk-id-pair-heading { flex-wrap: wrap; gap: 4px 12px; }
   #visitor .sk-instructor-id figcaption strong { font-size: 10px; }
   #visitor .sk-instructor-id figcaption small { font-size: 9px; }
@@ -685,6 +719,7 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
 }
 
 @media (max-width: 359px) {
+  #visitor .sk-inst-tools { scroll-margin-top: calc(42vw + 22px); }
   #visitor .sitecontainer { padding-inline: 17px; }
   #visitor .brand-link { flex-basis: 174px; width: 174px; }
   #visitor .mobile-menu-btn { min-width: 72px; padding-inline: 8px; }

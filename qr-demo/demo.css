@@ -1,0 +1,14 @@
+#state { padding: 18px 20px; gap: 10px; }
+#status { font-size: clamp(16px, 4vw, 18px); }
+.sample { margin-left: auto; padding: 4px 7px; border: 1px solid currentColor; border-radius: 5px; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+#help { margin: 4px 22px 0; padding: 16px 0 20px; border-top: 1px solid #e0e6ea; }
+#alternate { display: block; width: 100%; margin-top: 18px; min-height: 48px; font-size: 14px; }
+#alternate:hover, #language:hover { background: #eaf0f3; }
+#back { display: block; width: fit-content; margin: 12px auto 16px; padding: 12px 0; color: #892034; text-underline-offset: 3px; font-size: 14px; font-weight: 650; }
+#back:focus-visible { outline: 2px solid #892034; outline-offset: 2px; }
+@media (max-width: 370px) {
+  #state { padding: 14px; gap: 8px; }
+  header { gap: 14px; font-size: 12px; }
+  #profile { padding: 17px 16px 0; }
+  #help { margin-inline: 16px; }
+}

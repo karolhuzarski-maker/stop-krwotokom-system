@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>Przykładowa weryfikacja instruktora | STOP KRWOTOKOM SYSTEM</title>
+  <link rel="icon" href="../assets/icons/favicon-tq-32.png">
+  <link rel="stylesheet" href="../assets/css/weryfikacja.css?v=1">
+  <link rel="stylesheet" href="demo.css?v=1">
+  <script defer src="demo.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <span>STOP KRWOTOKOM <b>SYSTEM</b></span>
+    <button id="language" type="button" lang="en" aria-label="English" hidden>EN</button>
+  </header>
+  <main>
+    <p id="kicker">WZÓR LEGITYMACJI</p>
+    <h1 id="heading">Weryfikacja instruktora</h1>
+    <section id="card" data-status="active" aria-live="polite" aria-atomic="true">
+      <div id="state">
+        <span aria-hidden="true" id="icon">✓</span>
+        <strong id="status">Uprawnienia aktywne</strong>
+        <span class="sample">DEMO</span>
+      </div>
+      <div id="profile">
+        <h2>Jan Kowalski</h2>
+        <dl>
+          <div><dt id="id-label">Numer instruktora</dt><dd>SKS-I-DEMO-001</dd></div>
+          <div id="expiry-row"><dt id="expiry-label">Licencja ważna do</dt><dd><time datetime="2030-12-31">31.12.2030</time></dd></div>
+        </dl>
+      </div>
+      <p id="help">To przykład z fikcyjnymi danymi. Aby potwierdzić uprawnienia instruktora, zeskanuj kod QR z jego legitymacji.</p>
+    </section>
+    <button id="alternate" type="button" aria-controls="card" hidden>Pokaż przykład nieaktywnych uprawnień</button>
+    <a id="back" href="../#legitymacje">Wróć do wzorów legitymacji</a>
+  </main>
+</body>
+</html>
