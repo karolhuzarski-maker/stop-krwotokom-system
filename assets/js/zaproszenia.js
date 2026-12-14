@@ -52,7 +52,8 @@ function drawCentralExamInvitations(version) {
       <div><small>Podejście ${Number(row.attempt_no || 1)} z 3</small><strong class="${done ? row.correct_count >= 21 ? 'ex-ok' : 'ex-bad' : ''}">${status}${mark}</strong>
         ${when ? '<small class="ex-review">'+when+'</small>' : ''}
         ${history ? '<small>'+history+'</small>' : ''}
-        <small class="${['bounced','failed','review','suppressed'].includes(row.mail_status) ? 'ex-bad' : ''}">${delivery}</small></div>
+        <small class="${['bounced','failed','review','suppressed'].includes(row.mail_status) ? 'ex-bad' : ''}">${delivery}</small>
+        ${row.mail_error_pl ? '<small class="ex-review">' + mk(row.mail_error_pl) + '</small>' : ''}</div>
       <div class="ex-actions">
         ${own ? '<a class="button secondary" href="test-autoryzacyjny.html#pilot-' + encodeURIComponent(row.id) + '" target="_blank" rel="noopener noreferrer">' + (retry ? (row.can_retry ? 'Przejdź do poprawki' : 'Wynik i materiały') : done ? 'Zobacz wynik' : row.started_at ? 'Wróć do testu' : 'Otwórz mój test') + '</a>' : ''}
         ${canMail ? '<button type="button" class="button secondary" data-repeat="' + id + '">' + (row.mail_status ? 'Wyślij ponownie' : 'Wyślij na mój e-mail') + '</button>' : ''}

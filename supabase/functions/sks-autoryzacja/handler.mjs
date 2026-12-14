@@ -159,6 +159,18 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
       return { outcome: 'accepted', providerId: data.id };
     }
     const error = typeof data?.name === 'string' && /^[a-z_]{1,60}$/.test(data.name) ? data.name : `resend_http_${response.status}`;
+    // Resend uses validation_error for several failures. Never persist its message (it can include addresses).
+    if (error === 'validation_error' && typeof data.message === 'string') {
+      if (response.status === 403 && /only send testing emails to your own email address/i.test(data.message)) {
+        return { outcome: 'failed', error: 'validation_error_test_domain' };
+      }
+      if (response.status === 403 && /domain is not verified/i.test(data.message)) {
+        return { outcome: 'failed', error: 'validation_error_unverified_domain' };
+      }
+      if ((response.status === 400 || response.status === 401) && /api key is invalid/i.test(data.message)) {
+        return { outcome: 'failed', error: 'invalid_api_key' };
+      }
+    }
     if (response.status === 429 || response.status >= 500 || error === 'concurrent_idempotent_requests') {
       const retryAfter = response.headers.get('Retry-After');
       return { outcome: 'retry', error, retryAfter: /^\d+$/.test(retryAfter ?? '') ? Math.min(Number(retryAfter), 86400) : 0 };

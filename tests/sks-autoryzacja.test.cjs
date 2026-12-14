@@ -193,6 +193,46 @@ test('only a current worker signature can process a manual invitation with no pa
   assert.ok(mailRequests[0].text.includes(examUrl+'#'+ids[0]));
 });
 
+test('a manual resend after a test-domain rejection uses the same link and code without starting an attempt', async () => {
+  const refusal = Response.json({ name: 'validation_error',
+    message: 'You can only send testing emails to your own email address (owner@example.test).' }, { status: 403 });
+  const { handler, jobs, mailRequests, mailOperations, examOperations, errors } = await setup({ providerResponses: [refusal] });
+  const invite = { invitation_id: ids[0], email: 'invitee@example.test', years: 1, source: 'waiver', pilot: false };
+  jobs.set(jobIds[0], { ...invite, id: jobIds[0], status: 'pending' });
+  assert.equal((await handler(workerRequest())).status, 200);
+  assert.equal(mailOperations[0].p_outcome, 'failed');
+  assert.equal(mailOperations[0].p_error, 'validation_error_test_domain');
+  assert.doesNotMatch(JSON.stringify({ mailOperations, errors }), /owner@example|testing emails/);
+  await handler(workerRequest());
+  assert.equal(mailRequests.length, 1);
+  jobs.set(jobIds[1], { ...invite, id: jobIds[1], status: 'pending' });
+  assert.equal((await handler(workerRequest())).status, 200);
+  assert.equal(mailRequests.length, 2);
+  const [first, repeated] = mailRequests;
+  assert.deepEqual(repeated.to, first.to);
+  assert.ok(first.text.includes(examUrl + '#' + ids[0]));
+  assert.match(first.text, /Kod dostępu\n\d{8}\n/);
+  assert.equal(repeated.text, first.text);
+  assert.notDeepEqual(repeated.tags, first.tags);
+  assert.deepEqual(examOperations, []);
+});
+
+test('Resend validation errors are distinguished without saving provider messages', async () => {
+  for (const [status, message, expected] of [
+    [403, 'The example.test domain is not verified.', 'validation_error_unverified_domain'],
+    [403, 'Different denial', 'validation_error'],
+    [400, 'A field is missing', 'validation_error'],
+    [401, 'API key is invalid', 'invalid_api_key']
+  ]) {
+    const response = Response.json({ name: 'validation_error', message }, { status });
+    const { handler, jobs, mailOperations } = await setup({ providerResponses: [response] });
+    jobs.set(jobIds[0], { id: jobIds[0], status: 'pending', invitation_id: ids[0], email: 'invitee@example.test', years: 1 });
+    await handler(workerRequest());
+    assert.equal(mailOperations[0].p_error, expected);
+    assert.equal(mailOperations[0].p_outcome, 'failed');
+  }
+});
+
 test('a different or missing amount cannot generate exam access', async () => {
   const { handler, invitations, jobs } = await setup();
   for (const change of [{amount_total:24999}, {amount_total:50000}, {amount_total:undefined}, {payment_link:'plink_Three'}]) {
