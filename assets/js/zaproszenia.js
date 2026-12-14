@@ -65,6 +65,7 @@ function drawCentralExamInvitations(version) {
     try {
       const data = await auth.examOverview(search.value);
       if (!active() || seq !== loadId) return;
+      const leavingPilot = pilot && data.mode !== 'pilot';
       report = data;
       pilot = data.mode === 'pilot';
       mail = data.mail_enabled && data.worker_ready && data.mode !== 'off' && data.questions >= 30;
@@ -72,6 +73,7 @@ function drawCentralExamInvitations(version) {
       form.hidden = data.mode === 'off';
       address.readOnly = pilot;
       if (pilot) { address.value = data.owner; source.value = 'waiver'; }
+      if (leavingPilot) { address.value = ''; source.value = ''; previous = null; }
       source.closest('label').hidden = pilot;
       source.required = !pilot;
       send.textContent = pilot ? 'Utwórz próbę' : 'Zaproś do egzaminu';
@@ -81,7 +83,7 @@ function drawCentralExamInvitations(version) {
         data.mode === 'off' ? 'Tworzenie zaproszeń jest wyłączone.' :
         !mail ? 'Wysyłka jest niedostępna. Sprawdź kolejkę w Supabase.' :
         data.mode === 'live' ? 'Stripe zleca wysyłkę po potwierdzeniu wpłaty. Tutaj zapraszasz osoby rozliczone poza Stripe.' :
-        'Po potwierdzeniu wyślemy link i kod dostępu na podany adres.';
+        'Wpisz adres e-mail, wybierz licencję i sposób rozliczenia. Jeśli zapraszasz bez płatności, wybierz „Bez opłaty”. Link i kod wyślemy po Twoim potwierdzeniu.';
       el('note').textContent = text;
       send.disabled = data.questions < 30 || (!pilot && !mail);
       list.innerHTML = data.items.map(render).join('') || '<p class="ex-empty">' +

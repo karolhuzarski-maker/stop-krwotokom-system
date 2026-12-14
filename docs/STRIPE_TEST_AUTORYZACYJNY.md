@@ -57,19 +57,30 @@ Po uruchomieniu automatyzacji Supabase zapisuje zaproszenie i zlecenie maila w j
 
 W Stripe **After payment** może prowadzić do wspólnej strony z informacją „Sprawdź e-mail. Wyślemy Ci link i kod do testu”. Indywidualny adres trafi do kandydata pocztą. W przypadku opóźnionej metody płatności mail zostanie wysłany po jej potwierdzeniu.
 
+## Ręczne zaproszenie bez płatności
+
+W trybie `manual` administrator wybiera **Centrala SKS → Zaproszenia do egzaminu**. Wpisuje e-mail, wybiera rok lub trzy lata, a w polu rozliczenia zaznacza **Bez opłaty**. Po kliknięciu **Zaproś do egzaminu** sprawdza jeszcze raz adres i potwierdza wysyłkę. Zaliczenie pojawia się w sekcji **Zdane egzaminy**. Samo zaproszenie i rozwiązanie testu nie zmieniają licencji instruktora.
+
+Ten tryb wymaga poczty i działającego zadania kolejki. Nie wymaga uruchomienia Stripe. Przed zmianą sprawdź liczbę aktywnych pytań, materiały i brak oczekujących zleceń. Przy wyłączonej wysyłce wywołanie zadania aktualizuje tylko czas ostatniego kontaktu. Po potwierdzeniu ustawień odśwież stronę Centrali. W przypadku braku webhooka dostarczenia sprawdzaj pocztę bezpośrednio w Resend.
+
 ## Zadania w Supabase Cron
 
 Włącz rozszerzenia `pg_cron` i `pg_net`. W Supabase Vault zapisz pełny adres `https://<projekt>.supabase.co/functions/v1/sks-autoryzacja/mail-worker` pod nazwą `sks_exam_worker_url` oraz wartość `SKS_EXAM_WORKER_SECRET` pod nazwą `sks_exam_worker_secret`. Następnie wykonaj w SQL Editor poniższy skrypt w projekcie testowym.
 
+Wersja z podpisem wymaga rozszerzenia `pgcrypto` w schemacie `extensions`. Stały klucz pozostaje w magazynach serwera. Do kolejki HTTP trafia tylko podpis ważny przez minutę. Funkcja odrzuca stary nagłówek ze stałym kluczem. Wdrażaj harmonogram i funkcję łącznie, przy wyłączonej poczcie.
+
 ```sql
 select cron.schedule('sks-exam-mail', '* * * * *', $job$
+  with stamp as (select floor(extract(epoch from now()))::bigint::text as ts)
   select net.http_post(
     url := (select decrypted_secret from vault.decrypted_secrets where name = 'sks_exam_worker_url'),
-    headers := jsonb_build_object('Content-Type', 'application/json', 'X-SKS-Worker-Secret',
-      (select decrypted_secret from vault.decrypted_secrets where name = 'sks_exam_worker_secret')),
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'X-SKS-Worker-Time',ts, 'X-SKS-Worker-Signature',
+      encode(extensions.hmac('sks-exam-mail-v1:'||ts,
+        (select decrypted_secret from vault.decrypted_secrets where name='sks_exam_worker_secret'),'sha256'),'hex')),
     body := '{}'::jsonb,
     timeout_milliseconds := 55000
-  );
+  ) from stamp;
 $job$);
 
 select cron.schedule('sks-exam-expiry', '* * * * *', $job$

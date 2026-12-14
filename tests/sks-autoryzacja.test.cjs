@@ -42,9 +42,11 @@ function examRequest(input, requestOrigin = origin, method = 'POST') {
   });
 }
 
-function workerRequest(secret = workerSecret) {
+function workerRequest(secret = workerSecret, at = now) {
+  const timestamp = Math.floor(at / 1000).toString();
+  const signature = createHmac('sha256', secret).update('sks-exam-mail-v1:' + timestamp).digest('hex');
   return new Request('https://db.example.test/functions/v1/sks-autoryzacja/mail-worker', {
-    method: 'POST', headers: { 'X-SKS-Worker-Secret': secret }
+    method: 'POST', headers: { 'X-SKS-Worker-Time': timestamp, 'X-SKS-Worker-Signature': signature }
   });
 }
 
@@ -170,6 +172,25 @@ test('a paid Checkout queues one invitation and answers Stripe before sending ma
   assert.match(threeYear.text, /wariant na 3 lata/);
   assert.match(annual.text, /Kod dostępu\n\d{8}\n/);
   assert.deepEqual(annual.tags, [{ name: 'sks_mail_job', value: jobIds[0] }]);
+});
+
+test('only a current worker signature can process a manual invitation with no payment', async () => {
+  const {handler,jobs,mailRequests} = await setup();
+  jobs.set(jobIds[0],{id:jobIds[0],invitation_id:ids[0],email:'instructor@example.test',
+    source:'waiver',years:1,pilot:false,status:'pending'});
+  const raw = new Request(workerRequest().url, {method:'POST',headers:{'X-SKS-Worker-Secret':workerSecret}});
+  const forged = workerRequest();
+  forged.headers.set('X-SKS-Worker-Time',String(Math.floor(now / 1000)-1));
+  for (const request of [raw,forged,workerRequest('different'),workerRequest(workerSecret,now-61000),workerRequest(workerSecret,now+61000)]) {
+    assert.equal((await handler(request)).status,401);
+  }
+  assert.equal(mailRequests.length,0);
+  assert.equal((await handler(workerRequest())).status,200);
+  assert.equal(mailRequests.length,1);
+  assert.deepEqual(mailRequests[0].to,['instructor@example.test']);
+  assert.doesNotMatch(mailRequests[0].text,/wpłat|opłacon|Stripe/i);
+  assert.match(mailRequests[0].text,/Kod dostępu\n\d{8}\n/);
+  assert.ok(mailRequests[0].text.includes(examUrl+'#'+ids[0]));
 });
 
 test('a different or missing amount cannot generate exam access', async () => {

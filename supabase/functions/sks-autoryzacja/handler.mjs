@@ -52,6 +52,17 @@ function safeEqual(entered, expected) {
   return mismatch === 0;
 }
 
+// pg_net queues request headers. Send a short-lived signature, never the Vault key.
+async function workerAuthorized(headers, key, time) {
+  const timestamp = headers.get('X-SKS-Worker-Time') || '';
+  const signature = headers.get('X-SKS-Worker-Signature') || '';
+  if (!/^\d{10}$/.test(timestamp) || !/^[0-9a-f]{64}$/.test(signature) ||
+      Math.abs(time / 1000 - Number(timestamp)) > 60) return false;
+  const mac = Uint8Array.from(signature.match(/../g), hex => parseInt(hex,16));
+  return crypto.subtle.verify('HMAC', await importHmac(key, 'verify'), mac,
+    encoder.encode('sks-exam-mail-v1:' + timestamp));
+}
+
 export async function verifyResendSignature(raw, headers, secret, now) {
   const id = headers.get('svix-id') ?? '';
   const timestamp = headers.get('svix-timestamp') ?? '';
@@ -158,7 +169,7 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
   async function drainMail(request) {
     const workerSecret = required(env, 'SKS_EXAM_WORKER_SECRET');
     if (workerSecret.length < 32) throw new Error('SKS_EXAM_WORKER_SECRET is too short');
-    if (!safeEqual(request.headers.get('X-SKS-Worker-Secret') ?? '', workerSecret)) return json({ error: 'unauthorized' }, 401);
+    if (!await workerAuthorized(request.headers, workerSecret, now())) return json({ error: 'unauthorized' }, 401);
     const sender = { url: examUrl(env), codeSecret: required(env, 'SKS_EXAM_CODE_SECRET'),
       from: required(env, 'SKS_EXAM_FROM'), key: required(env, 'RESEND_API_KEY') };
     if (sender.codeSecret.length < 32) throw new Error('SKS_EXAM_CODE_SECRET is too short');
