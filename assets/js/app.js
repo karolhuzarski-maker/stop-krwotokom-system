@@ -546,6 +546,7 @@ function renderInstructorCredential(state) {
   return '<article id="sk-instructor-id" class="sk-id-paper sk-id-paper-' + (en ? 'en' : 'pl') +
     '" aria-label="' + (en ? 'International Instructor ID' : 'Legitymacja instruktora STOP KRWOTOKOM SYSTEM') + ', format A6">' +
     '<img class="sk-id-artwork" src="' + artwork + '" alt="" aria-hidden="true">' +
+    (en ? '<img class="sk-id-en-header" src="assets/images/id-en-digital-camo.svg" alt="" aria-hidden="true">' : '') +
     '<div class="sk-id-live sk-id-live-name"><span class="sk-id-a11y-label">' + (en ? 'Instructor: ' : 'Instruktor: ') + '</span>' +
       '<strong class="' + (nameLen > 27 ? 'sk-id-name-very-long' : nameLen > 19 ? 'sk-id-name-long' : '') + '">' + fullName + '</strong></div>' +
     '<div class="sk-id-live sk-id-live-number"><span class="sk-id-a11y-label">' + (en ? 'Instructor ID: ' : 'Numer instruktora: ') + '</span><strong>' + instructorId + '</strong></div>' +
@@ -579,7 +580,10 @@ async function printInstructorCredential() {
       })
     ));
     if (!badge.isConnected || current !== 'profile' || getAuthState().mode !== 'active' ||
-        !badge.querySelector('.sk-id-artwork')?.naturalWidth) throw new Error('Odśwież legitymację przed drukiem.');
+        !badge.querySelector('.sk-id-artwork')?.naturalWidth ||
+        (badge.classList.contains('sk-id-paper-en') && !badge.querySelector('.sk-id-en-header')?.naturalWidth)) {
+      throw new Error('Odśwież legitymację przed drukiem.');
+    }
     // Chrome proposes the current page title as the PDF filename.
     // Use only the live, authenticated instructor name (not a hardcoded example).
     const safeName = String(state.profile.display_name).normalize('NFD')

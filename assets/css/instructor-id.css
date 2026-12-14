@@ -4,6 +4,12 @@
 .sk-id-paper{position:relative;isolation:isolate;container-type:inline-size;box-sizing:border-box;width:100%;aspect-ratio:1053/1494;overflow:hidden;border-radius:10px;border:1px solid #d4d9dc;background:#f8f9fa;color:#171b20;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 14px 34px rgba(39,37,41,.15)}
 .sk-id-paper *{box-sizing:border-box}
 .sk-id-artwork{display:block;position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+/* The public preview and A6 print use the same 378-pixel header of the 1494-pixel EN template. */
+#visitor .sk-id-sample[lang="en"]>.sk-id-en-header,
+.sk-id-paper-en>.sk-id-en-header{
+  display:block;position:absolute;inset:0 0 auto;width:100%;height:25.3012%;
+  object-fit:fill;pointer-events:none;user-select:none
+}
 .sk-id-paper>div,.sk-id-paper>h2{position:absolute;z-index:1}
 /* Imienne wersje na tym samym tle, co publiczne wzory. Pola zakrywają wyłącznie
    przykładowe dane i testowe QR; logo i układ graficzny pochodzą ze wzoru. */
