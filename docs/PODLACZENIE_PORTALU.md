@@ -65,6 +65,15 @@ Po wersji 010 zastosuj raz `backend/011_instructor_desk.sql` i wdróż `supabase
 - **Rejestr instruktorów → Edytuj dane** zmienia wyłącznie imię, nazwisko i opcjonalny kontakt. Domyślny kontakt to adres logowania. Zmiana loginu wymaga oddzielnego potwierdzenia tożsamości. Poprawiona legitymacja jest dostępna po odświeżeniu profilu. Wcześniej pobrane kopie pozostają bez zmian.
 - Przed uruchomieniem dla kandydatów sprawdź wysyłkę i powrót z zaproszenia na kontrolowanym koncie testowym w osobnym środowisku. Przypadki testowe bazy są w `tests/sks-instructors-postgres.sql`.
 
+### Legitymacje i weryfikacja instruktora
+
+Po 011 uruchom raz `backend/012_instructor_credentials.sql`. Migracja nie zmienia dat ważności, uprawnień ani ustawień poczty. Przypisuje losowe kody już wydanym legitymacjom z włączonym profilem, datą i nazwiskiem. Następne kody powstają przy aktywacji. Do czasu instalacji wersja 011 zachowuje dotychczasowe drukowanie z potwierdzeniem u organizatora.
+
+- **Centrala SKS → Rejestr instruktorów → Pokaż QR i status** pokazuje kod i historię zmian. Wybierz decyzję, wpisz powód i potwierdź dane instruktora. Zawieszenie lub cofnięcie blokuje dostęp do funkcji instruktorskich i odnowienie przez kolejkę egzaminów. Przywrócenie nie przedłuża licencji. Nie można zablokować konta właściciela.
+- **Mój profil i ID** generuje QR na obu wersjach językowych z tego samego identyfikatora. Po pierwszym wdrożeniu posiadacze starszych PDF muszą zapisać nowy egzemplarz. Po odnowieniu warto również zaktualizować datę na wydruku. Kod pozostaje ten sam.
+- Każdy posiadacz kodu lub kopii może wyświetlić imię i nazwisko, numer, status i datę ważności. Porównaj dane z okazaną legitymacją. Strona `id.html` pokazuje godzinę sprawdzenia według czasu polskiego. Dla zablokowanego konta podaje tylko nieaktywność, bez powodu i historii. Numer instruktora nie służy do publicznego wyszukiwania. Kod nie służy do logowania.
+- Weryfikacja wdrożenia bez użycia danych osobowych polega na sprawdzeniu, czy 32 zera zwracają status `unknown`, a ekran pokazuje nierozpoznany kod. Scenariusze z uprawnieniami uruchamiaj na danych fikcyjnych w odizolowanej bazie zgodnie z `tests/sks-credentials-postgres.sql`.
+
 ### Ręczne zarządzanie awaryjne
 
 1. Dashboard → Authentication → Users → Add user → Invite user. Podaj e-mail. Instruktor sam ustawi hasło po otrzymaniu linku.

@@ -109,6 +109,8 @@ function centralStateLabel(status) {
   switch (status) {
     case 'active': return '<span class="tag green">Aktywny</span>';
     case 'expired': return '<span class="tag gold">Wygasła</span>';
+    case 'suspended': return '<span class="tag gold">Zawieszony</span>';
+    case 'revoked': return '<span class="tag sk-revoked">Cofnięto uprawnienia</span>';
     case 'pending': return '<span class="tag gold">Brak daty</span>';
     default: return '<span class="tag">Nieaktywny</span>';
   }
@@ -134,6 +136,7 @@ function renderCentralInstructors(rows, editable = false) {
   const active = rows.filter(row => row.status === 'active').length;
   const expired = rows.filter(row => row.status === 'expired').length;
   const other = total - active - expired;
+  const credentials = rows.some(row=>Object.hasOwn(row,'code'));
   const stat = (title, count) => '<div class="card sk-master-stat"><p>' + title +
     '</p><strong>' + count + '</strong></div>';
   const stats = '<div class="sk-master-stats">' +
@@ -147,7 +150,10 @@ function renderCentralInstructors(rows, editable = false) {
     '<td>' + mk(row.display_name || 'Nieuzupełnione') + '</td>' +
     '<td>' + mk(row.email || '—') + (row.contact && row.contact !== row.email ?
       '<small class="sk-contact">Kontakt · ' + mk(row.contact) + '</small>' : '') + '</td>' +
-    '<td>' + centralStateLabel(row.status) + '</td>' +
+    '<td>' + centralStateLabel(row.status) +
+      (editable && typeof SKCredential !== 'undefined' && SKCredential.valid(row.code) ?
+        '<button type="button" class="sk-edit-profile sk-cred-trigger" data-credential="' + index +
+        '" aria-label="Pokaż QR i status ' + mk(row.display_name) + '">Pokaż QR i status</button>' : '') + '</td>' +
     '<td>' + (row.valid_until ? mk(dateFormat(row.valid_until)) : '—') + '</td>' +
     '<td>' + centralDate(row.created_at) + '</td></tr>'
   ).join('');
@@ -157,7 +163,7 @@ function renderCentralInstructors(rows, editable = false) {
     '<section id="sk-central-exam" class="card sk-central-register" aria-label="Zaproszenia do egzaminu"></section>' +
     '<section id="sk-registry" class="card sk-central-register" tabindex="-1">' +
     '<div class="sk-central-heading"><div><h2>Rejestr instruktorów</h2>' +
-    '<p>' + (editable ? 'Wybierz „Edytuj dane” przy numerze instruktora, aby poprawić dane na legitymacji lub adres kontaktowy.' :
+    '<p>' + (editable ? (credentials ? 'Przy numerze poprawisz dane instruktora. Przy wydanej legitymacji wybierz „Pokaż QR i status”, aby sprawdzić kod i zarządzać uprawnieniami.' : 'Wybierz „Edytuj dane” przy numerze instruktora, aby poprawić dane na legitymacji lub adres kontaktowy.') :
       'Podgląd rejestru. Edycja jest chwilowo niedostępna.') + '</p></div></div>' +
     '<div id="sk-registry-notice" role="status"></div>' +
     (total ?
@@ -559,16 +565,21 @@ async function printInstructorCredential() {
       throw new Error('Legitymację można wydrukować wyłącznie dla aktywnego, kompletnego profilu instruktora.');
     }
     if (current !== 'profile') return;
-    // Refresh dispatches sk:access; draw again if necessary before print.
-    draw();
+    // The verified refresh already dispatches sk:access and starts rendering the card.
+    if (!document.getElementById('sk-instructor-id')) draw();
     const badge = document.getElementById('sk-instructor-id');
-    if (!badge) throw new Error('Nie udało się przygotować legitymacji.');
+    if (!badge || typeof SKCredential === 'undefined' || !await SKCredential.ready(badge) ||
+        !badge.isConnected || (!badge.querySelector('.sk-live-qr') && !badge.classList.contains('sk-issuer-only'))) {
+      throw new Error('Nie udało się potwierdzić kodu QR. Odśwież profil i spróbuj ponownie.');
+    }
     await Promise.all(Array.from(badge.querySelectorAll('img')).map(img =>
       img.complete ? Promise.resolve() : new Promise(resolve => {
         img.addEventListener('load', resolve, {once:true});
         img.addEventListener('error', resolve, {once:true});
       })
     ));
+    if (!badge.isConnected || current !== 'profile' || getAuthState().mode !== 'active' ||
+        !badge.querySelector('.sk-id-artwork')?.naturalWidth) throw new Error('Odśwież legitymację przed drukiem.');
     // Chrome proposes the current page title as the PDF filename.
     // Use only the live, authenticated instructor name (not a hardcoded example).
     const safeName = String(state.profile.display_name).normalize('NFD')
@@ -589,7 +600,7 @@ async function printInstructorCredential() {
     modal('Legitymacja instruktora', '<p>' + mk(error && error.message || 'Nie udało się przygotować legitymacji.') + '</p>');
   } finally {
     const currentButton = document.getElementById('sk-id-print-button');
-    if (currentButton) { currentButton.disabled = false; currentButton.textContent = 'Zapisz jako PDF / drukuj A6'; }
+    if (currentButton) { currentButton.disabled = !document.querySelector('#sk-instructor-id .sk-live-qr,#sk-instructor-id.sk-issuer-only'); currentButton.textContent = 'Zapisz jako PDF / drukuj A6'; }
   }
 }
 
@@ -668,7 +679,7 @@ function drawConnectedPortal() {
       '<h2>Legitymacja instruktora A6 · ' + (credentialLanguage === 'en' ? 'EN' : 'PL') + '</h2>' +
       '<p>Imię i nazwisko, numer oraz data ważności są pobierane z Twojego konta. Wybierz wersję polską lub angielską przed zapisaniem PDF.</p>' +
       '<button id="sk-id-print-button" type="button" class="button sk-id-print" ' +
-      (printing ? '' : 'disabled ') +
+      'disabled ' +
       'onclick="printInstructorCredential()">Zapisz jako PDF / drukuj A6</button>' +
       '<p class="subtle sk-id-availability">' +
       (printing
@@ -690,6 +701,9 @@ function drawConnectedPortal() {
       '<div class="sk-profile-credential">' +
       '<div class="sk-id-preview-col">' + languageSwitch + renderInstructorCredential(state) + '</div>' +
       '<div class="sk-id-sidebar-col">' + actions + details + documents + '</div></div>';
+    if (printing && typeof SKCredential !== 'undefined') {
+      SKCredential.mount(v.querySelector('#sk-instructor-id'), profile, credentialLanguage==='en');
+    }
     return;
   }
   const titles = {courses:'Moje szkolenia', addCourse:'Dodaj szkolenie', materials:'Materiały'};

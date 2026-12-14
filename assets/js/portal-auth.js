@@ -412,9 +412,31 @@
     return data;
   }
   async function instructorDesk() {
-    const data = await adminExamCall('portal_admin_instructor_desk', {});
+    const api = await requireClient();
+    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    const newer = await api.rpc('portal_admin_credential_desk', {});
+    const data = newer.error?.code === 'PGRST202'
+      ? await adminExamCall('portal_admin_instructor_desk', {}) : newer.data;
+    if (!data) throw new Error('Brak rejestru.');
     if (!Array.isArray(data.profiles) || !Array.isArray(data.cases)) throw new Error('Brak rejestru.');
     return data;
+  }
+  async function myCredential() {
+    if (state.mode !== 'active') throw new Error('Brak autoryzacji.');
+    const api = await requireClient();
+    const { data, error } = await api.rpc('portal_my_credential', {});
+    if (error?.code === 'PGRST202') return {legacy:true};
+    if (error || !data) throw new Error('Nie można potwierdzić legitymacji.');
+    return data;
+  }
+  async function changeCredential(row, action, reason) {
+    if (!['suspend','revoke','resume'].includes(action)) throw new Error('Błędna decyzja.');
+    return adminExamCall('portal_admin_set_credential', {
+      p_id:row.instructor_id, p_stamp:row.stamp, p_action:action, p_reason:reason
+    });
+  }
+  async function credentialHistory(id) {
+    return adminExamCall('portal_admin_credential_history', {p_id:id});
   }
   async function correctInstructor(row, first, last, contact) {
     return adminExamCall('portal_admin_correct_instructor', {
@@ -507,6 +529,7 @@
     listInstructorMaterials, getInstructorMaterialUrl, uploadInstructorMaterials,
     addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listMyCourses, listCentralCourses,
     instructorDesk, correctInstructor, setInstructorReview, instructorActivation,
+    myCredential, changeCredential, credentialHistory,
     examOverview, inviteToExam, pilotAttempt, listCentralExamInvitations, resendExamInvitation
   });
 });

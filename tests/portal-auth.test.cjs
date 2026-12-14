@@ -597,3 +597,37 @@ test('admin separates corrections, declines, invitation and renewal from permiss
       action:confirmed?'activate':'invite',version:'new'}]);
   }
 });
+
+test('credentials are restricted to active profiles, status and history to the owner', async()=>{
+  const {auth,calls} = harness({permission:{data:false,error:null}});
+  await auth.init();
+  await assert.rejects(auth.myCredential(), /autoryzacji/);
+  await assert.rejects(auth.changeCredential({},'resume','nieuprawnione'), /uprawnień/);
+  await assert.rejects(auth.credentialHistory('SKS-I-test'), /uprawnień/);
+  await assert.rejects(auth.instructorDesk(), /uprawnień/);
+  assert.equal(calls.some(c=>c[0]==='rpc'&&c[1].includes('credential')),false);
+});
+test('issuer-only fallback is limited to an explicitly missing credential RPC', async()=>{
+  const {auth,client} = harness({centralPermission:{data:true,error:null}});
+  await auth.init();
+  client.rpc=async name=>name==='portal_admin_instructor_desk'?
+    {data:{profiles:[],cases:[]}}:{error:{code:'PGRST202'}};
+  assert.deepEqual(await auth.myCredential(),{legacy:true});
+  assert.deepEqual(await auth.instructorDesk(),{profiles:[],cases:[]});
+  client.rpc=async()=>({error:{code:'42501'}});
+  await assert.rejects(auth.myCredential(), /potwierdzić/);
+  await assert.rejects(auth.instructorDesk(), /rejestru/);
+});
+test('status updates send the decision, ID, reason and version, never an expiry, e-mail or QR',async()=>{
+  const {auth,client}=harness({centralPermission:{data:true,error:null}});
+  await auth.init();
+  const calls=[];
+  client.rpc=async (fn,p)=>{calls.push({fn,p});return {data:{status:'saved'}}};
+  const row={instructor_id:'demo',stamp:'version',valid_until:'2031-02-02',email:'fixture@example.test',code:'x'};
+  await assert.rejects(auth.changeCredential(row,'activate','test'));
+  for(const action of ['suspend','revoke','resume']) {
+    await auth.changeCredential(row,action,'test');
+    assert.deepEqual(calls.shift(),{fn:'portal_admin_set_credential',
+      p:{p_id:'demo',p_stamp:'version',p_action:action,p_reason:'test'}});
+  }
+});

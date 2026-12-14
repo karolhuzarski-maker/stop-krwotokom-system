@@ -59,7 +59,13 @@ function drawInstructorDesk(version, desk, feedback) {
     }
     anchor.scrollIntoView({block:'start'});
   }
+  if (typeof SKCredential !== 'undefined') {
+    SKCredential.register(registry,desk,active,(text,search)=>again(text,true,search));
+  }
   function reason(c) {
+    if (c.account && desk.profiles.some(p=>p.instructor_id===c.account && ['suspended','revoked'].includes(p.status))) {
+      return 'Zablokowano uprawnienia. Sprawdź status w rejestrze instruktorów.';
+    }
     if (c.state === 'sending') return messages.busy;
     if (c.protected) return 'Konto administratora jest chronione.';
     if (c.conflict) return messages.conflict;
