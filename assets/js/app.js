@@ -435,14 +435,16 @@ async function drawMyCourses() {
 
 const skMaterialCatalogue = [
   {name:'SK-03_Standard_szkoleniowy_SKS_0.9.pdf', code:'SK-03', title:'Standard szkoleniowy',
-    detail:'Obowiązujące założenia technik, organizacji ćwiczeń i oceny uczestnika.'}
+    detail:'Obowiązujące założenia technik, organizacji ćwiczeń i oceny uczestnika.'},
+  {name:'SK-03_Prezentacja_kursu_podstawowego.pdf', code:'SKS-P01', title:'Prezentacja kursu podstawowego',
+    detail:'23 slajdy — wersja testowa, po audycie slajdu 03.', version:'WERSJA TESTOWA'}
 ];
 function renderSKMaterials(files, isAdmin) {
   const available = new Set(files.map(file => file.name));
   const cards = skMaterialCatalogue.map(doc => {
     const ready = available.has(doc.name);
     return '<article class="card sk-document-card">' +
-      '<div class="sk-document-code">' + doc.code + ' <span>WERSJA ROBOCZA 0.9</span></div>' +
+      '<div class="sk-document-code">' + doc.code + ' <span>' + (doc.version || 'WERSJA ROBOCZA 0.9') + '</span></div>' +
       '<h2>' + doc.title + '</h2><p>' + doc.detail + '</p>' +
       '<div class="sk-document-bottom">' +
       (ready
@@ -454,12 +456,12 @@ function renderSKMaterials(files, isAdmin) {
   }).join('');
   const admin = isAdmin ?
     '<section class="card sk-material-admin"><h2>Publikacja dokumentów — Centrala SKS</h2>' +
-    '<p>Wybierz PDF standardu szkoleniowego SK-03. Po przesłaniu będzie dostępny wyłącznie dla aktywnych instruktorów i Centrali SKS. Ponowne przesłanie pliku o tej samej nazwie zastąpi poprzednią wersję.</p>' +
+    '<p>Wybierz PDF standardu szkoleniowego SK-03 lub prezentacji kursu podstawowego SKS-P01. Po przesłaniu będzie dostępny wyłącznie dla aktywnych instruktorów i Centrali SKS. Ponowne przesłanie pliku o tej samej nazwie zastąpi poprzednią wersję.</p>' +
     '<p style="margin-top:10px">Przy pierwszej publikacji wykonaj <a href="https://github.com/karolhuzarski-maker/stop-krwotokom-system/blob/main/backend/004_private_materials_admin.sql" target="_blank" rel="noopener noreferrer">jednorazowy skrypt uprawnień biblioteki</a> w Supabase SQL Editor.</p>' +
-    '<div class="sk-material-upload-row"><input id="sk-material-upload" type="file" accept=".pdf,application/pdf" aria-label="Wybierz PDF standardu szkoleniowego SK-03"/>' +
+    '<div class="sk-material-upload-row"><input id="sk-material-upload" type="file" accept=".pdf,application/pdf" aria-label="Wybierz PDF materiału szkoleniowego"/>' +
     '<button class="button" id="sk-material-upload-button" type="button" onclick="uploadSKMaterials()">Opublikuj pliki PDF</button></div>' +
     '<p class="sk-material-upload-status" id="sk-material-upload-status" role="status" aria-live="polite"></p></section>' : '';
-  return '<div class="sk-material-intro"><p>Standard szkoleniowy dostępny dla autoryzowanych instruktorów. Plik jest przechowywany w prywatnym magazynie Supabase.</p></div>' +
+  return '<div class="sk-material-intro"><p>Materiały szkoleniowe dostępne dla autoryzowanych instruktorów. Pliki są przechowywane w prywatnym magazynie Supabase.</p></div>' +
     '<div class="sk-material-grid">' + cards + '</div>' + admin +
     '<p class="subtle" style="margin-top:18px">Wydanie 0.9 jest robocze; standard będzie aktualizowany po dalszym audycie.</p>';
 }
