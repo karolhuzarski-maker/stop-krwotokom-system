@@ -29,22 +29,81 @@ const SKCredential = (() => {
       '<rect width="100%" height="100%" fill="white"/><path fill="#000" d="'+path+'"/></svg>';
   }
   const tasks=new WeakMap();
-  function mount(badge,profile,en) {
-    if(!badge) return;
-    const name=badge.querySelector('.sk-id-live-name strong');
-    // Keep the entire name visible on narrow screens and on the A6 print template.
-    if (name && badge.clientWidth) {
-      let size=parseFloat(getComputedStyle(name).fontSize)*100/badge.clientWidth;
-      const box=name.parentElement;
-      while (size>1.45 && (name.scrollHeight>box.clientHeight-1 || name.scrollWidth>name.clientWidth)) {
-        size-=0.16;
-        name.style.fontSize=size+'cqi';
+  function nameLines(ctx, value, width) {
+    if (ctx.measureText(value).width <= width) return [value];
+    const lines = [];
+    let line = '';
+    for (const word of value.split(/\s+/)) {
+      if (line && ctx.measureText(line + ' ' + word).width <= width) {
+        line += ' ' + word;
+        continue;
+      }
+      if (line) lines.push(line);
+      line = '';
+      for (const letter of word) {
+        if (line && ctx.measureText(line + letter).width > width) {
+          lines.push(line);
+          line = '';
+        }
+        line += letter;
       }
     }
+    lines.push(line);
+    return lines;
+  }
+
+  // Keep the readable HTML underneath. Printing uses the same high-resolution
+  // lettering as the preview, independent of the PDF viewer's font metrics.
+  function paintFields(badge) {
+    const cardWidth = badge.getBoundingClientRect().width;
+    if (!cardWidth) return;
+    const scale = 1800 / cardWidth;
+    for (const field of badge.querySelectorAll('.sk-id-live')) {
+      const box = field.getBoundingClientRect();
+      const strong = field.querySelector('strong');
+      if (!strong || !box.width || !box.height) continue;
+      const canvas = field.querySelector('canvas') || document.createElement('canvas');
+      canvas.width = Math.round(box.width * scale);
+      canvas.height = Math.round(box.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) continue;
+      const frame = getComputedStyle(field);
+      const type = getComputedStyle(strong);
+      const padding = Math.max(2, Math.ceil(parseFloat(frame.paddingLeft) * scale));
+      const width = Math.max(1, canvas.width - 2 * padding);
+      const value = strong.textContent.trim().normalize('NFC').toUpperCase();
+      const wrap = field.classList.contains('sk-id-live-name');
+      let size = Math.min(parseFloat(type.fontSize) * scale, canvas.height * 0.82);
+      let lines;
+      let step;
+      for (;;) {
+        ctx.font = type.fontWeight + ' ' + size + 'px ' + type.fontFamily;
+        lines = wrap ? nameLines(ctx, value, width) : [value];
+        step = size * 1.16;
+        const widest = Math.max(...lines.map(line => ctx.measureText(line).width));
+        if ((widest <= width && lines.length * step <= canvas.height) || size <= 1) break;
+        size = Math.max(1, size * Math.min(0.9, width / widest));
+      }
+      const metrics = lines.map(line => ctx.measureText(line));
+      const ascent = Math.max(...metrics.map(m => m.actualBoundingBoxAscent ?? size * 0.8));
+      const descent = Math.max(...metrics.map(m => m.actualBoundingBoxDescent ?? size * 0.2));
+      const baseline = (canvas.height - (lines.length - 1) * step + ascent - descent) / 2;
+      ctx.fillStyle = frame.backgroundColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = type.color;
+      lines.forEach((line, i) => ctx.fillText(line, padding, baseline + i * step));
+      canvas.setAttribute('aria-hidden', 'true');
+      field.append(canvas);
+    }
+  }
+
+  function mount(badge,profile,en) {
+    if(!badge) return;
+    paintFields(badge);
     const target=badge.querySelector('.sk-id-verification-note');
     const button=document.getElementById('sk-id-print-button');
     const info=document.querySelector('.sk-id-availability');
-    const timer=window.setTimeout(()=>{if(badge.isConnected && !target.querySelector('svg')) info.textContent='Weryfikacja trwa dłużej. Odśwież profil, jeśli kod się nie pojawi.';},10000);
+    const timer=window.setTimeout(()=>{if(badge.isConnected && !target.querySelector('.sk-live-qr')) info.textContent='Weryfikacja trwa dłużej. Odśwież profil, jeśli kod się nie pojawi.';},10000);
     button.disabled=true;
     target.textContent=en?'CHECKING…':'POBIERANIE KODU…';
     const task=(async()=>{
@@ -65,7 +124,9 @@ const SKCredential = (() => {
         if(!code) throw Error();
         const text=en?'Verify licence':'Sprawdź licencję';
         target.innerHTML='<a href="'+url(card.code)+'" target="_blank" rel="noopener noreferrer" aria-label="'+text+'">'+
-          '<span>'+(en?'ONLINE<br>CHECK':'SPRAWDŹ<br>ONLINE')+'</span>'+code+'</a>';
+          '<svg class="sk-id-qr-caption" viewBox="0 0 400 160" aria-hidden="true" focusable="false">'+
+          '<g font-size="50" letter-spacing="3"><text y="54">'+(en?'ONLINE':'SPRAWDŹ')+'</text>'+
+          '<text y="127">'+(en?'CHECK':'ONLINE')+'</text></g></svg>'+code+'</a>';
         info.textContent='Po zeskanowaniu kodu widać imię i nazwisko, numer oraz status licencji. Kod pozostaje ten sam po odnowieniu.';
         button.disabled=false;
         return true;
