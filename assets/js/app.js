@@ -434,32 +434,43 @@ async function drawMyCourses() {
 }
 
 const skMaterialCatalogue = [
-  {name:'SK-03_Standard_szkoleniowy_SKS_0.9.pdf', code:'SK-03', title:'Standard szkoleniowy',
-    detail:'Obowiązujące założenia technik, organizacji ćwiczeń i oceny uczestnika.'},
-  {name:'SK-03_Prezentacja_kursu_podstawowego.pdf', code:'SKS-P01', title:'Prezentacja kursu podstawowego',
+  {names:['SK-03_Standard_szkoleniowy_SKS_0.9.pdf'], code:'SK-03', title:'Standard szkoleniowy',
+    detail:'Obowiązujące założenia technik, organizacji ćwiczeń i oceny uczestnika.', version:'WERSJA ROBOCZA 0.9'},
+  {names:['SK-03_Prezentacja_kursu_podstawowego.pdf','SK-03_Prezentacja_kursu_podstawowego.pptx'], code:'SKS-P01', title:'Prezentacja kursu podstawowego',
     detail:'23 slajdy — wersja testowa, po audycie slajdu 03.', version:'WERSJA TESTOWA'}
 ];
+function skMaterialHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+}
 function renderSKMaterials(files, isAdmin) {
   const available = new Set(files.map(file => file.name));
-  const cards = skMaterialCatalogue.map(doc => {
-    const ready = available.has(doc.name);
+  const known = new Set(skMaterialCatalogue.flatMap(doc => doc.names));
+  const extras = files.filter(file => !known.has(file.name)).map(file => ({
+    names:[file.name], code:'SKS', title:file.name.replace(/[.][^.]+$/, '').replace(/_/g, ' '),
+    detail:'Materiał instruktorski', version:''
+  }));
+  const cards = [...skMaterialCatalogue, ...extras].map(doc => {
+    const buttons = doc.names.map(name => {
+      const ext = name.split('.').pop().toUpperCase();
+      const safe = skMaterialHtml(name);
+      if (!available.has(name)) return '<span class="tag gold">' + ext + ': oczekuje na publikację</span>';
+      const preview = ext === 'PDF' ? '<button type="button" class="button secondary sk-document-open" data-file="' + safe +
+        '" onclick="openSKMaterial(this.dataset.file)">Otwórz PDF ↗</button>' : '';
+      return '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' + preview +
+        '<button type="button" class="button sk-document-open" data-file="' + safe +
+        '" onclick="openSKMaterial(this.dataset.file,true)">Pobierz ' + ext + ' ↓</button></div>';
+    }).join('');
     return '<article class="card sk-document-card">' +
-      '<div class="sk-document-code">' + doc.code + ' <span>' + (doc.version || 'WERSJA ROBOCZA 0.9') + '</span></div>' +
-      '<h2>' + doc.title + '</h2><p>' + doc.detail + '</p>' +
-      '<div class="sk-document-bottom">' +
-      (ready
-        ? '<span class="tag green">Dostępny PDF</span>' +
-          '<button type="button" class="button sk-document-open" data-file="' + doc.name +
-          '" onclick="openSKMaterial(this.dataset.file)">Otwórz PDF ↗</button>'
-        : '<span class="tag gold">Oczekuje na publikację</span>') +
-      '</div></article>';
+      '<div class="sk-document-code">' + skMaterialHtml(doc.code) + (doc.version ? ' <span>' + skMaterialHtml(doc.version) + '</span>' : '') + '</div>' +
+      '<h2>' + skMaterialHtml(doc.title) + '</h2><p>' + skMaterialHtml(doc.detail) + '</p>' +
+      '<div class="sk-document-bottom" style="flex-wrap:wrap;gap:8px;align-items:flex-start">' + buttons + '</div></article>';
   }).join('');
   const admin = isAdmin ?
-    '<section class="card sk-material-admin"><h2>Publikacja dokumentów — Centrala SKS</h2>' +
-    '<p>Wybierz PDF standardu szkoleniowego SK-03 lub prezentacji kursu podstawowego SKS-P01. Po przesłaniu będzie dostępny wyłącznie dla aktywnych instruktorów i Centrali SKS. Ponowne przesłanie pliku o tej samej nazwie zastąpi poprzednią wersję.</p>' +
-    '<p style="margin-top:10px">Przy pierwszej publikacji wykonaj <a href="https://github.com/karolhuzarski-maker/stop-krwotokom-system/blob/main/backend/004_private_materials_admin.sql" target="_blank" rel="noopener noreferrer">jednorazowy skrypt uprawnień biblioteki</a> w Supabase SQL Editor.</p>' +
-    '<div class="sk-material-upload-row"><input id="sk-material-upload" type="file" accept=".pdf,application/pdf" aria-label="Wybierz PDF materiału szkoleniowego"/>' +
-    '<button class="button" id="sk-material-upload-button" type="button" onclick="uploadSKMaterials()">Opublikuj pliki PDF</button></div>' +
+    '<section class="card sk-material-admin"><h2>Publikacja materiałów — Centrala SKS</h2>' +
+    '<p>Wybierz dokumenty, prezentacje, arkusze, zdjęcia, filmy, nagrania lub archiwa ZIP. Maksymalnie 15 plików jednocześnie, do 100 MB każdy, z uwzględnieniem limitu Storage w Supabase. Ponowne przesłanie tej samej nazwy zastąpi plik. Polskie znaki i spacje w nazwach zostaną uproszczone.</p>' +
+    '<p style="margin-top:10px">Nowe formaty wymagają jednorazowego uruchomienia <a href="https://github.com/karolhuzarski-maker/stop-krwotokom-system/blob/main/backend/013_materials_multiformat.sql" target="_blank" rel="noopener noreferrer">migracji 013</a> w Supabase SQL Editor po migracji 004. Dla dużych plików sprawdź globalny limit Storage (100 MB).</p>' +
+    '<div class="sk-material-upload-row"><input id="sk-material-upload" type="file" multiple accept=".pdf,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.odt,.odp,.ods,.txt,.csv,.jpg,.jpeg,.png,.webp,.zip,.mp4,.webm,.mp3,.wav" aria-label="Wybierz materiały szkoleniowe"/>' +
+    '<button class="button" id="sk-material-upload-button" type="button" onclick="uploadSKMaterials()">Opublikuj pliki</button></div>' +
     '<p class="sk-material-upload-status" id="sk-material-upload-status" role="status" aria-live="polite"></p></section>' : '';
   return '<div class="sk-material-intro"><p>Materiały szkoleniowe dostępne dla autoryzowanych instruktorów. Pliki są przechowywane w prywatnym magazynie Supabase.</p></div>' +
     '<div class="sk-material-grid">' + cards + '</div>' + admin +
@@ -490,7 +501,7 @@ async function uploadSKMaterials() {
   const button = document.getElementById('sk-material-upload-button');
   const status = document.getElementById('sk-material-upload-status');
   if (!input || !button || !status) return;
-  if (!input.files.length) { status.textContent = 'Najpierw wybierz pliki PDF.'; return; }
+  if (!input.files.length) { status.textContent = 'Najpierw wybierz pliki.'; return; }
   button.disabled = true;
   status.textContent = 'Trwa przesyłanie plików do prywatnej biblioteki…';
   try {
@@ -503,12 +514,21 @@ async function uploadSKMaterials() {
     button.disabled = false;
   }
 }
-async function openSKMaterial(fileName) {
-  // Reserve the new tab immediately on click: browsers would block it after an async request.
-  const tab = window.open('', '_blank');
+async function openSKMaterial(fileName, download = false) {
+  const forceDownload = download || !fileName.endsWith('.pdf');
+  // Open PDF previews in a new tab; other formats are downloaded as attachments.
+  const tab = forceDownload ? null : window.open('', '_blank');
   try {
-    const url = await window.SKAuth.getInstructorMaterialUrl(fileName);
-    if (tab && !tab.closed) {
+    const url = await window.SKAuth.getInstructorMaterialUrl(fileName, forceDownload);
+    if (forceDownload) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } else if (tab && !tab.closed) {
       tab.opener = null;
       tab.location.replace(url);
     } else {
