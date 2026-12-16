@@ -266,48 +266,101 @@
     if (error || !Array.isArray(data)) throw new Error('Nie udało się pobrać rejestru instruktorów.');
     return data;
   }
-  // Private materials: listing and signed links are authorised by Supabase Storage RLS.
-  const materialNamePattern = /^SK-[0-9]{2}_[A-Za-z0-9._-]+[.]pdf$/;
+  // Private instructor materials: Supabase Storage RLS remains authoritative.
+  const materialMimeTypes = Object.freeze({
+    "pdf": "application/pdf",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "ppt": "application/vnd.ms-powerpoint",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "doc": "application/msword",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "xls": "application/vnd.ms-excel",
+    "odt": "application/vnd.oasis.opendocument.text",
+    "odp": "application/vnd.oasis.opendocument.presentation",
+    "ods": "application/vnd.oasis.opendocument.spreadsheet",
+    "txt": "text/plain",
+    "csv": "text/csv",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "png": "image/png",
+    "webp": "image/webp",
+    "zip": "application/zip",
+    "mp4": "video/mp4",
+    "webm": "video/webm",
+    "mp3": "audio/mpeg",
+    "wav": "audio/wav"
+  });
+  const materialNamePattern = /^[A-Za-z0-9][A-Za-z0-9._-]{0,179}[.](pdf|pptx|ppt|docx|doc|xlsx|xls|odt|odp|ods|txt|csv|jpg|jpeg|png|webp|zip|mp4|webm|mp3|wav)$/;
+  function materialUploadName(fileName) {
+    const input = String(fileName || '');
+    const dot = input.lastIndexOf('.');
+    if (dot <= 0) return '';
+    const ext = input.slice(dot + 1).toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(materialMimeTypes, ext)) return '';
+    let stem = input.slice(0, dot).normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L')
+      .replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^[^A-Za-z0-9]+/, '')
+      .slice(0, 180).replace(/[._-]+$/, '');
+    if (stem === 'SKS_Kurs_podstawowy_23_slajdy_03_po_audycie' && (ext === 'pptx' || ext === 'pdf')) {
+      stem = 'SK-03_Prezentacja_kursu_podstawowego';
+    }
+    const name = stem + '.' + ext;
+    return materialNamePattern.test(name) ? name : '';
+  }
   function mayReadMaterials() {
     return state.mode === 'active' || state.isAdmin === true;
   }
   async function listInstructorMaterials() {
     if (!mayReadMaterials()) throw new Error('Brak aktywnego dostępu do materiałów SKS.');
     const api = await requireClient();
-    const { data, error } = await api.storage.from('instructor-materials')
-      .list('', { limit: 100, sortBy: { column: 'name', order: 'asc' } });
-    if (error || !Array.isArray(data)) throw new Error('Nie udało się pobrać prywatnej biblioteki SKS.');
-    return data.filter(item => item && materialNamePattern.test(item.name));
+    const store = api.storage.from('instructor-materials');
+    const result = [];
+    for (let offset = 0; ; offset += 100) {
+      const { data, error } = await store.list('', { limit: 100, offset, sortBy: { column: 'name', order: 'asc' } });
+      if (error || !Array.isArray(data)) throw new Error('Nie udało się pobrać prywatnej biblioteki SKS.');
+      result.push(...data.filter(item => item && materialNamePattern.test(item.name)));
+      if (data.length < 100) break;
+    }
+    return result;
   }
-  async function getInstructorMaterialUrl(fileName) {
+  async function getInstructorMaterialUrl(fileName, download = false) {
     if (!mayReadMaterials()) throw new Error('Brak aktywnego dostępu do materiałów SKS.');
     if (typeof fileName !== 'string' || !materialNamePattern.test(fileName)) throw new Error('Nieprawidłowy dokument SKS.');
     const api = await requireClient();
+    const forceDownload = download || !fileName.endsWith('.pdf');
     const { data, error } = await api.storage.from('instructor-materials')
-      .createSignedUrl(fileName, 60);
+      .createSignedUrl(fileName, 60, forceDownload ? { download: fileName } : {});
     if (error || !data || !data.signedUrl) throw new Error('Nie można otworzyć pliku. Spróbuj ponownie.');
     return data.signedUrl;
   }
   async function uploadInstructorMaterials(inputFiles) {
     if (state.isAdmin !== true) throw new Error('Publikacja materiałów wymaga uprawnień Centrali SKS.');
     const files = Array.from(inputFiles || []);
-    if (!files.length || files.length > 15) throw new Error('Wybierz od 1 do 15 plików PDF.');
-    for (const file of files) {
-      if (!file || !materialNamePattern.test(file.name) ||
-          !Number.isFinite(file.size) || file.size < 100 || file.size > 10 * 1024 * 1024 ||
-          (file.type && file.type !== 'application/pdf')) {
-        throw new Error('Dozwolone są pliki SK-XX_*.pdf o wielkości do 10 MB.');
+    if (!files.length || files.length > 15) throw new Error('Wybierz od 1 do 15 plików.');
+    const prepared = files.map(file => {
+      const name = materialUploadName(file && file.name);
+      if (!name || !Number.isFinite(file.size) || file.size < 1 || file.size > 100 * 1024 * 1024) {
+        throw new Error('Nieobsługiwany format lub rozmiar pliku (limit 100 MB): ' + (file && file.name || 'plik'));
       }
+      return { file, name, mime: materialMimeTypes[name.split('.').pop()] };
+    });
+    if (new Set(prepared.map(entry => entry.name)).size !== prepared.length) {
+      throw new Error('Dwa wybrane pliki mają tę samą nazwę po normalizacji. Zmień jedną z nazw.');
     }
     const api = await requireClient();
     const store = api.storage.from('instructor-materials');
-    for (const file of files) {
-      const { error } = await store.upload(file.name, file, {
-        upsert: true, contentType: 'application/pdf', cacheControl: '60'
+    const uploaded = [];
+    for (const entry of prepared) {
+      const { error } = await store.upload(entry.name, entry.file, {
+        upsert: true, contentType: entry.mime, cacheControl: '60'
       });
-      if (error) throw new Error('Nie udało się przesłać: ' + file.name + '. Sprawdź uprawnienia w Supabase.');
+      if (error) {
+        const previous = uploaded.length ? ' Opublikowano wcześniej: ' + uploaded.join(', ') + '.' : '';
+        throw new Error('Nie udało się przesłać: ' + entry.name + '. Sprawdź migrację 013 i limity Storage w Supabase.' + previous + ' (' + (error.message || 'błąd magazynu') + ')');
+      }
+      uploaded.push(entry.name);
     }
-    return files.map(file => file.name);
+    return uploaded;
   }
 
   // Zapis szkoleń: bazowa tabela ma RLS; klient nigdy nie przyjmuje właściciela z formularza.
