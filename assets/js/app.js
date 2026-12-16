@@ -435,9 +435,7 @@ async function drawMyCourses() {
 
 const skMaterialCatalogue = [
   {names:['SK-03_Standard_szkoleniowy_SKS_0.9.pdf'], code:'SK-03', title:'Standard szkoleniowy',
-    detail:'Obowiązujące założenia technik, organizacji ćwiczeń i oceny uczestnika.', version:'WERSJA ROBOCZA 0.9'},
-  {names:['SK-03_Prezentacja_kursu_podstawowego.pdf','SK-03_Prezentacja_kursu_podstawowego.pptx'], code:'SKS-P01', title:'Prezentacja kursu podstawowego',
-    detail:'23 slajdy — wersja testowa, po audycie slajdu 03.', version:'WERSJA TESTOWA'}
+    detail:'Obowiązujące założenia technik, organizacji ćwiczeń i oceny uczestnika.', version:'WERSJA ROBOCZA 0.9'}
 ];
 function skMaterialHtml(value) {
   return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
@@ -468,7 +466,6 @@ function renderSKMaterials(files, isAdmin) {
   const admin = isAdmin ?
     '<section class="card sk-material-admin"><h2>Publikacja materiałów — Centrala SKS</h2>' +
     '<p>Wybierz dokumenty, prezentacje, arkusze, zdjęcia, filmy, nagrania lub archiwa ZIP. Maksymalnie 15 plików jednocześnie, do 100 MB każdy, z uwzględnieniem limitu Storage w Supabase. Ponowne przesłanie tej samej nazwy zastąpi plik. Polskie znaki i spacje w nazwach zostaną uproszczone.</p>' +
-    '<p style="margin-top:10px">Nowe formaty wymagają jednorazowego uruchomienia <a href="https://github.com/karolhuzarski-maker/stop-krwotokom-system/blob/main/backend/013_materials_multiformat.sql" target="_blank" rel="noopener noreferrer">migracji 013</a> w Supabase SQL Editor po migracji 004. Dla dużych plików sprawdź globalny limit Storage (100 MB).</p>' +
     '<div class="sk-material-upload-row"><input id="sk-material-upload" type="file" multiple accept=".pdf,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.odt,.odp,.ods,.txt,.csv,.jpg,.jpeg,.png,.webp,.zip,.mp4,.webm,.mp3,.wav" aria-label="Wybierz materiały szkoleniowe"/>' +
     '<button class="button" id="sk-material-upload-button" type="button" onclick="uploadSKMaterials()">Opublikuj pliki</button></div>' +
     '<p class="sk-material-upload-status" id="sk-material-upload-status" role="status" aria-live="polite"></p></section>' : '';
