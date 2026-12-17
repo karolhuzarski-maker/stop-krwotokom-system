@@ -169,16 +169,24 @@ class PortalTest(unittest.TestCase):
                     # The grey template has a separate paper layer. With its new
                     # text hidden the complete writing area must be clear.
                     for hide_copy in ((False, True) if lang == "en" else (False,)):
-                        layer.evaluate("(el, hide) => el.style.opacity = hide ? '0' : '1'", hide_copy)
+                        layer.evaluate("""async (el, hide) => {
+                            el.style.opacity = hide ? '0' : '1';
+                            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                        }""", hide_copy)
                         image = Image.open(io.BytesIO(sheet.screenshot())).convert("L")
                         top, bottom = (770, 831) if lang == "pl" else (793, 853)
                         rect = (round(410*image.width/1654), round(top*image.height/1166),
                                 round(1240*image.width/1654), round(bottom*image.height/1166))
-                        dark_pixels = sum(image.crop(rect).histogram()[:140])
+                        region = image.crop(rect)
+                        # Small antialiased letters on the pale Polish paper
+                        # have a different contrast from those on the grey paper.
+                        threshold = 220 if lang == "pl" else 156
+                        dark_pixels = sum(region.histogram()[:threshold])
                         if hide_copy:
                             self.assertEqual(dark_pixels, 0, "old English lettering is visible through the new copy")
                         else:
-                            self.assertGreater(dark_pixels, 10)
+                            self.assertGreater(dark_pixels, region.width * region.height * .015,
+                                               (lang, expanded, region.size))
                     layer.evaluate("el => el.style.removeProperty('opacity')")
                 dialog.locator("button").click()
 
