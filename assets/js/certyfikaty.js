@@ -1,4 +1,4 @@
-import { makeArtwork, makeCertificatePdf } from './certyfikat-dokument.js?v=20261217-2';
+import { makeArtwork, makeCertificatePdf } from './certyfikat-dokument.js?v=20261217-3';
 
 const bar = document.getElementById('sk-certificate-template').content.firstElementChild.cloneNode(true);
 const issuer = bar.querySelector('[data-certificate-issuer]');

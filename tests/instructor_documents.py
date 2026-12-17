@@ -11,6 +11,7 @@ import os
 import unittest
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree
 
 import fitz
 import pypdfium2 as pdfium
@@ -142,6 +143,44 @@ class PortalTest(unittest.TestCase):
         page = context.new_page()
         page.goto(ORIGIN + "/#panel/" + tab)
         return page
+
+    def test_public_course_topics(self):
+        page = self.visit("home", 1200)
+        page.evaluate("backPublic()")
+        for i, lang in enumerate(("pl", "en")):
+            with self.subTest(lang=lang):
+                group = page.locator("#sk-certificate-specimen-" + lang)
+                layer = group.locator("image").last
+                source = ROOT / layer.get_attribute("href")
+                lines = [t.text for t in ElementTree.parse(source).iter("{http://www.w3.org/2000/svg}text")]
+                self.assertEqual(len(lines), 2)
+                topics = " · ".join(lines).split(" · ")
+                self.assertEqual(len(topics), 5)
+                self.assertTrue(all(topic and topic == topic.lower() for topic in topics))
+                page.evaluate("""async () => Promise.all([...document.querySelectorAll('.sk-certificate-definitions image')]
+                    .map(el => {const image = new Image(); image.src=el.getAttribute('href'); return image.decode()}))""")
+                button = page.locator(".sk-certificate-trigger").nth(i)
+                dialog = page.locator("#" + button.get_attribute("aria-controls"))
+                for expanded in (False, True):
+                    if expanded:
+                        button.click()
+                    sheet = (dialog if expanded else button).locator(".sk-certificate-sheet")
+                    self.assertEqual(sheet.locator("use").get_attribute("href"), "#sk-certificate-specimen-" + lang)
+                    # The grey template has a separate paper layer. With its new
+                    # text hidden the complete writing area must be clear.
+                    for hide_copy in ((False, True) if lang == "en" else (False,)):
+                        layer.evaluate("(el, hide) => el.style.opacity = hide ? '0' : '1'", hide_copy)
+                        image = Image.open(io.BytesIO(sheet.screenshot())).convert("L")
+                        top, bottom = (770, 831) if lang == "pl" else (793, 853)
+                        rect = (round(410*image.width/1654), round(top*image.height/1166),
+                                round(1240*image.width/1654), round(bottom*image.height/1166))
+                        dark_pixels = sum(image.crop(rect).histogram()[:140])
+                        if hide_copy:
+                            self.assertEqual(dark_pixels, 0, "old English lettering is visible through the new copy")
+                        else:
+                            self.assertGreater(dark_pixels, 10)
+                    layer.evaluate("el => el.style.removeProperty('opacity')")
+                dialog.locator("button").click()
 
     def test_credential_screen_and_final_a6(self):
         for width, name in ((1200, NAME), (360, WIDE_NAME)):

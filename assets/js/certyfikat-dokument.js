@@ -1,8 +1,3 @@
-const artworkFiles = {
-  pl: '../images/certyfikat-sks-uczestnika-ncage-2x-logo-centered.png',
-  en: '../images/certyfikat-uczestnictwa-pbcs-en-ncage-gray.png'
-};
-
 // Coordinates on the two published 1654 × 1166 specimens. Both have the same
 // name boxes. The English date caption and its writing line start farther left.
 const dateBox = {
@@ -80,10 +75,16 @@ function drawInstructor(ctx, instructor) {
   ctx.fillText(id, centerX, 982);
 }
 
+async function loadLayer(element) {
+  const image = new Image();
+  image.src = new URL(element.getAttribute('href'), document.baseURI).href;
+  await image.decode();
+  return image;
+}
+
 export async function makeArtwork(language, instructor) {
-  const photo = new Image();
-  photo.src = new URL(artworkFiles[language], import.meta.url).href;
-  await photo.decode();
+  const specimen = document.getElementById('sk-certificate-specimen-' + language);
+  const [photo, courseText] = await Promise.all(Array.from(specimen.querySelectorAll('image'), loadLayer));
   const canvas = document.createElement('canvas');
   canvas.width = 1654;
   canvas.height = 1166;
@@ -92,6 +93,12 @@ export async function makeArtwork(language, instructor) {
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
+  if (language === 'en') {
+    // Reconstruct the grey paper under each original line before typesetting.
+    clearSpecimenValue(ctx, 416, 793, 824, 30);
+    clearSpecimenValue(ctx, 518, 823, 622, 31);
+  }
+  ctx.drawImage(courseText, 0, 0);
   clearSpecimenValue(ctx, 535, 551, 583, 83);
   clearSpecimenValue(ctx, 425, 920, 253, 38);
   clearSpecimenValue(ctx, 951, 920, 301, 38);
