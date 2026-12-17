@@ -1,0 +1,216 @@
+"""Render real instructor documents against synthetic profiles, without contacting Supabase.
+
+Run with Python, Playwright Chromium, PyMuPDF, pypdfium2 and Pillow.
+SKS_CHROME can point to an existing Chrome executable.
+"""
+import base64
+import ctypes
+import io
+import mimetypes
+import os
+import unittest
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+import fitz
+import pypdfium2 as pdfium
+import pypdfium2.raw as pdf
+from PIL import Image, ImageChops, ImageFilter
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+ORIGIN = "https://portal.test"
+NAME = "Łucja Małgorzata Świątek-Żółkiewska"
+WIDE_NAME = "W" * 79 + " " + "W" * 80
+ID = "SKS-I-2099-111"
+AUTH = """
+let profile = {display_name:'Łucja Małgorzata Świątek-Żółkiewska', instructor_id:'SKS-I-2099-111', valid_until:'2099-12-16'};
+const state = () => ({mode:'active', isAdmin:false, email:'', profile});
+window.useTestProfile = p => {Object.assign(profile,p); dispatchEvent(new Event('sk:access'));};
+window.SKAuth = {isConfigured:()=>true, init:async()=>{}, getState:state,
+  getSessionTiming:()=>null, listInstructorMaterials:async()=>[],
+  refresh:async()=>{dispatchEvent(new Event('sk:access'));return state();},
+  myCredential:async()=>({...profile,code:'abcdef0123456789abcdef0123456789'})};
+window.print = () => {window.requestedPrint = true;};
+"""
+# Record what was actually painted, independently from HTML or PDF metadata.
+PAINT = """
+window.canvasLines = new WeakMap();
+window.signatureLines = new Map();
+const originalFill = CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText = function(text,x,y,...args) {
+  const m = this.measureText(text);
+  if (!canvasLines.has(this.canvas)) canvasLines.set(this.canvas,[]);
+  canvasLines.get(this.canvas).push({text,left:x-m.actualBoundingBoxLeft,right:x+m.actualBoundingBoxRight,
+                                     top:y-m.actualBoundingBoxAscent,bottom:y+m.actualBoundingBoxDescent});
+  return originalFill.call(this,text,x,y,...args);
+};
+const encode = HTMLCanvasElement.prototype.toDataURL;
+HTMLCanvasElement.prototype.toDataURL = function(...args) {
+  const result = encode.apply(this,args);
+  if (this.width===1654 && this.height===1166) signatureLines.set(result,canvasLines.get(this));
+  return result;
+};
+"""
+
+
+def serve(route):
+    url = urlsplit(route.request.url)
+    if url.hostname != "portal.test":
+        return route.abort()
+    path = unquote(url.path).lstrip("/") or "index.html"
+    if path == "assets/js/portal-auth.js":
+        return route.fulfill(content_type="text/javascript", body=AUTH)
+    file = (ROOT / path).resolve()
+    if ROOT not in file.parents or not file.is_file():
+        return route.fulfill(status=404, body="")
+    return route.fulfill(path=file, content_type=mimetypes.guess_type(file.name)[0] or "application/octet-stream")
+
+
+def image_bytes(data_url):
+    return base64.b64decode(data_url.split(",", 1)[1])
+
+
+def ink(image):
+    return image.convert("L").point(lambda x: 255 if x < 120 else 0)
+
+
+def coverage(reference, actual):
+    nearby = actual.filter(ImageFilter.MaxFilter(7))
+    return ImageChops.multiply(reference, nearby).histogram()[255] / max(1, reference.histogram()[255])
+
+
+class PdfFormTest(unittest.TestCase):
+    def test_fill_save_and_reopen(self):
+        # PDFium creates field appearances as it does when a reader edits the PDF.
+        # A saved /V alone is not proof that all characters print.
+        template = ROOT / "assets/vendor/participant-fields-a5.pdf"
+        for name in (NAME, WIDE_NAME, "W" * 160):
+            with self.subTest(length=len(name)), pdfium.PdfDocument(template) as doc:
+                doc.init_forms()
+                page = doc[0]
+                values = (name, "17.12.2099")
+                for i, value in enumerate(values):
+                    annot = pdf.FPDFPage_GetAnnot(page, i)
+                    try:
+                        self.assertTrue(pdf.FORM_SetFocusedAnnot(doc.formenv, annot))
+                        raw = (value + "\0").encode("utf-16le")
+                        text = (ctypes.c_ushort * (len(raw) // 2)).from_buffer_copy(raw)
+                        pdf.FORM_ReplaceSelection(doc.formenv, page, text)
+                        self.assertTrue(pdf.FORM_ForceToKillFocus(doc.formenv))
+                    finally:
+                        pdf.FPDFPage_CloseAnnot(annot)
+                output = io.BytesIO()
+                doc.save(output)
+                page.close()
+                with fitz.open(stream=output.getvalue(), filetype="pdf") as reopened:
+                    page = reopened[0]
+                    self.assertEqual({w.field_name: w.field_value for w in page.widgets()},
+                                     dict(zip(("participant", "training_date"), values)))
+                    for w in page.widgets():
+                        visible = page.get_text(clip=w.rect)
+                        self.assertEqual("".join(visible.split()), "".join(w.field_value.split()))
+                        pix = page.get_pixmap(matrix=fitz.Matrix(4,4), clip=w.rect)
+                        crop = ink(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
+                        x0, y0, x1, y1 = crop.getbbox()
+                        self.assertTrue(0 < x0 < x1 < crop.width and 0 < y0 < y1 < crop.height)
+
+
+class PortalTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        engine = sync_playwright().start()
+        cls.addClassCleanup(engine.stop)
+        cls.browser = engine.chromium.launch(executable_path=os.getenv("SKS_CHROME"))
+        cls.addClassCleanup(cls.browser.close)
+
+    def visit(self, tab, width):
+        context = self.browser.new_context(viewport={"width":width, "height":900}, locale="pl-PL")
+        self.addCleanup(context.close)
+        context.route("**/*", serve)
+        context.add_init_script(PAINT)
+        page = context.new_page()
+        page.goto(ORIGIN + "/#panel/" + tab)
+        return page
+
+    def test_credential_screen_and_final_a6(self):
+        for width, name in ((1200, NAME), (360, WIDE_NAME)):
+            page = self.visit("profile", width)
+            page.evaluate("name=>useTestProfile({display_name:name})", name)
+            if width == 360:
+                page.add_style_tag(content=".sk-id-live strong {font-size:34px!important}")
+            for lang in ("pl","en"):
+                with self.subTest(width=width, lang=lang):
+                    page.emulate_media(media="screen")
+                    page.evaluate("lang=>selectCredentialLanguage(lang)", lang)
+                    button = page.locator("#sk-id-print-button")
+                    page.evaluate("window.requestedPrint=false")
+                    button.click()
+                    page.wait_for_function("window.requestedPrint")
+                    page.emulate_media(media="print")
+                    fields = page.locator(".sk-id-live").evaluate_all("""els => els.map(el => {
+                      const canvas=el.querySelector('canvas'), b=el.closest('article').getBoundingClientRect();
+                      const r=el.getBoundingClientRect();
+                      return {lines:canvasLines.get(canvas), source:canvas.toDataURL(), w:canvas.width,h:canvas.height,
+                              rect:[(r.left-b.left)/b.width,(r.top-b.top)/b.height,(r.right-b.left)/b.width,(r.bottom-b.top)/b.height]};
+                    })""")
+                    expected = [name.upper(), ID, "16.12.2099" if lang=="pl" else "16 DEC 2099"]
+                    with fitz.open(stream=page.pdf(prefer_css_page_size=True,print_background=True),filetype="pdf") as doc:
+                        self.assertEqual(len(doc),1)
+                        p = doc[0]
+                        self.assertAlmostEqual(p.rect.width,105*72/25.4,delta=2)
+                        self.assertAlmostEqual(p.rect.height,148*72/25.4,delta=2)
+                        pix = p.get_pixmap(matrix=fitz.Matrix(4,4))
+                        printed = Image.frombytes("RGB",(pix.width,pix.height),pix.samples)
+                        self.assertEqual(len(fields),len(expected))
+                        for f, value in zip(fields, expected):
+                            self.assertEqual("".join("".join(r["text"] for r in f["lines"]).split()),"".join(value.split()))
+                            self.assertTrue(all(0 <= r["left"] < r["right"] <= f["w"] and
+                                                0 <= r["top"] < r["bottom"] <= f["h"] for r in f["lines"]))
+                            rect = [round(n*(printed.width if i%2==0 else printed.height)) for i,n in enumerate(f["rect"])]
+                            part = ink(printed.crop(rect))
+                            original = Image.open(io.BytesIO(image_bytes(f["source"]))).convert("RGB")
+                            reference = ink(original.resize(part.size,Image.Resampling.LANCZOS))
+                            self.assertGreater(coverage(reference,part),.98)
+                            self.assertGreater(coverage(part,reference),.98)
+
+    def test_materials_and_personal_pdf(self):
+        page = self.visit("home", 360)
+        row = page.locator("#sk-participant-certificates")
+        self.assertEqual(row.count(),0)
+        page.evaluate("go('materials')")
+        for number in (ID,"SKS-I-2099-222"):
+            with self.subTest(number=number):
+                page.evaluate("id=>useTestProfile({instructor_id:id})", number)
+                page.wait_for_function("""() => [...document.querySelectorAll('#sk-participant-certificates img')]
+                    .filter(i=>i.naturalWidth===1654).length===2""")
+                self.assertEqual(row.locator("[data-certificate-number]").text_content(),number)
+                self.assertTrue(row.evaluate("""el=>el.previousElementSibling.matches('.page-head') &&
+                    el.nextElementSibling.id==='sk-material-library'"""))
+                buttons = row.locator("button")
+                left,right = [buttons.nth(i).bounding_box() for i in range(2)]
+                self.assertEqual(left["y"],right["y"])
+                self.assertLessEqual(left["x"]+left["width"],right["x"])
+                for i in range(2):
+                    btn = buttons.nth(i)
+                    img = btn.locator("img").get_attribute("src")
+                    lines = page.evaluate("img=>signatureLines.get(img)",img)
+                    self.assertEqual("".join("".join(r["text"] for r in lines[:-1]).split()),"".join(NAME.split()))
+                    self.assertEqual(lines[-1]["text"],number)
+                    self.assertLess(max(r["bottom"] for r in lines[:-1]),lines[-1]["top"])
+                    with page.expect_download() as downloading:
+                        btn.click()
+                    with fitz.open(downloading.value.path()) as doc:
+                        self.assertEqual(len(doc),1)
+                        self.assertEqual(doc.metadata["author"],NAME)
+                        self.assertTrue(doc.metadata["subject"].endswith(number))
+                        self.assertEqual({w.field_name:w.field_value for w in doc[0].widgets()},
+                                         {"participant":"","training_date":""})
+                        xref = doc[0].get_images()[0][0]
+                        self.assertEqual(doc.extract_image(xref)["image"],image_bytes(img))
+        page.evaluate("go('home')")
+        self.assertEqual(row.count(),0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

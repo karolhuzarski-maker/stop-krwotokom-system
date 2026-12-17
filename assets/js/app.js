@@ -477,18 +477,18 @@ async function drawMaterials(state) {
   const view = document.getElementById('view');
   const version = ++materialsDrawVersion;
   view.innerHTML = head('Materiały instruktorskie', 'Oficjalna biblioteka dokumentów STOP KRWOTOKOM SYSTEM.') +
-    '<section class="card"><p>Ładowanie prywatnej biblioteki…</p></section>';
+    '<div id="sk-material-library"><section class="card"><p>Ładowanie prywatnej biblioteki…</p></section></div>';
+  const library = document.getElementById('sk-material-library');
+  window.dispatchEvent(new Event('sk:materials'));
   try {
     const files = await window.SKAuth.listInstructorMaterials();
-    if (version !== materialsDrawVersion || current !== 'materials') return;
+    if (version !== materialsDrawVersion || !library.isConnected) return;
     const latest = window.SKAuth.getState();
     if (latest.mode !== 'active' && latest.isAdmin !== true) return;
-    view.innerHTML = head('Materiały instruktorskie', 'Oficjalna biblioteka dokumentów STOP KRWOTOKOM SYSTEM.') +
-      renderSKMaterials(files, latest.isAdmin === true);
+    library.innerHTML = renderSKMaterials(files, latest.isAdmin === true);
   } catch (_) {
-    if (version !== materialsDrawVersion || current !== 'materials') return;
-    view.innerHTML = head('Materiały instruktorskie', 'Biblioteka prywatna STOP KRWOTOKOM SYSTEM.') +
-      '<section class="card"><h2>Biblioteka jest chwilowo niedostępna</h2>' +
+    if (version !== materialsDrawVersion || !library.isConnected) return;
+    library.innerHTML = '<section class="card"><h2>Biblioteka jest chwilowo niedostępna</h2>' +
       '<p>Nie udało się pobrać dokumentów. Spróbuj ponownie albo skontaktuj się z organizatorem.</p>' +
       '<button type="button" class="button secondary" style="margin-top:15px" onclick="go(\'materials\')">Odśwież bibliotekę</button></section>';
   }

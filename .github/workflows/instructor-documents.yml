@@ -1,0 +1,32 @@
+name: Instructor document rendering
+on:
+  push:
+    paths:
+      - index.html
+      - 'assets/**'
+      - tests/instructor_documents.py
+      - .github/workflows/instructor-documents.yml
+  pull_request:
+    paths:
+      - index.html
+      - 'assets/**'
+      - tests/instructor_documents.py
+      - .github/workflows/instructor-documents.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  documents:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'playwright>=1.50,<2' 'pypdfium2>=4.30,<6' 'PyMuPDF>=1.25,<2' 'Pillow>=11,<14'
+      - run: python tests/instructor_documents.py
+        env:
+          SKS_CHROME: /usr/bin/google-chrome

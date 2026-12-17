@@ -1,9 +1,10 @@
-#sk-participant-certificates {background:white;color:#202427;border-bottom:1px solid #e1d6d6}
+#sk-participant-certificates {margin:0 0 18px;background:white;color:#202427;border:1px solid #e1d6d6;border-radius:8px}
 #sk-participant-certificates[hidden],body.guest-mode #sk-participant-certificates {display:none}
-.sk-certificate-bar {display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.45fr);align-items:center;gap:8px 26px;max-width:1260px;margin:auto;padding:14px clamp(16px,3vw,40px)}
+.sk-certificate-bar {display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,1.6fr);align-items:center;gap:8px 16px;padding:14px 16px}
 .sk-certificate-copy h2 {margin:0 0 5px;font-size:19px;line-height:1.2}
 .sk-certificate-copy p,.sk-certificate-status {margin:2px 0 0;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
 .sk-certificate-copy p:last-child {color:#50575b}
+.sk-certificate-copy [data-certificate-number] {display:inline-block;max-width:100%}
 .sk-certificate-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sk-certificate-tile {display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 10px;min-width:0;background:#fff;border:1px solid #d5c9ca;border-radius:7px;color:#8e2533;font:inherit;font-size:14px;font-weight:700;text-align:left;line-height:1.3;cursor:pointer}
 .sk-certificate-tile:hover,.sk-certificate-tile:focus-visible {border-color:#9c2535;background:#fff8f8}
@@ -14,7 +15,7 @@
 .sk-certificate-thumbnail img:not([src]) {visibility:hidden}
 .sk-certificate-status {grid-column:1/-1;color:#76212b}
 .sk-certificate-status:empty {display:none}
-@media (max-width:760px) {
+@media (max-width:1050px) {
   .sk-certificate-bar {grid-template-columns:minmax(0,1fr);padding:12px 15px;gap:8px}
   .sk-certificate-tile {flex-direction:column;gap:5px;padding:7px 5px;text-align:center}
   .sk-certificate-thumbnail {flex:none;width:min(100%,125px)}

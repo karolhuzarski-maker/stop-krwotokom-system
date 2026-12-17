@@ -27,33 +27,60 @@ function clearSpecimenValue(context, x, y, width, height) {
   context.putImageData(region, x, y);
 }
 
-function drawInstructor(ctx, name) {
-  const width = 576;
-  const family = 'Arial, sans-serif';
-  ctx.font = '700 32px ' + family;
-  const measure = text => ctx.measureText(text).width;
-  let lines = [name];
-  if (measure(name) > width) {
-    // Prefer a space or hyphen nearest the visual midpoint, including for
-    // older profiles with several given names or compound surnames.
-    const breaks = [...name.matchAll(/[\s\-‐‑]+/gu)].map(match => match.index + match[0].length);
-    const middle = measure(name) / 2;
-    if (breaks.length) {
-      const nearest = breaks.reduce((a, b) =>
-        Math.abs(measure(name.slice(0, a)) - middle) <= Math.abs(measure(name.slice(0, b)) - middle) ? a : b);
-      lines = [name.slice(0, nearest).trim(), name.slice(nearest).trim()].filter(Boolean);
+// Keep the full name between the printed caption and the instructor number.
+function nameLines(ctx, name, width) {
+  const lines = [];
+  let line = '';
+  for (const word of name.split(/\s+/u)) {
+    const candidate = line ? line + ' ' + word : word;
+    if (ctx.measureText(candidate).width <= width) {
+      line = candidate;
+      continue;
+    }
+    if (line) lines.push(line);
+    line = '';
+    for (const letter of word) {
+      if (line && ctx.measureText(line + letter).width > width) {
+        lines.push(line);
+        line = '';
+      }
+      line += letter;
     }
   }
-  const widest = Math.max(...lines.map(measure));
-  const size = Math.min(lines.length === 1 ? 32 : 24, 32 * width / Math.max(1, widest));
-  ctx.font = '700 ' + size + 'px ' + family;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#1b2024';
-  lines.forEach((line, i) => ctx.fillText(line, 550, 940 + (i - (lines.length - 1) / 2) * size * 1.15));
+  if (line) lines.push(line);
+  return lines;
 }
 
-export async function makeArtwork(language, instructorName) {
+function drawInstructor(ctx, instructor) {
+  const width = 526;
+  const centerX = 550;
+  const top = 915;
+  const bottom = 959;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#1b2024';
+  const name = instructor.name.normalize('NFC');
+  for (let size = 32; size >= 1; size--) {
+    ctx.font = '700 ' + size + 'px Arial, sans-serif';
+    const lines = nameLines(ctx, name, width);
+    const metrics = lines.map(line => ctx.measureText(line));
+    const ascent = Math.max(...metrics.map(m => m.actualBoundingBoxAscent));
+    const descent = Math.max(...metrics.map(m => m.actualBoundingBoxDescent));
+    const step = size * 1.15;
+    const height = ascent + descent + step * (lines.length - 1);
+    if (height > bottom - top) continue;
+    const baseline = top + (bottom - top - height) / 2 + ascent;
+    lines.forEach((line, i) => ctx.fillText(line, centerX, baseline + i * step));
+    break;
+  }
+  ctx.font = '600 23px Arial, sans-serif';
+  const id = instructor.id;
+  const size = Math.min(23, 23 * width / Math.max(1, ctx.measureText(id).width));
+  ctx.font = '600 ' + size + 'px Arial, sans-serif';
+  ctx.fillText(id, centerX, 982);
+}
+
+export async function makeArtwork(language, instructor) {
   const photo = new Image();
   photo.src = new URL(artworkFiles[language], import.meta.url).href;
   await photo.decode();
@@ -68,17 +95,17 @@ export async function makeArtwork(language, instructorName) {
   clearSpecimenValue(ctx, 535, 551, 583, 83);
   clearSpecimenValue(ctx, 425, 920, 253, 38);
   clearSpecimenValue(ctx, 951, 920, 301, 38);
-  drawInstructor(ctx, instructorName);
+  drawInstructor(ctx, instructor);
   const date = dateBox[language];
   ctx.fillStyle = '#858b8e';
   ctx.fillRect(date.left, 963, date.right - date.left, 2);
   return canvas.toDataURL('image/jpeg', 0.97);
 }
 
-export async function makeCertificatePdf(language, instructorName, artwork) {
+export async function makeCertificatePdf(language, instructor, artwork) {
   // The unbranded form contains two blank, printable AcroForm widgets and a
   // Unicode font for editing Polish names, even after downloading the PDF.
-  const formUrl = new URL('../vendor/participant-fields-a5.pdf', import.meta.url);
+  const formUrl = new URL('../vendor/participant-fields-a5.pdf?v=20261217-2', import.meta.url);
   const [, response] = await Promise.all([
     import('../vendor/pdf-lib-1.17.1.min.js'),
     fetch(formUrl)
@@ -95,7 +122,8 @@ export async function makeCertificatePdf(language, instructorName, artwork) {
     width: (date.right - date.left) * width / 1654, height: 44 * height / 1166
   });
   doc.setTitle(language === 'pl' ? 'Certyfikat uczestnika SKS' : 'PBCS Certificate of Completion');
-  doc.setAuthor(instructorName);
+  doc.setAuthor(instructor.name);
+  doc.setSubject((language === 'pl' ? 'Nr instruktora: ' : 'Instructor ID: ') + instructor.id);
   doc.setCreator('STOP KRWOTOKOM SYSTEM');
   doc.setCreationDate(new Date());
   const bytes = await doc.save({ updateFieldAppearances: false });
