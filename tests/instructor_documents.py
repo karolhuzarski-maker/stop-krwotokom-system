@@ -110,10 +110,20 @@ class PdfFormTest(unittest.TestCase):
                     for w in page.widgets():
                         visible = page.get_text(clip=w.rect)
                         self.assertEqual("".join(visible.split()), "".join(w.field_value.split()))
-                        pix = page.get_pixmap(matrix=fitz.Matrix(4,4), clip=w.rect)
-                        crop = ink(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
-                        x0, y0, x1, y1 = crop.getbbox()
-                        self.assertTrue(0 < x0 < x1 < crop.width and 0 < y0 < y1 < crop.height)
+                        matrix = fitz.Matrix(4,4)
+                        pix = page.get_pixmap(matrix=matrix, clip=w.rect)
+                        with fitz.open(template) as blank:
+                            bg = blank[0].get_pixmap(matrix=matrix, clip=w.rect)
+                        # Some readers draw a widget border in the empty form.
+                        # Measure only the new ink after typing.
+                        original = Image.frombytes("RGB", (bg.width,bg.height), bg.samples)
+                        filled = Image.frombytes("RGB", (pix.width,pix.height), pix.samples)
+                        changed = ImageChops.difference(original,filled).convert("L").point(lambda x: 255 if x>65 else 0)
+                        bounds = changed.getbbox()
+                        self.assertIsNotNone(bounds, w.field_name)
+                        x0, y0, x1, y1 = bounds
+                        self.assertTrue(0 < x0 < x1 < changed.width and 0 < y0 < y1 < changed.height,
+                                        (w.field_name, value[:15], bounds, changed.size))
 
 
 class PortalTest(unittest.TestCase):
