@@ -74,6 +74,15 @@ Po 011 uruchom raz `backend/012_instructor_credentials.sql`. Migracja nie zmieni
 - Każdy posiadacz kodu lub kopii może wyświetlić imię i nazwisko, numer, status i datę ważności. Porównaj dane z okazaną legitymacją. Strona `id.html` pokazuje godzinę sprawdzenia według czasu polskiego. Dla zablokowanego konta podaje tylko nieaktywność, bez powodu i historii. Numer instruktora nie służy do publicznego wyszukiwania. Kod nie służy do logowania.
 - Weryfikacja wdrożenia bez użycia danych osobowych polega na sprawdzeniu, czy 32 zera zwracają status `unknown`, a ekran pokazuje nierozpoznany kod. Scenariusze z uprawnieniami uruchamiaj na danych fikcyjnych w odizolowanej bazie zgodnie z `tests/sks-credentials-postgres.sql`.
 
+### Kwalifikacje zawodowe
+
+Na nowej bazie po wersji 012 zastosuj po kolei `backend/014_instructor_qualifications.sql` oraz `backend/015_admin_qualifications.sql`. Nie uruchamiaj ponownie już zastosowanych migracji.
+
+- **Mój profil i ID → Kwalifikacje zawodowe** pozwala aktywnemu instruktorowi zapisać jeden opcjonalny wpis. Opcja „Inne” przyjmuje własną nazwę do 100 znaków. „Nie podano” i „Usuń wpis” usuwają zapis.
+- **Centrala SKS → Rejestr instruktorów → Podgląd** pozwala administratorowi poprawić wpis wybranej osoby. Przed zapisem widać aktualne dane i podgląd zmiany. Jeśli ktoś zmieni wpis w tym samym czasie, wczytaj aktualne dane i ponów edycję.
+- Filtr pokazuje liczbę osób według kwalifikacji. Wyszukiwarka obejmuje też własne opisy specjalizacji. Zaznacz „Porównaj” przy kilku osobach, aby zestawić kwalifikacje, status i ważność licencji. Wybór pozostaje przy zmianie filtra.
+- Wpis ma charakter informacyjny. Nie nadaje uprawnień, nie zmienia dokumentów i nie pojawia się w publicznej weryfikacji QR.
+
 ### Ręczne zarządzanie awaryjne
 
 1. Dashboard → Authentication → Users → Add user → Invite user. Podaj e-mail. Instruktor sam ustawi hasło po otrzymaniu linku.

@@ -631,3 +631,70 @@ test('status updates send the decision, ID, reason and version, never an expiry,
       p:{p_id:'demo',p_stamp:'version',p_action:action,p_reason:'test'}});
   }
 });
+
+test('qualification writes use the verified account and never accept identity or licence fields', async () => {
+  const {auth,client} = harness();
+  await auth.init();
+  const calls = [];
+  let data = null, error = null;
+  client.from = table => {
+    assert.equal(table,'sks_instructor_qualifications');
+    const chain = {async maybeSingle(){ return {data,error}; }};
+    for (const action of ['select','eq','insert','update','delete']) {
+      chain[action] = (...args) => { calls.push([action,...args]); return chain; };
+    }
+    return chain;
+  };
+  assert.equal(await auth.myQualification(),null);
+  assert.deepEqual(calls.splice(0),[['select','kind,custom_label'],['eq','user_id','user-a']]);
+  data = {kind:'Inne',custom_label:'Lekarz SOR'};
+  assert.equal((await auth.saveMyQualification(null,{kind:'Inne',custom_label:'  Lekarz SOR ',user_id:'foreign',enabled:true})).status,'saved');
+  assert.deepEqual(calls[0],['insert',{...data,user_id:'user-a'}]);
+  calls.length=0;
+  const previous = data;
+  data = {kind:'Pielęgniarka',custom_label:null};
+  await auth.saveMyQualification(previous,{kind:'Pielęgniarka',custom_label:'old label'});
+  assert.deepEqual(calls.splice(0),[['update',data],['eq','user_id','user-a'],['eq','kind','Inne'],
+    ['eq','custom_label','Lekarz SOR'],['select','kind,custom_label']]);
+  assert.equal((await auth.saveMyQualification(data,null)).kind,null);
+  assert.deepEqual(calls.splice(0),[['delete'],['eq','user_id','user-a'],['eq','kind','Pielęgniarka'],['select','kind,custom_label']]);
+  data=null;
+  assert.equal((await auth.saveMyQualification(previous,{kind:'Ratownik KPP'})).status,'stale');
+  error={code:'23505'};
+  assert.equal((await auth.saveMyQualification(null,{kind:'Pielęgniarz'})).status,'stale');
+  error={code:'42501'};
+  await assert.rejects(auth.saveMyQualification(null,{kind:'Ratownik KPP'}));
+  await assert.rejects(auth.myQualification());
+  await assert.rejects(auth.setInstructorQualification({instructor_id:'other'},null,{kind:'Pielęgniarz'}),/Centrali/);
+  client.auth.getUser = async()=>({data:{user:{id:'another'}}});
+  await assert.rejects(auth.saveMyQualification(null,{kind:'Ratownik KPP'}),/konto/);
+});
+
+test('blocked, signed-out and malformed qualification writes stop before accessing the table', async()=>{
+  for (const options of [{guest:true},{permission:{data:false,error:null}}]) {
+    const {auth,calls} = harness(options);
+    await auth.init();
+    await assert.rejects(auth.myQualification());
+    await assert.rejects(auth.saveMyQualification(null,{kind:'Pielęgniarz'}));
+    assert.ok(!calls.some(c=>c[1]==='sks_instructor_qualifications'));
+  }
+  const {auth,calls}=harness();
+  await auth.init();
+  for (const custom_label of ['', ' ', '012', 'A'.repeat(101), '<html>', 'A\tB']) {
+    await assert.rejects(auth.saveMyQualification(null,{kind:'Inne',custom_label}),/kwalifikacji/);
+  }
+  await assert.rejects(auth.saveMyQualification(null,{kind:'Unknown'}),/kwalifikacji/);
+  assert.ok(!calls.some(c=>c[1]==='sks_instructor_qualifications'));
+});
+
+test('admin qualification correction sends only ID, stamp, original and new qualification', async()=>{
+  const {auth,client}=harness({centralPermission:{data:true,error:null}});
+  await auth.init();
+  const original={kind:'Ratownik KPP',custom_label:null};
+  const calls=[];
+  client.rpc=async (fn,p)=>{calls.push({fn,p});return {data:{status:'saved'}};};
+  await auth.setInstructorQualification({instructor_id:'SKS-I-test',stamp:'version',enabled:true},
+    original,{kind:'Inne',custom_label:'  Technik  ',valid_until:'2099-01-01'});
+  assert.deepEqual(calls,[{fn:'portal_admin_set_qualification',
+    p:{p_id:'SKS-I-test',p_stamp:'version',p_previous:original,p_kind:'Inne',p_custom_label:'Technik'}}]);
+});

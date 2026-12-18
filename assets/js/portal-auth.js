@@ -391,6 +391,58 @@
     }
     return result.data.user;
   }
+  // Keep the optional qualification separate from the profile used for ID cards.
+  const qualificationKinds = Object.freeze(['Ratownik KPP','Ratownik medyczny','Pielęgniarka','Pielęgniarz','Inne']);
+  function qualificationFields(value) {
+    if (value === null) return null;
+    const kind = value?.kind;
+    const label = kind === 'Inne' ? String(value.custom_label || '').normalize('NFC').trim() : null;
+    if (!qualificationKinds.includes(kind) || (kind === 'Inne' &&
+        (!/\p{L}/u.test(label) || /[\p{Cc}<>]/u.test(label) || Array.from(label).length > 100))) {
+      throw new Error('Sprawdź nazwę kwalifikacji.');
+    }
+    return {kind, custom_label:label};
+  }
+  async function qualificationOwner() {
+    const api = await requireClient();
+    if (state.mode !== 'active') throw new Error('Brak aktywnej autoryzacji.');
+    const user = await verifiedInstructorUser(api);
+    if (!user.id || user.id !== activeUserId || state.mode !== 'active') throw new Error('Zmieniono konto.');
+    return {table:api.from('sks_instructor_qualifications'), id:user.id};
+  }
+  async function myQualification() {
+    const {table,id} = await qualificationOwner();
+    const {data,error} = await table.select('kind,custom_label').eq('user_id',id).maybeSingle();
+    if (error || activeUserId !== id || state.mode !== 'active') throw new Error('Nie można odczytać kwalifikacji.');
+    return data;
+  }
+  async function saveMyQualification(previous, value) {
+    const fields = qualificationFields(value);
+    const {table,id} = await qualificationOwner();
+    // Compare the previous entry so a simultaneous edit in the registry is not lost.
+    let write;
+    if (previous) {
+      write = (fields ? table.update(fields) : table.delete())
+        .eq('user_id',id).eq('kind',previous.kind);
+      if (previous.kind === 'Inne') write = write.eq('custom_label',previous.custom_label);
+    } else {
+      if (!fields) throw new Error('Brak wpisu do usunięcia.');
+      write = table.insert({user_id:id,...fields});
+    }
+    const {data,error} = await write.select('kind,custom_label').maybeSingle();
+    if (id !== activeUserId || state.mode !== 'active') throw new Error('Zmieniono konto.');
+    if (error?.code === '23505' || (!error && !data)) return {status:'stale'};
+    if (error) throw new Error('Nie udało się zapisać kwalifikacji.');
+    return {status:'saved',kind:fields ? data.kind : null,custom_label:fields ? data.custom_label : null};
+  }
+  async function setInstructorQualification(row, previous, value) {
+    const fields = qualificationFields(value);
+    return adminExamCall('portal_admin_set_qualification', {
+      p_id:row.instructor_id, p_stamp:row.stamp,
+      p_previous:previous ? {kind:previous.kind,custom_label:previous.custom_label} : null,
+      p_kind:fields?.kind ?? null, p_custom_label:fields?.custom_label ?? null
+    });
+  }
   async function addInstructorCourse(input) {
     if (state.mode !== 'active') throw new Error('Dodawanie szkoleń wymaga aktywnej autoryzacji.');
     const payload = normalizeCourseInput(input);
@@ -582,6 +634,7 @@
     listInstructorMaterials, getInstructorMaterialUrl, uploadInstructorMaterials,
     addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listMyCourses, listCentralCourses,
     instructorDesk, correctInstructor, setInstructorReview, instructorActivation,
+    qualificationKinds, myQualification, saveMyQualification, setInstructorQualification,
     myCredential, changeCredential, credentialHistory,
     examOverview, inviteToExam, pilotAttempt, listCentralExamInvitations, resendExamInvitation
   });

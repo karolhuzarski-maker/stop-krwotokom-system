@@ -125,6 +125,7 @@ function centralDate(value) {
 function filterCentralInstructors(search) {
   const body = document.getElementById('sk-central-list');
   if (!body) return;
+  if (document.getElementById('sk-q-filter')) return SKQualifications.filter(body, search);
   const q = String(search || '').trim().toLocaleLowerCase('pl-PL');
   body.querySelectorAll('tr').forEach(row => {
     row.hidden = q !== '' && !row.textContent.toLocaleLowerCase('pl-PL').includes(q);
@@ -147,7 +148,7 @@ function renderCentralInstructors(rows, editable = false) {
     '<tr><td><b>' + mk(row.instructor_id) + '</b>' +
     (editable ? '<button class="sk-edit-profile" type="button" data-edit="' + index +
       '" aria-label="Edytuj dane ' + mk(row.display_name || row.instructor_id) + '">Edytuj dane</button>' : '') + '</td>' +
-    '<td>' + mk(row.display_name || 'Nieuzupełnione') + '</td>' +
+    '<td class="sk-registry-name">' + mk(row.display_name || 'Nieuzupełnione') + '</td>' +
     '<td>' + mk(row.email || '—') + (row.contact && row.contact !== row.email ?
       '<small class="sk-contact">Kontakt · ' + mk(row.contact) + '</small>' : '') + '</td>' +
     '<td>' + centralStateLabel(row.status) +
@@ -194,7 +195,10 @@ async function drawCentral(state, feedback) {
     if (version !== centralDrawVersion || current !== 'central' || window.SKAuth.getState().isAdmin !== true) return;
     v.innerHTML = head('Centrala SKS', 'Zarządzanie ogólnopolskim systemem instruktorów.') +
       renderCentralInstructors(instructors, !!desk);
-    if (desk) drawInstructorDesk(version, desk, feedback);
+    if (desk) {
+      if (typeof SKQualifications !== 'undefined') SKQualifications.registry(desk.profiles, version);
+      drawInstructorDesk(version, desk, feedback);
+    }
     else document.getElementById('sk-instructor-desk').textContent =
       'Nie udało się pobrać listy zdanych egzaminów. Odśwież Centralę, aby spróbować ponownie.';
     if (typeof drawCentralExamInvitations === 'function') drawCentralExamInvitations(version);
@@ -674,7 +678,7 @@ function drawConnectedPortal() {
       '<span class="sk-home-link-copy"><strong>' + title + '</strong><small>' + detail + '</small></span>' +
       '<span class="sk-home-link-arrow" aria-hidden="true">›</span></button>';
     const actions =
-      homeLink('profile', '♙', 'Mój profil i ID', 'Numer instruktora, licencja i dokumenty') +
+      homeLink('profile', '♙', 'Mój profil i ID', 'Kwalifikacje, legitymacja i licencja') +
       homeLink('courses', '▤', 'Moje szkolenia', 'Sprawdź zapisane szkolenia') +
       (state.isAdmin === true ? homeLink('central', '♜', 'Centrala SKS', 'Wszystkie konta i autoryzacje instruktorów') : '');
     v.innerHTML = head('Pulpit instruktora', 'Twój punkt startowy w systemie STOP KRWOTOKOM.') +
@@ -720,10 +724,19 @@ function drawConnectedPortal() {
       '<section class="card sk-id-documents"><h2>Dokumenty systemowe</h2>' +
       '<div class="sk-id-document-links"><a href="regulamin-portalu.html">Regulamin portalu ↗</a>' +
       '<a href="polityka-prywatnosci.html">Polityka prywatności (RODO) ↗</a></div></section>';
-    v.innerHTML = head('Mój profil i ID', 'Twoja legitymacja instruktorska i dane autoryzacji.') +
+    // Keep an unsaved entry when switching the card language or refreshing the same session.
+    const pending = v.querySelector('#sk-qualification[data-pending]');
+    const qualifications = active && typeof SKQualifications !== 'undefined' && window.SKAuth.myQualification
+      ? '<section id="sk-qualification" class="card" aria-label="Kwalifikacje zawodowe"></section>' : '';
+    v.innerHTML = head('Mój profil i ID', 'Twoje kwalifikacje, legitymacja i dane autoryzacji.') +
       '<div class="sk-profile-credential">' +
       '<div class="sk-id-preview-col">' + languageSwitch + renderInstructorCredential(state) + '</div>' +
-      '<div class="sk-id-sidebar-col">' + actions + details + documents + '</div></div>';
+      '<div class="sk-id-sidebar-col">' + actions + qualifications + details + documents + '</div></div>';
+    if (qualifications) {
+      const box = v.querySelector('#sk-qualification');
+      if (pending && pending.dataset.owner === profile.instructor_id) box.replaceWith(pending);
+      else SKQualifications.profile(box, profile.instructor_id);
+    }
     if (printing && typeof SKCredential !== 'undefined') {
       SKCredential.mount(v.querySelector('#sk-instructor-id'), profile, credentialLanguage==='en');
     }
