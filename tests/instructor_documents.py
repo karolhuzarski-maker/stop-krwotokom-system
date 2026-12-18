@@ -146,6 +146,69 @@ class PortalTest(unittest.TestCase):
         page.goto(ORIGIN + "/#panel/" + tab)
         return page
 
+    def test_check_instructor_by_number(self):
+        for width, guest in ((390, True), (1360, False)):
+            with self.subTest(width=width, guest=guest):
+                page = self.visit("verify", width)
+                if guest:
+                    page.evaluate("""() => {
+                      SKAuth.getState = () => ({mode:'guest'});
+                      dispatchEvent(new Event('sk:access'));
+                    }""")
+                calls = []
+
+                def check(route):
+                    request = route.request
+                    cors = {"Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Methods": "POST",
+                            "Access-Control-Allow-Headers": "content-type, apikey"}
+                    if request.method == 'OPTIONS':
+                        return route.fulfill(status=204, headers=cors)
+                    self.assertEqual(request.method, 'POST')
+                    self.assertNotIn('authorization', request.headers)
+                    self.assertNotIn('cookie', request.headers)
+                    self.assertEqual(list(request.post_data_json), ['p_number'])
+                    number = request.post_data_json['p_number']
+                    calls.append(number)
+                    if number.endswith('-004'):
+                        return route.fulfill(status=503, headers=cors, json={})
+                    result = {'-001':'active', '-002':'unconfirmed', '-003':'limited'}.get(number[-4:], 'other')
+                    return route.fulfill(headers=cors, json={
+                        "status": result, "checked_at": "2026-01-02T09:10:11Z", "display_name": "Private Test"
+                    })
+
+                page.route('**/rest/v1/rpc/sks_verify_instructor_number', check)
+                link = page.get_by_role('button', name='Sprawdź instruktora', exact=True)
+                self.assertEqual(link.get_attribute('aria-current'), 'page')
+                box = page.locator('#sk-number-check')
+                field, submit = box.locator('input'), box.locator('[type=submit]')
+                outcome = box.locator('[role=status]')
+                field.fill('SKS-I-2026')
+                submit.click()
+                self.assertIn('format numeru', outcome.inner_text())
+                self.assertEqual(calls, [])
+                for n, (value, status) in enumerate((
+                    ('sks‑i‑2099‑001', 'active'), ('2099-002', 'unconfirmed'),
+                    ('SKS-I-2099-003', 'limited'), ('2099 004', 'error'), ('2099-005', 'error')
+                ), 1):
+                    field.fill(value)
+                    self.assertEqual(outcome.inner_text(), '')
+                    page.evaluate("dispatchEvent(new Event('sk:access'))")
+                    self.assertEqual(field.input_value(), value)
+                    field.press('Enter')
+                    box.locator('[data-state="' + status + '"] strong').wait_for(timeout=5000)
+                    self.assertEqual(calls[-1], 'SKS-I-2099-00' + str(n))
+                    self.assertNotIn('Private Test', outcome.inner_text())
+                    self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+                    if status == 'active':
+                        self.assertIn('Uprawnienia aktywne', outcome.inner_text())
+                        self.assertIn('10:10:11', outcome.inner_text())
+                    if status == 'error':
+                        self.assertNotIn('uprawnień', outcome.inner_text())
+                page.evaluate("go('home'); go('verify')")
+                self.assertEqual(field.input_value(), '')
+                self.assertEqual(outcome.inner_text(), '')
+                self.assertEqual(len(calls), 5)
+
     def test_profile_qualification_and_privacy(self):
         page = self.visit("profile", 390, True)
         form = page.locator('#sk-qualification form')

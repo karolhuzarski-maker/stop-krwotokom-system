@@ -8,7 +8,7 @@ const tabs = [
   ['Dodaj szkolenie', '＋', 'addCourse'],
   ['Materiały', '▥', 'materials'],
   ['Mój profil i ID', '♙', 'profile'],
-  ['Weryfikacja certyfikatu', '◇', 'verify'],
+  ['Sprawdź instruktora', '◇', 'verify'],
   ['Centrala SKS', '♜', 'central']
 ];
 const guestCards = [
@@ -45,7 +45,8 @@ function nav() {
     '<div class="sk-central-nav-label">ZARZĄDZANIE SYSTEMEM</div>' +
     '<button type="button" class="nav-item sk-central-link ' + (current === 'central' ? 'active' : '') +
     '" onclick="go(\'central\')"><span class="nav-icon">♜</span><span class="nav-label">Centrala SKS</span></button>' : '') +
-  '<button type="button" class="nav-verify-link" onclick="go(\'verify\')">◇ Sprawdź certyfikat</button>';
+  '<button type="button" class="nav-verify-link" ' + (current === 'verify' ? 'aria-current="page" ' : '') +
+    'onclick="go(\'verify\')"><span aria-hidden="true">◇</span> Sprawdź instruktora</button>';
 }
 
 function updatePortalChrome() {
@@ -81,11 +82,6 @@ function drawGuest() {
       '<section class="card" style="max-width:760px"><h2>Dostęp administratora</h2>' +
       '<p>Ten moduł jest dostępny wyłącznie dla konta z nadanymi uprawnieniami Centrali SKS.</p>' +
       '<p style="margin-top:18px"><a href="konto.html" class="button">Zaloguj się</a></p></section>';
-    return;
-  }
-  if (current === 'verify') {
-    v.innerHTML = head('Weryfikacja dokumentów', 'Publiczna weryfikacja będzie dostępna po uruchomieniu rejestru.') +
-      '<section class="card"><h2>Weryfikacja certyfikatów</h2><p>Rejestr nie jest jeszcze aktywny. W sprawie potwierdzenia uprawnień skontaktuj się z organizatorem.</p><p style="margin-top:16px"><button class="button secondary" type="button" onclick="showContact()">Kontakt</button></p></section>';
     return;
   }
   if (current === 'home') {
@@ -640,7 +636,6 @@ function drawConnectedPortal() {
       '<div class="notice">Nie można obecnie potwierdzić uprawnień. Spróbuj ponownie później.</div>');
     return;
   }
-  if (current === 'verify') return drawGuest();
   if (current === 'materials') {
     drawMaterials(state);
     return;
@@ -755,7 +750,109 @@ function drawConnectedPortal() {
     '<p style="margin-top:18px"><button class="button secondary" onclick="go(\'profile\')">Mój profil i ID</button></p></section>';
 }
 
+// The same public check works before and after signing in. Never fetch the admin list here.
+let stopNumberCheck;
+function drawNumberCheck() {
+  const view = document.getElementById('view');
+  // Background session changes should not clear a number being entered.
+  if (view.querySelector('#sk-number-check')) return;
+  view.innerHTML = head('Sprawdź instruktora', 'Wpisz numer z legitymacji, aby sprawdzić, czy instruktor ma aktywne uprawnienia SKS.') +
+    `<section class="card" id="sk-number-check" aria-label="Weryfikacja uprawnień instruktora">
+      <form autocomplete="off" novalidate>
+        <label for="sk-number-input">Numer instruktora SKS-I</label>
+        <div class="sk-number-fields">
+          <input id="sk-number-input" type="text" required maxlength="40" autocapitalize="characters"
+            spellcheck="false" placeholder="SKS-I-RRRR-NNN" aria-describedby="sk-number-help" enterkeyhint="search">
+          <button type="submit" class="button">Sprawdź</button>
+        </div>
+        <p id="sk-number-help">Wpisz pełny numer, np. SKS-I-2026-123, lub samą część 2026-123.</p>
+        <div role="status" aria-live="polite" aria-atomic="true" class="sk-number-result"></div>
+      </form>
+      <div class="sk-number-footer">
+        <p>Aby potwierdzić, do kogo należy numer, zeskanuj kod QR na legitymacji i porównaj imię i nazwisko.</p>
+        <button type="button" class="button secondary" onclick="showContact()">Kontakt z Centralą</button>
+      </div>
+    </section>`;
+  const form = view.querySelector('#sk-number-check form');
+  const input = form.querySelector('input');
+  const submit = form.querySelector('button');
+  const result = form.querySelector('[role=status]');
+  let pending;
+  function show(state, title, detail) {
+    result.dataset.state = state;
+    const strong = document.createElement('strong');
+    strong.textContent = title;
+    const note = document.createElement('span');
+    note.textContent = detail;
+    result.replaceChildren(strong, note);
+  }
+  function reset() {
+    pending?.abort();
+    pending = null;
+    submit.disabled = false;
+    input.removeAttribute('aria-invalid');
+    result.replaceChildren();
+  }
+  stopNumberCheck = reset;
+  input.addEventListener('input', reset);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (pending) return;
+    const value = input.value.trim().toUpperCase().replace(/[‐‑‒–—−]/g, '-').replace(/\s+/gu, '');
+    const match = /^(?:SKS-?I-?)?([0-9]{4})-?([0-9]{3})$/.exec(value);
+    if (!match) {
+      input.setAttribute('aria-invalid','true');
+      show('invalid','Sprawdź format numeru','Podaj rok i trzy cyfry numeru, np. SKS-I-2026-123.');
+      input.focus();
+      return;
+    }
+    const number = 'SKS-I-' + match[1] + '-' + match[2];
+    input.value = number;
+    input.removeAttribute('aria-invalid');
+    const req = new AbortController();
+    pending = req;
+    const timeout = setTimeout(() => req.abort(), 10000);
+    submit.disabled = true;
+    show('loading','Sprawdzamy numer…',number);
+    try {
+      const cfg = window.SK_PORTAL_CONFIG;
+      const response = await fetch(cfg.supabaseUrl + '/rest/v1/rpc/sks_verify_instructor_number', {
+        method:'POST', headers:{apikey:cfg.publishableKey, 'Content-Type':'application/json'},
+        body:JSON.stringify({p_number:number}), cache:'no-store', credentials:'omit',
+        redirect:'error', referrerPolicy:'no-referrer', signal:req.signal
+      });
+      if (!response.ok && response.status !== 429) throw new Error();
+      const data = response.status === 429 ? {status:'limited'} : await response.json();
+      if (pending !== req || !form.isConnected) return;
+      if (data?.status === 'limited') {
+        show('limited','Zbyt wiele prób','Odczekaj minutę i spróbuj ponownie.');
+        return;
+      }
+      if (!['active','unconfirmed'].includes(data?.status) || !Number.isFinite(Date.parse(data.checked_at))) {
+        throw new Error();
+      }
+      const time = new Date(data.checked_at).toLocaleString('pl-PL', {
+        timeZone:'Europe/Warsaw', dateStyle:'short', timeStyle:'medium'
+      });
+      const stamp = number + ' · ' + time + ' (czas polski)';
+      if (data.status === 'active') show('active','Uprawnienia aktywne',stamp);
+      else show('unconfirmed','Nie potwierdzono aktywnych uprawnień',
+        stamp + '\nSprawdź numer na legitymacji lub skontaktuj się z Centralą SKS.');
+    } catch {
+      if (pending === req && form.isConnected) {
+        show('error','Nie udało się sprawdzić numeru','Brak odpowiedzi z rejestru. Spróbuj ponownie za chwilę.');
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (pending === req) { pending = null; submit.disabled = false; }
+    }
+  };
+}
+
 function draw() {
+  if (current === 'verify') return drawNumberCheck();
+  stopNumberCheck?.();
+  stopNumberCheck = null;
   if (window.SKAuth && window.SKAuth.isConfigured()) drawConnectedPortal();
   else drawGuest();
 }
@@ -834,6 +931,11 @@ function scrollPublic(id) {
   });
 }
 function setPortalMode(panel) {
+  if (!panel && current === 'verify') {
+    stopNumberCheck?.();
+    stopNumberCheck = null;
+    document.getElementById('view').replaceChildren();
+  }
   document.getElementById('visitor').style.removeProperty('display');
   document.querySelector('.shell').style.removeProperty('display');
   document.body.classList.toggle('guest-mode', !panel);
