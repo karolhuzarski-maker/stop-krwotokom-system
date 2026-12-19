@@ -1,248 +1,296 @@
-SK-02   /   DOKUMENTACJA SYSTEMOWA
+# SK-02 · Karta programu
 
-# KARTA PROGRAMU
+STOP KRWOTOKOM SYSTEM · H-CORE EDU · Wersja 1.0 · 19.12.2026
 
-Moduł K9 · 11.12.2026   |   Redakcja · 12.12.2026
+[Wydanie PDF](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf)
 
-## STOP KRWOTOKOM 1.0 · kurs podstawowy
+## Kurs podstawowy / 3–4 godziny / Zajęcia stacjonarne
 
-Wersja dokumentu: 0.9 (robocza)   ·   Data opracowania: 23.11.2026
+### 1. Nazwa programu
 
-Program: STOP KRWOTOKOM 1.0   ·   Właściciel systemu: H-CORE EDU
+STOP KRWOTOKOM 1.0 to kurs podstawowy polskiego systemu kontroli krwotoków STOP KRWOTOKOM SYSTEM (SKS). Właścicielem systemu jest H-CORE EDU.
 
-## 1. Nazwa programu
+### 2. Charakter programu
 
-STOP KRWOTOKOM
+Uczestnicy ćwiczą tamowanie krwotoków zagrażających życiu. W każdym scenariuszu oceniają bezpieczeństwo, wzywają pomoc i opiekują się poszkodowanym do chwili przekazania go ratownikom.
 
-Program podstawowy STOP KRWOTOKOM SYSTEM — polskiego systemu kontroli krwotoków.
+### 3. Cel główny programu
 
-## 2. Charakter programu
+Uczestnik rozpoznaje masywny krwotok i od razu podejmuje działanie. Dobiera metodę do miejsca urazu i sprawdza, czy krwawienie ustało. Jeżeli krew nadal wypływa lub krwotok powraca, koryguje działanie i ponownie ocenia jego skuteczność.
 
-STOP KRWOTOKOM jest stacjonarnym szkoleniem praktycznym przygotowującym uczestnika do rozpoznawania i kontroli krwotoków zagrażających życiu.
+## Spis treści
 
-Program koncentruje się wyłącznie na zagadnieniach bezpośrednio związanych z kontrolą krwawienia.
+| Zakres | Temat | Strona PDF |
+|---|---|---:|
+| Punkty 4–5 | Cele szczegółowe i grupa docelowa | [2](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf#page=2) |
+| Punkty 6–7 | Czas trwania, organizacja ćwiczeń i dobór slajdów | [3](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf#page=3) |
+| Punkt 8 | Moduły 1–3. Rozpoznanie krwotoku, ucisk i pakowanie rany | [4](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf#page=4) |
+| Punkt 8 | Moduły 4–5. Opaska, konwersja dla KPP+ i dalsza opieka | [5](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf#page=5) |
+| Punkty 9–12 | Zakres technik, efekty uczenia się i ocena uczestnika | [6](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf#page=6) |
 
-## 3. Cel główny programu
+Wersja 1.0 / Opracowano 23.11.2026 r. / Wydano 19.12.2026 r.
 
-Przygotowanie uczestnika do rozpoznania krwotoku zagrażającego życiu, natychmiastowego rozpoczęcia działania, zastosowania właściwej techniki kontroli krwawienia oraz sprawdzenia jej skuteczności.
+Kartę stosuje się razem ze standardem SK-03 i prezentacją SKS-P01 w wersji 1.0 z 19.12.2026 r.
 
-## 4. Cele szczegółowe
+## Cele i uczestnicy kursu
 
-Po ukończeniu szkolenia uczestnik powinien potrafić:
+_PUNKTY 4–5 / PROGRAM · SK-03 / pkt 1–5, 8–16 i załącznik B_
 
-- rozpoznać krwotok mogący bezpośrednio zagrażać życiu,
+Każdy uczestnik ćwiczy udzielanie pierwszej pomocy. Ratownicy KPP i personel medyczny dodatkowo ćwiczą konwersję opaski uciskowej na trenażerze.
 
-- zadbać o podstawowe bezpieczeństwo własne i poszkodowanego,
+### 4. Cele szczegółowe
 
-- rozpocząć mocny i nieprzerwany ucisk bezpośredni,
+#### Co uczestnik potrafi po kursie
 
-- zastosować ucisk również przez odzież, jeżeli natychmiastowy dostęp do rany jest utrudniony,
+**Rozpoznanie i bezpieczeństwo**
 
-- odsłonić i zlokalizować źródło krwawienia,
+Ocenia bezpieczeństwo, reakcję poszkodowanego i krwawienie. Chroni dłonie. Natychmiast tamuje masywny krwotok i organizuje wezwanie pomocy pod 999 lub 112.
 
-- zastosować opatrunek uciskowy,
+**Ucisk bezpośredni**
 
-- prawidłowo wykonać pakowanie odpowiedniej rany,
+Jeśli ubranie zasłania ranę, odsuwa je, lokalizuje źródło krwawienia i od razu mocno uciska to miejsce. Utrzymuje nacisk także przy zmianie osoby uciskającej.
 
-- zastosować opatrunek hemostatyczny,
+**Opatrunek i pakowanie**
 
-- prawidłowo zastosować fabryczną opaskę uciskową,
+Po opanowaniu krwawienia zakłada opatrunek uciskowy. Rozpoznaje ranę odpowiednią do pakowania i wypełnia ją zwykłą gazą lub gazą hemostatyczną zgodnie z instrukcją wyrobu.
 
-- ocenić skuteczność zastosowanej techniki,
+**Opaska uciskowa**
 
-- zareagować na utrzymujące się lub ponowne krwawienie,
+Dobiera i zakłada fabryczną opaskę na kończynę. Sprawdza efekt, zapisuje czas i w razie potrzeby zakłada drugą opaskę. Ocenia dopasowanie taśmy u dziecka i niemowlęcia.
 
-- wezwać profesjonalną pomoc,
+**Ocena i dalsza opieka**
 
-- monitorować poszkodowanego do czasu przekazania ZRM,
+Reaguje na utrzymujące się lub ponowne krwawienie. Kontroluje reakcję i oddech, chroni przed wychłodzeniem i przekazuje informacje zespołowi ratownictwa medycznego (ZRM).
 
-- chronić poszkodowanego przed wychłodzeniem.
+### Dodatkowy cel w module 4 dla ratowników KPP i personelu medycznego
 
-## 5. Grupa docelowa
+Uczestnik ocenia, czy opatrunek uciskowy lub hemostatyczny może przejąć funkcję opaski. Potrafi uzasadnić odstąpienie od próby i wykonać konwersję na trenażerze. Ćwiczy również reakcję na nawrót krwotoku.
 
-Program jest przeznaczony dla osób dorosłych niezależnie od posiadanego wykształcenia medycznego.
+### 5. Grupa docelowa
 
-Może być realizowany między innymi dla:
+Kurs jest przeznaczony dla osób dorosłych niezależnie od wykształcenia medycznego. Mogą w nim uczestniczyć m.in. osoby prywatne, pracownicy zakładów pracy i ochrony, nauczyciele, strażacy, funkcjonariusze służb mundurowych oraz członkowie organizacji społecznych.
 
-- osób prywatnych,
+KPP oznacza kwalifikowaną pierwszą pomoc. W materiałach SKS skrót KPP+ obejmuje ratowników KPP i personel medyczny. W grupie mieszanej instruktor prowadzi ćwiczenie konwersji wyłącznie z tymi osobami. Wszyscy realizują pełny zakres wspólny.
 
-- pracowników zakładów pracy,
+**Źródła według numeracji SK-03**
 
-- nauczycieli,
+- [01 · ERC/PRC 2025 s. 6, 12–14 i 25](<https://www.prc.krakow.pl/wp-content/uploads/2026/10/wytyczne-ERC-2025_pierwsza-pomoc_i_C.pdf#page=12>)
+- [07 · PSC 2026 s. 15–17](<https://fpmns.fr/assets/doc/Recommandations_PS/R%C3%A9f%C3%A9rences%20techniques%20nationales%20PSC_juillet%202026.pdf.pdf#page=15>)
+- [02 · AHA/ARC 2024 pkt 9.1](<https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines>)
+- [08 · RCUK 2025](<https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines>)
+- [17 · CoTCCC 2026 pkt 6g](<https://books.allogy.com/web/tenant/8/books/b729b76a-1a34-4bf7-b76b-66bb2072b2a7/>)
+- [18 · JTS Tourniquet Conversion](<https://books.allogy.com/web/tenant/8/books/a30c619d-7270-4bfe-be4f-eb4d27adc783/>)
+- [19 · Ustawa o PRM art. 14 pkt 2](<https://eli.gov.pl/api/acts/DU/2026/141/text/O/D20260141.pdf#page=9>)
 
-- pracowników ochrony,
+## Jak zaplanować zajęcia
 
-- służb mundurowych,
+_PUNKTY 6–7 / ORGANIZACJA · SK-03 / pkt 2–3, 17–20 i załącznik B_
 
-- organizacji społecznych,
+Instruktor dostosowuje przykłady i tempo pracy do doświadczenia grupy. Każdy uczestnik samodzielnie wykonuje techniki przewidziane dla swojej grupy.
 
-- strażaków,
+### 6. Czas trwania
 
-- osób posiadających kwalifikacje z zakresu pierwszej pomocy, KPP lub medycyny.
+Kurs trwa standardowo 3–4 godziny. Instruktor uwzględnia liczebność grupy i dostępność trenażerów. Planuje czas na samodzielną próbę każdego uczestnika, omówienie błędów i powtórzenie ćwiczenia.
 
-Sposób prowadzenia zajęć może być dostosowany do doświadczenia grupy, przy zachowaniu niezmienionych podstawowych treści programu.
+### 7. Forma szkolenia
 
-## 6. Czas trwania
+Zajęcia odbywają się stacjonarnie. Przed kursem instruktor sprawdza wersje materiałów i przygotowuje trenażery, sprzęt treningowy oraz instrukcje używanych wyrobów.
 
-Standardowy czas realizacji kursu: 3–4 godziny.
+**Przebieg ćwiczenia**
 
-Czas zajęć zależy od liczebności grupy i organizacji ćwiczeń. Każdy uczestnik musi mieć czas na samodzielne przećwiczenie wszystkich wymaganych technik.
+Instruktor wyjaśnia cel i pokazuje technikę. Uczestnik wykonuje ją samodzielnie. Po uwagach instruktora powtarza próbę i sprawdza efekt.
 
-## 7. Forma szkolenia
+**W parach**
 
-Szkolenie stacjonarne.
+Uczestnicy ćwiczą ułożenie opaski treningowej i prowadzenie taśmy. Nie zaciskają opaski do końca na partnerze.
 
-Program ma charakter przede wszystkim praktyczny.
+**Na trenażerze**
 
-Każda kluczowa technika realizowana jest według schematu:
+Każdy ćwiczy pakowanie rany, pełne zaciśnięcie opaski, założenie drugiej opaski i ocenę skuteczności. Grupa KPP+ ćwiczy też konwersję, odstąpienie od próby oraz reakcję na nawrót krwawienia.
 
-WYJAŚNIENIE → POKAZ → ĆWICZENIE → KOREKTA → PRAWIDŁOWE WYKONANIE
+### Dobór slajdów z prezentacji SKS-P01
 
-## 8. Zakres programu
+**1–17 i 20–23**
 
-W ramach kursu instruktor omawia również, czym różni się udzielanie pomocy dziecku od pomocy osobie dorosłej.
+Dla wszystkich. W grupie świadków po slajdzie 17 instruktor przechodzi od razu do slajdu 20. Slajd 23 podsumowuje działania świadka.
 
-### MODUŁ 1 — Rozpoznanie zagrożenia
+**18–19 / KPP+**
 
-- krwotok jako zagrożenie życia,
+Tylko dla ratowników KPP i personelu medycznego. Instruktor włącza konwersję do ćwiczeń z opaską w module 4.
 
-- rozpoznawanie ciężkiego krwawienia,
+**24 / K9**
 
-- znaczenie czasu,
+Pierwszą pomoc u psa instruktor omawia oddzielnie według załącznika C do SK-03. Nie uwzględnia tego dodatku w ocenie uczestnika.
 
-- podstawowe zasady bezpieczeństwa,
+**25–26**
 
-- wezwanie pomocy.
+Dla instruktora. Kryteria obserwacji ucisku, pakowania rany i użycia opaski odpowiadają karcie z załącznika B do SK-03.
 
-### MODUŁ 2 — Ucisk bezpośredni
+**Źródła według numeracji SK-03**
 
-- natychmiastowy ucisk,
+- [02 · AHA/ARC 2024 pkt 4.7](<https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines>)
+- [05 · IFRC 2025 s. 260–261](<https://www.ifrc.org/sites/default/files/2026-03/IFRC%20International%20First%20Aid,%20Resuscitation%20and%20Education%20Guidelines%202025.pdf#page=260>)
+- [18 · JTS Tourniquet Conversion](<https://books.allogy.com/web/tenant/8/books/a30c619d-7270-4bfe-be4f-eb4d27adc783/>)
+- [22 · RECOVER 2026 FA-04](<https://onlinelibrary.wiley.com/doi/full/10.1111/vec.70138>)
 
-- ucisk przez odzież,
+## Od rozpoznania do opatrzenia rany
 
-- odsłonięcie miejsca urazu,
+_PUNKT 8 / MODUŁY 1–3 · SKS-P01 / slajdy 2–12 i 25_
 
-- lokalizacja źródła krwawienia,
+### 8. Zakres programu
 
-- wykorzystanie dostępnego materiału do ucisku.
+W pierwszych trzech z pięciu modułów uczestnik rozpoznaje zagrożenie, rozpoczyna ucisk i dobiera dalszą metodę do miejsca urazu oraz efektu ucisku.
 
-### MODUŁ 3 — Kontrola krwawienia z rany
+### Moduł 1. Rozpoznanie zagrożenia
 
-- opatrunek uciskowy,
+_SK-03, pkt 4 i 14–16 / SKS-P01, slajdy 2–6_
 
-- pakowanie ran,
+Uczestnik ocenia bezpieczeństwo i reakcję poszkodowanego. Rozpoznaje masywny krwotok, gdy krew szybko wypływa, przesiąka przez ubranie lub tworzy kałużę. Od razu uciska ranę, nie czekając na objawy wstrząsu. Chroni dłonie rękawiczkami lub szczelną torbą, jeśli są pod ręką.
 
-- opatrunki hemostatyczne,
+Jednocześnie prosi konkretną osobę o telefon pod 999 lub 112. Gdy jest sam, włącza głośnik. Jeśli poszkodowany nie reaguje, ocenia oddech już podczas łączenia z numerem alarmowym (moduł 5). Mówi, co robi. Zgłasza dyspozytorowi pogorszenie stanu.
 
-- kontrola skuteczności.
+### Moduł 2. Ucisk bezpośredni
 
-### MODUŁ 4 — Opaska uciskowa
+_SK-03, pkt 2.3, 5–6 i 15 / SKS-P01, slajdy 4, 7–8 i 25_
 
-- wskazania do zastosowania,
+Jeśli ubranie zasłania ranę, uczestnik odsuwa je, lokalizuje źródło krwawienia i od razu mocno uciska to miejsce dłonią. Może użyć gazy lub czystej tkaniny. Obserwuje, czy krwawienie ustaje.
 
-- prawidłowe miejsce założenia,
+Jeżeli poszkodowany może sam uciskać ranę, uczestnik pokazuje mu, gdzie przyłożyć dłoń. Przy zmianie osoby uciskającej utrzymuje nacisk do chwili, gdy przejmie go druga osoba.
 
-- technika zakładania,
+### Moduł 3. Kontrola krwawienia z rany
 
-- uzyskanie pełnej kontroli krwawienia,
+_SK-03, pkt 5, 8–10 i 12–13 / SKS-P01, slajdy 8–12 i 25_
 
-- kontrola skuteczności,
+**Opatrunek uciskowy**
 
-- postępowanie w przypadku nieskutecznej pierwszej opaski.
+Gdy ucisk ręką zatrzyma krwawienie, uczestnik mocuje gazę bandażem tak, by utrzymać nacisk. Przy nawrocie mocno uciska ranę przez opatrunek.
 
-### MODUŁ 5 — Działanie łączone
+**Pakowanie rany**
 
-- dobór właściwej techniki,
+Po przeszkoleniu uczestnik może pakować głęboką ranę pachwiny lub pachy, jeśli krwotok zagraża życiu, sam ucisk nie wystarcza, opaski nie da się założyć i można dotrzeć gazą do źródła krwawienia.
 
-- ponowne krwawienie,
+**Ćwiczenie na modelu pachwiny**
 
-- monitorowanie poszkodowanego,
+Uczestnik dociska gazę do źródła krwawienia i szczelnie wypełnia ranę. Utrzymuje nacisk. Przy gazie hemostatycznej przestrzega instrukcji wyrobu, w tym czasu ucisku. Po ustaniu krwawienia zakłada opatrunek uciskowy.
 
-- ochrona przed wychłodzeniem,
+### Granice pakowania ran w kursie podstawowym
 
-- przekazanie informacji ZRM.
+Nie pakuje się ran klatki piersiowej ani brzucha. Pakowanie ran szyi jest poza zakresem kursu. Otwarta rana klatki piersiowej pozostaje odsłonięta. Gdy krwawi jej brzeg, uczestnik uciska tylko to miejsce, nie zasłaniając otworu.
 
-## 9. Zasada dotycząca improwizowanych opasek uciskowych
+**Źródła według numeracji SK-03**
 
-Program podstawowy STOP KRWOTOKOM nie uczy wykonywania ani stosowania improwizowanych opasek uciskowych.
+- [01 · ERC/PRC 2025 s. 6, 12–13](<https://www.prc.krakow.pl/wp-content/uploads/2026/10/wytyczne-ERC-2025_pierwsza-pomoc_i_C.pdf#page=6>)
+- [02 · AHA/ARC 2024](<https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines>)
+- [03 · NFZ](<https://pacjent.gov.pl/pogotowie-i-numer-alarmowy>)
+- [04 · ANZCOR 9.1.1](<https://www.anzcor.org/home/first-aid/guideline-9-1-1-first-aid-for-management-of-bleeding>)
+- [05 · IFRC 2025](<https://www.ifrc.org/sites/default/files/2026-03/IFRC%20International%20First%20Aid,%20Resuscitation%20and%20Education%20Guidelines%202025.pdf>)
+- [07 · PSC 2026](<https://fpmns.fr/assets/doc/Recommandations_PS/R%C3%A9f%C3%A9rences%20techniques%20nationales%20PSC_juillet%202026.pdf.pdf>)
+- [08 · RCUK 2025](<https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines>)
+- [10 · ARC, krwotok](<https://www.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-external>)
+- [11 · BCEHS PR04](<https://handbook.bcehs.ca/clinical-practice-guidelines/pr-clinical-procedure-guide/pr04-wound-packing/>)
+- [13 · Celox Gauze 3 m](<https://celoxmedical.com/wp-content/uploads/2025/01/Celox-Gauze-3m-Z-Fold-CE-MTP-21-2072-English.-V1.pdf>)
+- [21 · ERC/PRC BLS](<https://www.prc.krakow.pl/wp-content/uploads/2026/07/wytyczne-ERC-2025_BLS_final.pdf>)
 
-Jeżeli fabryczna opaska uciskowa nie jest dostępna, uczestnik powinien rozpocząć:
+## Opaska uciskowa i dalsza opieka
 
-mocny, nieprzerwany ucisk bezpośredni na miejsce krwawienia.
+_PUNKT 8 / MODUŁY 4–5 · SKS-P01 / slajdy 13–23 i 26_
 
-Do wykonania ucisku można wykorzystać dostępny materiał, np.:
+### Moduł 4. Fabryczna opaska uciskowa
 
-- gazę,
+_SK-03, pkt 11–13 i 17 / SKS-P01, slajdy 13–17, 20–21 i 26 / Slajdy 18–19 tylko dla KPP+_
 
-- ręcznik,
+Jeśli mocny ucisk nie tamuje masywnego krwotoku z kończyny, także po częściowej lub całkowitej amputacji, uczestnik jak najszybciej zakłada fabryczną opaskę uciskową (TQ). Odróżnia ją od opaski żylnej. Ćwiczy na sprzęcie treningowym zgodnie z instrukcją modelu.
 
-- koszulkę,
+**Założenie opaski**
 
-- element odzieży,
+Gdy widać ranę, uczestnik zakłada opaskę 5–7 cm powyżej niej, w kierunku tułowia, poza stawem. Dociąga taśmę, obraca krępulec do ustania krwawienia i blokuje go. Zabezpiecza taśmę, sprawdza efekt, zapisuje godzinę i pozostawia opaskę widoczną.
 
-- inny odpowiedni materiał.
+**Krwotok trwa**
 
-Pakowanie można zastosować, jeśli rana nadaje się do tej techniki.
+Sprawdza położenie opaski i dociąga ją. Jeśli krew nadal wypływa, zakłada drugą tuż nad pierwszą, bliżej tułowia. Zapisuje czas jej założenia. Gdy nie ma drugiej opaski, mocno uciska ranę. Ponownie ocenia efekt.
 
-## 10. Efekty uczenia się
+**Dziecko lub niemowlę**
 
-Po zakończeniu kursu uczestnik:
+Przed obróceniem krępulca sprawdza, czy taśmę można ciasno dopasować. Jeśli nie, nadal mocno uciska ranę ręką. Może użyć gazy hemostatycznej, jeżeli ją ma i umie się nią posłużyć.
 
-### WIEDZA
+Świadek zdarzenia nie luzuje ani nie zdejmuje opaski.
 
-- rozumie znaczenie szybkiej kontroli krwotoku,
+### Konwersja opaski w module 4 / Tylko KPP+ na trenażerze
 
-- zna podstawowe metody kontroli ciężkiego krwawienia,
+Uczestnik sprawdza czas i możliwość zatamowania krwotoku opatrunkiem. Próbę wyklucza wstrząs, krwotok po amputacji lub brak możliwości ścisłej obserwacji i szybkiej reakcji. Gdy czas założenia opaski jest nieznany lub brakuje potwierdzenia warunków z pkt 11.4 SK-03, pozostawia opaskę zaciśniętą. W drugim scenariuszu ćwiczy konwersję według pkt 11.5–11.6. Przy nawrocie natychmiast ponownie zaciska opaskę i sprawdza efekt. Na karcie TCCC zapisuje czas konwersji lub ponownego zaciśnięcia. Kontroluje ranę także po przeniesieniu.
 
-- rozumie konieczność oceny skuteczności zastosowanej techniki.
+### Moduł 5. Działanie łączone i przekazanie poszkodowanego
 
-### UMIEJĘTNOŚCI
+_SK-03, pkt 12–16 i załącznik A / SKS-P01, slajdy 2, 6, 10, 17 i 20–23_
 
-- wykonuje skuteczny ucisk bezpośredni,
+Uczestnik ocenia efekt i reaguje na nawrót krwawienia. Ponownie sprawdza reakcję i oddech. Okrywa poszkodowanego, izoluje go od zimnego podłoża, pozostawia opaskę widoczną i przekazuje ZRM czas jej założenia. Przy podejrzeniu krwotoku wewnętrznego pilnie wzywa pomoc.
 
-- wykonuje pakowanie odpowiedniej rany,
+Jeśli poszkodowany nie reaguje i nie oddycha prawidłowo, uczestnik rozpoczyna resuscytację krążeniowo-oddechową (RKO), wykonuje polecenia dyspozytora i używa defibrylatora (AED), gdy tylko jest dostępny. Gdy pomagają dwie osoby, jedna tamuje masywny krwotok, a druga wzywa pomoc, ocenia oddech i w razie potrzeby prowadzi RKO.
 
-- stosuje opatrunek uciskowy,
+Priorytet tamowania krwotoku w urazowym zatrzymaniu krążenia opisuje SK-03, pkt 14.
 
-- prawidłowo zakłada fabryczną opaskę uciskową,
+**Źródła według numeracji SK-03**
 
-- rozpoznaje nieskuteczność zastosowanej techniki i podejmuje działanie korygujące.
+- [01 · ERC/PRC 2025 s. 8, 13–14, 25](<https://www.prc.krakow.pl/wp-content/uploads/2026/10/wytyczne-ERC-2025_pierwsza-pomoc_i_C.pdf#page=8>)
+- [04 · ANZCOR 9.1.1](<https://www.anzcor.org/home/first-aid/guideline-9-1-1-first-aid-for-management-of-bleeding>)
+- [05 · IFRC 2025](<https://www.ifrc.org/sites/default/files/2026-03/IFRC%20International%20First%20Aid,%20Resuscitation%20and%20Education%20Guidelines%202025.pdf>)
+- [08 · RCUK 2025](<https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines>)
+- [15 · ARC, opaska](<https://www.redcross.org/take-a-class/resources/articles/how-to-apply-a-tourniquet>)
+- [16 · Instrukcja C-A-T](<https://www.narescue.com/downloadable/download/sample/sample_id/2798/>)
+- [17 · CoTCCC 2026 pkt 6g](<https://books.allogy.com/web/tenant/8/books/b729b76a-1a34-4bf7-b76b-66bb2072b2a7/>)
+- [18 · JTS](<https://books.allogy.com/web/tenant/8/books/a30c619d-7270-4bfe-be4f-eb4d27adc783/>)
+- [21 · ERC/PRC BLS](<https://www.prc.krakow.pl/wp-content/uploads/2026/07/wytyczne-ERC-2025_BLS_final.pdf>)
+- [23 · ERC, urazowe NZK s. 29–31](<https://www.erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf#page=29>)
 
-### POSTAWA
+## Efekty i ocena umiejętności
 
-- reaguje na oczywiste zagrożenie bez zbędnej zwłoki,
+_PUNKTY 9–12 / OCENA · SK-03 / pkt 7 i 17–22, załącznik B_
 
-- zachowuje świadomość własnego bezpieczeństwa,
+### 9. Zasada dotycząca improwizowanych opasek uciskowych
 
-- wykorzystuje dostępne zasoby,
+Kurs podstawowy SKS nie obejmuje opasek improwizowanych. Gdy nie ma fabrycznej opaski, uczestnik mocno i bez przerwy uciska ranę. Może użyć gazy lub czystej tkaniny. Po przeszkoleniu może pakować ranę spełniającą warunki z modułu 3.
 
-- sprawdza efekt własnego działania.
+### 10. Efekty uczenia się
 
-## 11. Ocena uczestnika
+**Wiedza**
 
-Kurs podstawowy nie kończy się formalnym egzaminem końcowym.
+Uczestnik wyjaśnia, kiedy sam ucisk wystarcza, kiedy można pakować ranę i kiedy potrzebna jest opaska. Wie, po czym poznać, że krwawienie ustało.
 
-Ocena prowadzona jest na bieżąco podczas ćwiczeń praktycznych.
+**Umiejętności**
 
-Instruktor:
+Samodzielnie tamuje symulowany krwotok. Sprawdza efekt, koryguje nieskuteczną technikę i reaguje na nawrót. W grupie KPP+ potrafi też ocenić wskazania do konwersji i przeprowadzić ją na trenażerze.
 
-- obserwuje wykonanie,
+**Postawa**
 
-- identyfikuje błędy,
+Działa bez zwłoki, dba o bezpieczeństwo i korzysta z dostępnych materiałów. Utrzymuje kontakt z poszkodowanym i obserwuje jego stan.
 
-- wskazuje błąd i pokazuje, jak go poprawić,
+### 11. Ocena uczestnika i certyfikat
 
-- umożliwia ponowne wykonanie czynności,
+Kurs podstawowy nie kończy się formalnym egzaminem. Instruktor ocenia pracę na bieżąco, bez punktów. Przerywa niebezpieczną próbę, pokazuje korektę i sprawdza jej wykonanie. Może korzystać z karty obserwacji.
 
-- potwierdza uzyskanie wymaganego poziomu umiejętności.
+Instruktor wydaje certyfikat, gdy uczestnik samodzielnie i poprawnie wykona wszystkie zadania wymagane w swojej grupie. Wynik „Powtórzyć” oznacza, że przed wydaniem certyfikatu uczestnik musi poprawnie powtórzyć zadanie.
 
-Formalny egzamin jest elementem procesu przygotowania i certyfikacji instruktorów, a nie uczestników kursu podstawowego.
+#### Jak korzystać z karty obserwacji ćwiczeń
 
-## 12. Dokument nadrzędny dotyczący realizacji
+**Wiersze 01–09**
 
-Szczegółowe zasady prowadzenia kursu, wymagania dotyczące poszczególnych technik, organizacji ćwiczeń oraz jakości szkolenia określa SK-03 — Standard szkoleniowy STOP KRWOTOKOM SYSTEM.
+Dla wszystkich. Instruktor ocenia ostatnią próbę każdego zadania jako „Wykonano” lub „Powtórzyć”.
 
-## 13. Planowany moduł K9 w kursie instruktorskim
+**Wiersze 10–12**
 
-Przygotowujemy moduł K9 poświęcony tamowaniu krwotoków u psów. Po wdrożeniu będzie on obowiązkową częścią praktyczną kursu instruktorskiego. Obejmie bezpieczeństwo, dobór technik i wyposażenia, ćwiczenia praktyczne oraz ocenę skuteczności. Szczegółowy konspekt, czas zajęć i kryteria oceny zostaną ustalone przed uruchomieniem modułu.
+Tylko KPP+. Ocenia się decyzję o konwersji, jej wykonanie na trenażerze i reakcję na nawrót. Dla świadków zaznacza się „N/D” (nie dotyczy).
 
+Formalny egzamin dotyczy kandydatów na instruktorów i odbywa się na odrębnych zasadach.
+
+### 12. Dokument nadrzędny dotyczący realizacji kursu
+
+SK-03 określa techniki, organizację ćwiczeń, błędy krytyczne i zasady oceny. Kryteria zawierają też slajdy 25–26 prezentacji SKS-P01.
+
+Konwersja opaski jest wymogiem szkoleniowym SKS dla KPP+. Art. 14 pkt 2 ustawy o Państwowym Ratownictwie Medycznym nie wymienia jej wprost. Kurs nie rozszerza uprawnień. Ratownik działa w granicach swoich kompetencji i zgodnie z procedurami jednostki.
+
+**Źródła według numeracji SK-03**
+
+- [02 · AHA/ARC 2024 pkt 4.7 i 9.1](<https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines>)
+- [05 · IFRC 2025 s. 257 i 260–261](<https://www.ifrc.org/sites/default/files/2026-03/IFRC%20International%20First%20Aid,%20Resuscitation%20and%20Education%20Guidelines%202025.pdf#page=257>)
+- [08 · RCUK 2025](<https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines>)
+- [19 · Ustawa o PRM art. 14 pkt 2](<https://eli.gov.pl/api/acts/DU/2026/141/text/O/D20260141.pdf#page=9>)

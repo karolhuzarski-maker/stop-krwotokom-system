@@ -1,48 +1,27 @@
-# Materiały instruktorskie SKS — źródła i stałe adresy
+# Materiały instruktorskie SKS
 
-Aktualizacja: 11.12.2026. Do SK-01, SK-02 i SK-03 dodano wyłącznie informacje o planowanym module K9 kursu instruktorskiego. Zachowano dotychczasową treść, układ i liczbę stron polskich PDF-ów.
+## Wydanie 1.0 z 19.12.2026 r.
 
-## Zakres
-Biblioteka w zakładce **Materiały** portalu SKS jest oparta na prywatnym bucketcie Supabase Storage `instructor-materials`. Standard szkoleniowy SK-03 jest dostępny tylko po uwierzytelnieniu i spełnieniu warunków RLS.
+Na [stronie głównej](https://stopkrwotokom-system.pl/) są dwa publiczne dokumenty. Każdy z dwóch wcześniejszych adresów z końcówką `_0.9.pdf` otwiera tę samą treść co odpowiedni PDF 1.0. Przy aktualizacji trzeba podmienić także kopię pod wcześniejszym adresem.
 
-Na stronie publicznej, przy opisie systemu, dostępne są:
-- `assets/docs/SK-01_Preambula_SKS_0.9.pdf` — Preambuła;
-- `assets/docs/SK-02_Karta_programu_SKS_0.9.pdf` — Karta programu.
+| Dokument | Edytowalna treść | PDF |
+|---|---|---|
+| SK-01 | [Preambuła](<SK-01 Preambula PL.md>) | [2 strony](../assets/docs/SK-01_Preambula_SKS_1.0.pdf) |
+| SK-02 | [Karta programu](<SK-02 Karta programu PL.md>) | [6 stron](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf) |
 
-W prywatnej bibliotece instruktora pozostaje `SK-03_Standard_szkoleniowy_SKS_0.9.pdf` — Standard szkoleniowy.
+W [portalu instruktora](https://stopkrwotokom-system.pl/#panel/materials) są oba powyższe PDF-y, standard SK-03, prezentacja SKS-P01 oraz scalony komplet. Standard, prezentacja i komplet są przeznaczone wyłącznie dla autoryzowanych instruktorów i Centrali. Nie umieszczaj ich w publicznym repozytorium ani w serwisie GitHub Pages.
 
-**Uwaga:** 0.9 oznacza redakcyjną wersję roboczą, a 1.0 w podtytule oznacza wersję programu. Zawartość **nie została jeszcze poddana pełnemu audytowi klinicznemu i prawnemu**.
+## Aktualizacja prywatnych dokumentów
 
-## Jednorazowa aktywacja bezpiecznego uploadu
-1. Jako właściciel projektu Supabase otwórz **SQL Editor → New query**.
-2. Skopiuj i wykonaj `backend/004_private_materials_admin.sql` (w repozytorium).
-3. Załóż, że `backend/001_invite_only_access.sql` i `backend/003_centrala_sks.sql` są już wykonane.
+1. W panelu Centrali wejdź w **Materiały** i wybierz **Publikacja materiałów**. Prześlij PDF-y z zatwierdzonego wydania. Ponowne przesłanie tej samej nazwy zastępuje plik.
+2. Przy zmianie nazwy zaktualizuj katalog `skMaterialCatalogue` w `assets/js/app.js` i oznaczenie wersji skryptu w `index.html`. Upewnij się, że każdemu wpisowi odpowiada właściwy PDF w katalogu głównym prywatnego magazynu `instructor-materials`.
+3. Otwórz i pobierz dokumenty. Sprawdź zgodność z oryginałami, a także brak publicznego dostępu do plików prywatnych. Przenieś stare pliki z katalogu głównego do archiwum w prywatnym magazynie. Do operacji na plikach używaj Supabase Storage.
+4. Odśwież portal. Wersje archiwalne i pliki robocze nie powinny pojawiać się na liście.
 
-Ta migracja pozostawia bucket prywatnym, dopuszcza odczyt dla aktywnych instruktorów i administratora oraz dopuszcza przesyłanie pliku PDF tylko dla jedynego administratora Centrali SKS.
+Dostęp do odczytu kontrolują zasady RLS. Link do pobrania jest ważny 60 sekund. Wgranie plików do GitHub Pages nie aktualizuje magazynu portalu. Przy nowej instalacji uwzględnij migracje w `backend/`, w tym `004_private_materials_admin.sql` i `013_materials_multiformat.sql`.
 
-## Publikacja PDF-ów w portalu
-1. Pobierz `SK-03_Standard_szkoleniowy_SKS_0.9.pdf` i zapisz go lokalnie.
-2. Zaloguj się jako administrator i otwórz: `https://stopkrwotokom-system.pl/#panel/materials`.
-3. W dolnej części sekcji **Publikacja dokumentów — Centrala SKS** wybierz plik SK-03.
-4. Kliknij **Opublikuj pliki PDF**.
-5. Po ponownym załadowaniu biblioteki karta Standardu szkoleniowego pokaże **Dostępny PDF**. Prawa dostępu są egzekwowane w Supabase przez RLS.
+## Pozostałe źródła
 
-**Nie** przesyłaj SK-03, ZIP-a ani źródłowych plików Markdown do publicznego folderu `assets/`, bo obejdzie to kontrolę dostępu. Nazwa pliku i rozszerzenie `.pdf` muszą pozostać niezmienione przy tym pierwszym wdrożeniu.
+Polskie źródła standardu SK-03 sprzed wydania 1.0 pozostają w prywatnym repozytorium `karolhuzarski-maker/polish-bleed-control-system`. Wcześniejszy skrypt `tools/publish_material.py` obsługuje jedynie trzy określone nazwy plików 0.9 i limit 10 MiB. Nie obsługuje kompletnego wydania 1.0.
 
-## Aktualizacje
-
-Adresy dokumentów są stałe. Przy poprawkach zachowaj istniejące nazwy plików, także końcówkę `_0.9.pdf`; aktualną datę i stan dokumentu podawaj wewnątrz PDF-a. Historię zmian przechowuje GitHub. Nie trzeba zmieniać kart dokumentów ani ich linków w `index.html`.
-
-| Dokument | Edytowalna treść | Publikowany PDF |
-| --- | --- | --- |
-| SK-01 PL | `docs/SK-01 Preambula PL.md` | `assets/docs/SK-01_Preambula_SKS_0.9.pdf` w tym repozytorium |
-| SK-02 PL | `docs/SK-02 Karta programu PL.md` | `assets/docs/SK-02_Karta_programu_SKS_0.9.pdf` w tym repozytorium |
-| SK-03 PL | `instructor-materials/SK-03 Standard szkoleniowy PL.md` w prywatnym repozytorium `karolhuzarski-maker/polish-bleed-control-system` | `instructor-materials/SK-03_Standard_szkoleniowy_SKS_0.9.pdf` w tym samym prywatnym repozytorium; kopia do odczytu w prywatnym Supabase Storage |
-
-Przy edycji utrzymuj zgodność Markdown i PDF. Polskie Markdowny są edytowalnym zapisem pełnej treści; sama zmiana Markdown nie przebudowuje PDF-a. Publiczne PDF-y aktualizuje się pod powyższymi ścieżkami w GitHubie. GitHub Pages publikuje je pod dotychczasowymi adresami bez edytowania strony.
-
-SK-03 PL po zapisaniu w prywatnym GitHubie wymaga zastąpienia pliku pod tą samą nazwą w prywatnym bucketcie `instructor-materials` projektu `STOP-KRWOTOKOM-PORTAL`. Preferowana publikacja odbywa się bezpośrednio przez `tools/publish_material.py` w prywatnym repozytorium. Skrypt przesyła gotowy PDF z katalogu roboczego agenta, bez pobierania na komputer użytkownika i bez okna wyboru pliku. Korzysta z istniejącego dostępu administratora, sprawdza aktualny plik przed podmianą i porównuje wynik bajt po bajcie. Instrukcja jest w prywatnym `instructor-materials/README.md`. Alternatywnie można użyć panelu Centrali opisanego wyżej lub **Supabase → Storage → instructor-materials → Replace file**.
-
-Nie ma automatycznej synchronizacji między GitHubem i Supabase. Publikacja jest częścią aktualizacji wykonywanej przez osobę lub agenta; użytkownik nie musi ponownie dostarczać źródła ani przepinać linków. Jeśli w bucketcie nadal są kopie SK-01 i SK-02, zastąp je również aktualnymi PDF-ami. 11.12.2026 bezpośrednio opublikowano i zweryfikowano wszystkie trzy uzupełnione polskie PDF-y.
-
-SK-03 pozostaje materiałem prywatnym. Nie przenoś jego PDF-a ani Markdown do publicznego repozytorium. Angielskie SK-01 i SK-02 są utrzymywane w `karolhuzarski-maker/pbcs-preview/docs/`; angielski SK-03 jest obok polskiego standardu w prywatnym repozytorium. Dokładne mapowanie i sposób budowy PDF-a EN opisano w jego `instructor-materials/README.md`.
+Angielskie SK-01 i SK-02 są utrzymywane w `karolhuzarski-maker/pbcs-preview/docs/`. Angielski SK-03 jest obok polskiego standardu w prywatnym repozytorium. Dokładne mapowanie i sposób budowy PDF-a EN opisano w jego `instructor-materials/README.md`.

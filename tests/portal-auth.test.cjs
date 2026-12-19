@@ -333,29 +333,29 @@ test('Central SKS register failures never return a fictitious list', async () =>
 
 test('active instructors can list private materials, not arbitrary Storage files', async () => {
   const { auth, calls } = harness({ materialList: { data: [
-    { name: 'SK-01_Preambula_SKS_0.9.pdf' }, { name: 'random-file.html' }
+    { name: 'SK-01_Preambula_SKS_1.0.pdf' }, { name: 'random-file.html' }
   ], error: null } });
   await auth.init();
   const files = await auth.listInstructorMaterials();
   assert.equal(files.length, 1);
-  assert.equal(files[0].name, 'SK-01_Preambula_SKS_0.9.pdf');
+  assert.equal(files[0].name, 'SK-01_Preambula_SKS_1.0.pdf');
   assert.ok(calls.some(c => c[0] === 'storage' && c[1] === 'instructor-materials'));
 });
 
 test('private document links are short-lived and require authenticated access', async () => {
   const { auth, calls } = harness();
   await auth.init();
-  assert.equal(await auth.getInstructorMaterialUrl('SK-02_Karta_programu_SKS_0.9.pdf'),
+  assert.equal(await auth.getInstructorMaterialUrl('SK-02_Karta_programu_SKS_1.0.pdf'),
     'https://example.test/signed-pdf');
   assert.ok(calls.some(c => c[0] === 'signedUrl' && c[2] === 60));
   await assert.rejects(auth.getInstructorMaterialUrl('../../unsafe.pdf'), /Nieprawidłowy/);
   await auth.signOut();
-  await assert.rejects(auth.getInstructorMaterialUrl('SK-01_Preambula_SKS_0.9.pdf'), /Brak aktywnego/);
+  await assert.rejects(auth.getInstructorMaterialUrl('SK-01_Preambula_SKS_1.0.pdf'), /Brak aktywnego/);
   await assert.rejects(auth.listInstructorMaterials(), /Brak aktywnego/);
 });
 
 test('only central administrator can upload PDF files to private materials', async () => {
-  const file = { name: 'SK-03_Standard_szkoleniowy_SKS_0.9.pdf', type: 'application/pdf', size: 12345 };
+  const file = { name: 'SK-03_Standard_szkoleniowy_SKS_1.0.pdf', type: 'application/pdf', size: 12345 };
   const instructor = harness();
   await instructor.auth.init();
   await assert.rejects(instructor.auth.uploadInstructorMaterials([file]), /Centrali SKS/);
@@ -371,12 +371,23 @@ test('admin upload rejects unsupported filenames and oversized files before send
   const { auth, calls } = harness({ centralPermission: { data: true, error: null } });
   await auth.init();
   for (const file of [
+    { name: 'folder\\SK-01_bad.pdf', type: 'application/pdf', size: 1000 },
     { name: '../SK-01_bad.pdf', type: 'application/pdf', size: 1000 },
     { name: 'SK-01_bad.html', type: 'text/html', size: 1000 },
-    { name: 'SK-01_bad.pdf', type: 'application/pdf', size: 11 * 1024 * 1024 },
+    { name: 'SK-01_bad.pdf', type: 'application/pdf', size: 100 * 1024 * 1024 + 1 },
     { name: 'SK-01_bad.pdf', type: 'text/html', size: 1000 }
-  ]) await assert.rejects(auth.uploadInstructorMaterials([file]), /Dozwolone/);
+  ]) await assert.rejects(auth.uploadInstructorMaterials([file]), /Nieobsługiwany format lub rozmiar/);
   assert.equal(calls.some(c => c[0] === 'upload'), false);
+});
+
+test('the 50-page instructor bundle fits the live 100 MiB limit and stays private', async () => {
+  const name = 'SKS_Komplet_1.0.pdf';
+  const file = { name, type: 'application/pdf', size: 11854049 };
+  const { auth, calls } = harness({ centralPermission: { data: true, error: null } });
+  await auth.init();
+  assert.deepEqual(await auth.uploadInstructorMaterials([file]), [name]);
+  assert.ok(calls.some(c => c[0] === 'storage' && c[1] === 'instructor-materials'));
+  assert.ok(calls.some(c => c[0] === 'upload' && c[1] === name && c[3].contentType === 'application/pdf'));
 });
 
 test('private material API errors cannot show fictitious available documents', async () => {

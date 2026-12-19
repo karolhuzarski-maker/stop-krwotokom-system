@@ -1,77 +1,79 @@
-SK-01   /   DOKUMENTACJA SYSTEMOWA
+# SK-01 · Preambuła
 
-# PREAMBUŁA
+STOP KRWOTOKOM SYSTEM · H-CORE EDU · Wersja 1.0 · 19.12.2026
 
-Moduł K9 · 11.12.2026   |   Redakcja · 12.12.2026
+[Wydanie PDF](../assets/docs/SK-01_Preambula_SKS_1.0.pdf)
 
 ## Polski system kontroli krwotoków
 
-Wersja dokumentu: 0.9 (robocza)   ·   Data opracowania: 23.11.2026
+Przy masywnym krwotoku liczą się pierwsze minuty. Zanim dotrze zespół ratownictwa medycznego, pomocy może udzielić ktoś z rodziny, współpracownik lub inny świadek zdarzenia.
 
-Program: STOP KRWOTOKOM 1.0   ·   Właściciel systemu: H-CORE EDU
+STOP KRWOTOKOM SYSTEM (SKS) uczy, jak rozpoznać i zatamować krwotok zagrażający życiu. Właścicielem systemu jest H-CORE EDU.
 
-Ciężki krwotok jest jednym z bezpośrednich zagrożeń życia, w których pierwsze minuty mają szczególne znaczenie.
+### Prostota
 
-Zanim na miejsce zdarzenia dotrą profesjonalne służby ratownicze, najbliżej osoby poszkodowanej znajdują się zwykle świadkowie zdarzenia, współpracownicy, członkowie rodziny lub inne osoby obecne w jej otoczeniu.
+Zasady pomocy muszą być zrozumiałe także w silnym stresie. Świadek ocenia bezpieczeństwo, reakcję poszkodowanego i krwawienie. Masywny krwotok tamuje od razu. Jeśli ubranie zasłania ranę, odsuwa je i mocno uciska źródło krwawienia. Jednocześnie wzywa pomoc lub prosi o to inną osobę.
 
-To oni mogą rozpocząć tamowanie krwotoku jeszcze przed przybyciem zespołu ratownictwa medycznego.
+### Skuteczność
 
-STOP KRWOTOKOM SYSTEM powstał jako polski, niezależny system edukacyjny poświęcony rozpoznawaniu i kontroli krwotoków zagrażających życiu.
+Uczestnik dobiera metodę do miejsca urazu. Po każdej czynności sprawdza, czy krwawienie ustało. Jeśli krwotok trwa lub powraca, poprawia technikę albo wybiera inną metodę i ponownie ocenia efekt.
 
-System opiera się na trzech podstawowych wartościach:
+### Odpowiedzialność
 
-## PROSTOTA
+Instruktor odpowiada za bezpieczeństwo zajęć, jakość nauczania i zgodność kursu ze standardem SKS. Po pokazie każdy uczestnik wykonuje zadanie samodzielnie. W razie błędu instruktor pokazuje, co poprawić, i obserwuje kolejną próbę.
 
-Osoba udzielająca pomocy powinna otrzymać jasne zasady działania, które można zastosować również w sytuacji silnego stresu.
+Certyfikat potwierdza, że uczestnik samodzielnie i poprawnie wykonał zadania wymagane w swojej grupie. Instruktor ocenia je na bieżąco, bez punktów i bez egzaminu końcowego. Formalny egzamin dotyczy kandydatów na instruktorów.
 
-Nie uczymy większej liczby procedur, niż jest to potrzebne do skutecznego działania.
+Opracowano 23.11.2026 r. / Wersja 1.0 z 19.12.2026 r.
 
-## SKUTECZNOŚĆ
+_MATERIAŁY SKS SK-02, pkt 1–5 i 10–12 / SK-03, pkt 2–5 i 14–21 / SKS-P01, slajdy 1–7, 23 i 25–26_
 
-Celem szkolenia nie jest samo poznanie techniki.
+**Źródła według numeracji SK-03**
 
-Celem jest uzyskanie rzeczywistego efektu — zatrzymania krwawienia.
+- [01 · ERC/PRC 2025 s. 6 i 12–13](<https://www.prc.krakow.pl/wp-content/uploads/2026/10/wytyczne-ERC-2025_pierwsza-pomoc_i_C.pdf#page=6>)
+- [02 · AHA/ARC 2024 pkt 4.7 i 9.1](<https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines>)
+- [07 · PSC 2026 s. 15–17](<https://fpmns.fr/assets/doc/Recommandations_PS/R%C3%A9f%C3%A9rences%20techniques%20nationales%20PSC_juillet%202026.pdf.pdf#page=15>)
 
-Każde działanie powinno kończyć się oceną jego skuteczności.
+## Niezależność i rozwój systemu
 
-## ODPOWIEDZIALNOŚĆ
+_STOP KRWOTOKOM SYSTEM · Program STOP KRWOTOKOM 1.0_
 
-Certyfikat ukończenia szkolenia powinien oznaczać zdobycie określonych umiejętności, a nie wyłącznie obecność na kursie.
+SKS powstał w Polsce jako niezależny system edukacyjny. Jego twórcy doceniają wkład międzynarodowych programów, w tym STOP THE BLEED®, w nauczanie kontroli krwotoków. SKS nie jest tłumaczeniem ani polską edycją zagranicznego programu.
 
-Instruktor odpowiada za jakość nauczania, zgodność szkolenia ze standardem oraz prawidłowe przygotowanie uczestnika do działania.
+SKS ma własny program, metody nauczania oraz zasady organizacji kursów, przygotowania instruktorów i certyfikacji. Celem jest budowanie trwałego standardu nauczania, który odpowiada potrzebom uczestników i uwzględnia organizację ratownictwa medycznego w Polsce.
 
-Polski program uwzględnia lokalne warunki i organizację ratownictwa medycznego. Jego międzynarodowa wersja nosi nazwę Polish Bleed Control System (PBCS). Obie wersje opierają się na wspólnych założeniach programowych i metodycznych.
+### Zakres kursu podstawowego
 
-Twórcy systemu uznają znaczenie istniejących międzynarodowych programów edukacyjnych dotyczących kontroli krwotoków, w tym programu STOP THE BLEED®.
+STOP KRWOTOKOM 1.0 to stacjonarny kurs praktyczny dla dorosłych. Wszyscy uczestnicy ćwiczą ucisk bezpośredni, zakładanie opatrunku uciskowego, pakowanie odpowiedniej rany i użycie fabrycznej opaski uciskowej. Świadek zdarzenia nie luzuje ani nie zdejmuje opaski.
 
-STOP KRWOTOKOM SYSTEM nie jest jednak polską wersją ani tłumaczeniem zagranicznego programu.
+W module 4 tylko ratownicy KPP (kwalifikowana pierwsza pomoc) i personel medyczny ćwiczą konwersję opaski na trenażerze. SKS wymaga, by uczestnicy tej grupy (KPP+) potrafili ocenić wskazania, wykonać konwersję, uzasadnić odstąpienie od próby i zareagować na nawrót krwawienia. Ukończenie kursu nie rozszerza uprawnień.
 
-Program ma własne zasady organizacji kursów, przygotowania instruktorów i certyfikacji uczestników.
+### Wspólny standard nauczania
 
-Niezależność ta umożliwia tworzenie własnych standardów jakości, aktualizowanie programu wraz z rozwojem wiedzy oraz dostosowywanie systemu do potrzeb osób szkolonych w Polsce.
+Instruktorzy korzystają z tych samych materiałów i kryteriów oceny umiejętności.
 
-Chcemy stworzyć trwały polski standard nauczania kontroli krwotoków.
+**SK-02**
 
-Przygotowujemy moduł K9 poświęcony tamowaniu krwotoków u psów. Po wdrożeniu będzie on obowiązkową częścią praktyczną kursu instruktorskiego.
+Karta programu określa cele kursu, zakres pięciu modułów i oczekiwane umiejętności uczestników.
 
-Program obejmuje:
+**SK-03**
 
-- jednolity program szkoleniowy,
+Standard szkoleniowy opisuje techniki, zasady prowadzenia ćwiczeń i kryteria oceny wykonania.
 
-- standard prowadzenia kursów,
+**SKS-P01**
 
-- system przygotowania instruktorów,
+Prezentacja pomaga instruktorowi pokazać techniki i dobrać ćwiczenia do grupy. Osobny dodatek K9 dotyczy pierwszej pomocy u psa.
 
-- wspólne materiały dydaktyczne,
+SKS dokumentuje szkolenia i ocenia ich jakość. Twórcy systemu aktualizują program na podstawie wyników badań, wytycznych, instrukcji producentów sprzętu, doświadczeń z kursów oraz wyników kontroli jakości.
 
-- określone kryteria jakości,
+O wartości kursu świadczy to, czy osoba obecna przy poszkodowanym potrafi mu pomóc, zanim przyjadą ratownicy.
 
-- certyfikację,
+**ROZPOZNAJ. DZIAŁAJ. SPRAWDŹ SKUTECZNOŚĆ.**
 
-- dokumentowanie prowadzonych szkoleń,
+_MATERIAŁY SKS SK-02, pkt 4–8 i 12 / SK-03, pkt 3, 8–11, 17–22 i zał. C / SKS-P01, slajdy 7–19 i 24–26_
 
-- rozwój programu wraz z aktualizacją wiedzy i doświadczeń szkoleniowych.
+**Źródła według numeracji SK-03**
 
-Najważniejsze jest to, co potrafi zrobić osoba, która jako pierwsza znajdzie się przy poszkodowanym. Powinna umieć rozpoznać groźny krwotok, podjąć działanie i sprawdzić jego skuteczność.
-
-## ROZPOZNAJ. DZIAŁAJ. SPRAWDŹ SKUTECZNOŚĆ.
+- [08 · RCUK 2025](<https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines>)
+- [17 · CoTCCC 2026 pkt 6g](<https://books.allogy.com/web/tenant/8/books/b729b76a-1a34-4bf7-b76b-66bb2072b2a7/>)
+- [19 · Ustawa o PRM art. 14 pkt 2](<https://eli.gov.pl/api/acts/DU/2026/141/text/O/D20260141.pdf#page=9>)

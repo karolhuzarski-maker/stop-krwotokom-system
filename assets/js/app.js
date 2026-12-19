@@ -438,8 +438,16 @@ async function drawMyCourses() {
 }
 
 const skMaterialCatalogue = [
-  {names:['SK-03_Standard_szkoleniowy_SKS_0.9.pdf'], code:'SK-03', title:'Standard szkoleniowy',
-    detail:'Obowiązujące założenia technik, organizacji ćwiczeń i oceny uczestnika.', version:'WERSJA ROBOCZA 0.9'}
+  {names:['SKS_Komplet_1.0.pdf'], code:'SKS', title:'Komplet materiałów',
+    detail:'Preambuła, karta programu, standard i prezentacja w jednym pliku z zakładkami. 50 stron.', version:'WERSJA 1.0'},
+  {names:['SK-01_Preambula_SKS_1.0.pdf'], code:'SK-01', title:'Preambuła',
+    detail:'Cele i zasady STOP KRWOTOKOM SYSTEM. 2 strony.', version:'WERSJA 1.0'},
+  {names:['SK-02_Karta_programu_SKS_1.0.pdf'], code:'SK-02', title:'Karta programu',
+    detail:'Pięć modułów kursu podstawowego, organizacja ćwiczeń i warunki ukończenia. 6 stron.', version:'WERSJA 1.0'},
+  {names:['SK-03_Standard_szkoleniowy_SKS_1.0.pdf'], code:'SK-03', title:'Standard szkoleniowy',
+    detail:'Techniki, scenariusze i kryteria oceny. Zawiera kartę dla świadka i interaktywną kartę obserwacji. 16 stron.', version:'WERSJA 1.0'},
+  {names:['SKS-P01_Kurs_podstawowy_1.0.pdf'], code:'SKS-P01', title:'Prezentacja kursu podstawowego',
+    detail:'26 slajdów ze źródłami. Prowadząc kurs dla świadków, przejdź ze slajdu 17 do 20, aby pominąć część dla KPP+.', version:'WERSJA 1.0'}
 ];
 function skMaterialHtml(value) {
   return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
@@ -473,9 +481,9 @@ function renderSKMaterials(files, isAdmin) {
     '<div class="sk-material-upload-row"><input id="sk-material-upload" type="file" multiple accept=".pdf,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.odt,.odp,.ods,.txt,.csv,.jpg,.jpeg,.png,.webp,.zip,.mp4,.webm,.mp3,.wav" aria-label="Wybierz materiały szkoleniowe"/>' +
     '<button class="button" id="sk-material-upload-button" type="button" onclick="uploadSKMaterials()">Opublikuj pliki</button></div>' +
     '<p class="sk-material-upload-status" id="sk-material-upload-status" role="status" aria-live="polite"></p></section>' : '';
-  return '<div class="sk-material-intro"><p>Materiały szkoleniowe dostępne dla autoryzowanych instruktorów. Pliki są przechowywane w prywatnym magazynie Supabase.</p></div>' +
+  return '<div class="sk-material-intro"><p>Wydanie 1.0 z 19.12.2026 r. Pobierz cały komplet lub wybierz osobny dokument.</p></div>' +
     '<div class="sk-material-grid">' + cards + '</div>' + admin +
-    '<p class="subtle" style="margin-top:18px">Wydanie 0.9 jest robocze; standard będzie aktualizowany po dalszym audycie.</p>';
+    '<p class="subtle" style="margin-top:18px">Standard SK-03, prezentacja i scalony komplet są przeznaczone wyłącznie dla autoryzowanych instruktorów SKS.</p>';
 }
 async function drawMaterials(state) {
   const view = document.getElementById('view');

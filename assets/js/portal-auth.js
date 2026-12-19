@@ -294,7 +294,7 @@
   function materialUploadName(fileName) {
     const input = String(fileName || '');
     const dot = input.lastIndexOf('.');
-    if (dot <= 0) return '';
+    if (dot <= 0 || /[\\/]/.test(input)) return '';
     const ext = input.slice(dot + 1).toLowerCase();
     if (!Object.prototype.hasOwnProperty.call(materialMimeTypes, ext)) return '';
     let stem = input.slice(0, dot).normalize('NFD')
@@ -339,7 +339,8 @@
     if (!files.length || files.length > 15) throw new Error('Wybierz od 1 do 15 plików.');
     const prepared = files.map(file => {
       const name = materialUploadName(file && file.name);
-      if (!name || !Number.isFinite(file.size) || file.size < 1 || file.size > 100 * 1024 * 1024) {
+      const mislabeledPdf = name.endsWith('.pdf') && /^(text\/html|application\/xhtml\+xml)(;|$)/i.test(file.type || '');
+      if (!name || mislabeledPdf || !Number.isFinite(file.size) || file.size < 1 || file.size > 100 * 1024 * 1024) {
         throw new Error('Nieobsługiwany format lub rozmiar pliku (limit 100 MB): ' + (file && file.name || 'plik'));
       }
       return { file, name, mime: materialMimeTypes[name.split('.').pop()] };
