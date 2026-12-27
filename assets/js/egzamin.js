@@ -303,7 +303,7 @@
     const note = byId('exam-retry-note');
     if (n >= 3 || !state.retry_at) {
       note.textContent = pilot ? 'Koniec pilotażu. Wyniki trzech podejść znajdziesz w Centrali SKS.' :
-        'Wykorzystano trzy podejścia. Autoryzacja nie została przyznana. Nie płać ponownie. W sprawie wyniku lub rozliczenia napisz z adresu zgłoszenia na stop@h-core.edu.pl. Podaj temat „SKS – trzy podejścia”. Nie przesyłaj kodu ani danych karty.';
+        'Wykorzystano trzy podejścia. Nie płać ponownie. Jeśli przy zakupie obowiązywał podział ceny z opłatą 100 zł za przygotowanie i egzamin, Centrala zwróci 150 zł z wpłaty 250 zł lub 400 zł z wpłaty 500 zł. W razie pytań o wynik lub rozliczenie napisz na stop@h-core.edu.pl z adresu zgłoszenia. Nie podawaj kodu ani danych karty.';
     } else if (state.can_retry) {
       nextAttempt = n + 1;
       const title = n === 1 ? 'Pierwsza poprawka' : 'Druga i ostatnia poprawka';
