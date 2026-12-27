@@ -437,3 +437,14 @@
 #exam-review .review-back { border:1px solid #8797a0; background:#fff; color:var(--ink); }
 #exam-review .review-back:hover { background:#edf2f4; }
 @media(max-width:480px){#exam-review{padding:18px}#exam-review .button{width:100%}}
+
+#exam-candidate { min-width: 0; border: 0; padding: 0; margin: 20px 0 0; }
+#exam-candidate[hidden], #candidate-error[hidden] { display: none; }
+#exam-candidate legend { font-size: 16px; font-weight: 700; padding: 0; margin: 0 0 6px; }
+#exam-candidate label { margin: 12px 0 5px; font-size: 14px; }
+#exam-candidate input { min-width: 0; width: 100%; padding: 10px 12px; min-height: 44px; font: inherit; font-size: 16px; color: var(--ink); }
+#exam-candidate input[aria-invalid="true"] { border-color: var(--red); }
+#exam-candidate a { display: inline-block; font-size: 13px; margin-top: 10px; text-decoration: underline; }
+#exam-candidate #candidate-error { margin-top: 9px; color: var(--red); font-weight: 600; }
+@media (min-width: 901px) and (max-height: 1050px) { #exam-intro { position: static; } }
+@media print { #exam-candidate { display: none !important; } }

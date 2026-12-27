@@ -24,6 +24,47 @@
   const codeInput = byId('exam-code');
   const intro = byId('exam-intro');
   const start = byId('exam-start');
+  const candidateBox = byId('exam-candidate');
+  const firstName = byId('candidate-first');
+  const lastName = byId('candidate-last');
+  const candidateError = byId('candidate-error');
+  function resetCandidate() {
+    candidateBox.hidden = true;
+    firstName.value = lastName.value = '';
+    clearCandidateError();
+  }
+  function clearCandidateError() {
+    candidateError.hidden = true;
+    candidateError.textContent = '';
+    for (const field of [firstName, lastName]) field.removeAttribute('aria-invalid');
+  }
+  function nameError(message, field) {
+    candidateError.textContent = message;
+    candidateError.hidden = false;
+    field.setAttribute('aria-invalid', 'true');
+    field.focus();
+  }
+  for (const field of [firstName, lastName]) field.addEventListener('input', clearCandidateError);
+  function readCandidate() {
+    for (const field of [firstName, lastName]) {
+      const value = field.value.normalize('NFC').trim().replace(/\s+/gu, ' ');
+      field.value = value;
+      if (!value) {
+        nameError(field === firstName ? 'Wpisz swoje imię.' : 'Wpisz swoje nazwisko.', field);
+        return;
+      }
+      if (value.length > 80 || !/^\p{L}[\p{L}\p{M} .'\u2019\u02bc\u2010\u2011-]*$/u.test(value)
+        || /[.'\u2019\u2010\u2011-]{2,}/u.test(value) || /['\u2019\u2010\u2011-]$/u.test(value)) {
+        nameError('Sprawdź dane. Dozwolone są litery, spacje, łączniki, kropki i apostrofy.', field);
+        return;
+      }
+    }
+    if (firstName.value.length + lastName.value.length > 159) {
+      nameError('Imię i nazwisko razem ze spacją mogą mieć do 160 znaków.', lastName);
+      return;
+    }
+    return { first: firstName.value, last: lastName.value };
+  }
   const exam = byId('exam-form');
   const questions = byId('exam-questions');
   const submit = byId('exam-submit');
@@ -71,7 +112,7 @@
 
   const endpoint = new URL('/functions/v1/sks-autoryzacja/test', config.supabaseUrl);
 
-  async function request(action, draft = {}, version = 0, editor = null, keepalive = false) {
+  async function request(action, draft = {}, version = 0, editor = null, keepalive = false, candidate = undefined) {
     const sentAt = performance.now();
     if (pilot) {
       if (pilotAccessLost) throw new Error('Zaloguj się ponownie.');
@@ -80,7 +121,7 @@
     }
     const response = await fetch(endpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: invitation, code, action, answers: draft, revision: version, editorId: editor }),
+      body: JSON.stringify({ id: invitation, code, action, answers: draft, revision: version, editorId: editor, candidate }),
       signal: AbortSignal.timeout(12000), keepalive
     });
     if (!response.ok) throw new Error('test_request_failed');
@@ -341,6 +382,11 @@
 
   function showState({ state, observedAt }) {
     if (pilotAccessLost) return;
+    if (state.status === 'name_required') {
+      nameError('Sprawdź imię i nazwisko przed rozpoczęciem testu.', firstName);
+      return;
+    }
+    if (state.status !== 'ready' && state.status !== 'unavailable') resetCandidate();
     if (['invalid', 'locked', 'reopened'].includes(state.status)) {
       stopEditing();
       result.hidden = true;
@@ -364,6 +410,7 @@
       showMessage('');
       result.hidden = true;
       showStudy(state.study);
+      candidateBox.hidden = pilot;
       intro.hidden = false;
       (prep.hidden ? byId('rule-title') : byId('prep-title')).focus({ preventScroll: true });
     } else if (state.status === 'active') {
@@ -433,12 +480,21 @@
     }
   }
 
-  async function enter(action, button, attempt = 0) {
+  async function enter(action, button, attempt = 0, candidate = undefined) {
+    if (button.disabled) return;
     button.disabled = true;
+    if (candidate) candidateBox.disabled = true;
     showMessage('');
-    try { showState(await request(action, {}, attempt)); }
-    catch { showMessage('Nie udało się połączyć. Spróbuj ponownie.'); }
-    finally { button.disabled = false; }
+    try {
+      const response = await request(action, {}, attempt, null, false, candidate);
+      if (candidate) candidateBox.disabled = false;
+      showState(response);
+    } catch {
+      if (candidate) {
+        candidateError.textContent = 'Nie potwierdzono rozpoczęcia. Otwórz ponownie link i wpisz kod, aby sprawdzić, czy test już trwa.';
+        candidateError.hidden = false;
+      } else showMessage('Nie udało się połączyć. Spróbuj ponownie.');
+    } finally { button.disabled = false; candidateBox.disabled = false; }
   }
 
   function scheduleSave(delay = 250) {
@@ -526,7 +582,13 @@
     expandForPrint();
     try { window.print(); } catch { restoreAfterPrint(); }
   });
-  start.addEventListener('click', () => enter('start', start));
+  start.addEventListener('click', () => {
+    if (start.disabled || intro.hidden || pilotAccessLost) return;
+    if (pilot) return enter('start', start);
+    clearCandidateError();
+    const candidate = readCandidate();
+    if (candidate) enter('start', start, 0, candidate);
+  });
   exam.addEventListener('submit', event => {
     event.preventDefault();
     reviewAnswers();

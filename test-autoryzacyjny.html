@@ -10,12 +10,12 @@
   <title>Test autoryzacyjny | Stop Krwotokom System</title>
   <link rel="icon" href="favicon.ico"/>
   <link rel="stylesheet" href="assets/css/account.css"/>
-  <link rel="stylesheet" href="assets/css/egzamin.css?v=20261227-review1"/>
+  <link rel="stylesheet" href="assets/css/egzamin.css?v=20261227-kandydat1"/>
   <script defer src="assets/js/portal-config.js"></script>
   <script defer src="assets/js/portal-auth.js?v=20261213-pilot2"></script>
   <link rel="stylesheet" href="assets/css/dokumenty.css?v=20261227-powrot1"/>
   <script defer src="assets/js/dokumenty.js?v=20261227-powrot1"></script>
-  <script defer src="assets/js/egzamin.js?v=20261227-powrot1"></script>
+  <script defer src="assets/js/egzamin.js?v=20261227-kandydat1"></script>
 </head>
 <body class="account-page">
   <main class="account-card exam">
@@ -85,6 +85,16 @@
         <p>W każdym pytaniu zaznacz jedną odpowiedź. Za poprawną odpowiedź otrzymasz jeden punkt. Po upływie czasu system oceni zapisane odpowiedzi. Przy wcześniejszym zakończeniu poprosimy o potwierdzenie.</p>
         <h3>Masz dwie poprawki</h3>
         <p>Jeśli nie zdasz, pierwszą poprawkę możesz rozpocząć od razu. Jeśli jej nie zaliczysz, druga będzie dostępna 7 dni po zakończeniu pierwszej.</p>
+        <fieldset id="exam-candidate" hidden>
+          <legend>Dane osoby zdającej</legend>
+          <p id="candidate-help">Podaj imię i nazwisko zgodnie z dokumentem potwierdzającym kwalifikacje. Te dane trafią do Centrali SKS.</p>
+          <label for="candidate-first">Imię</label>
+          <input id="candidate-first" type="text" name="given-name" autocomplete="given-name" maxlength="80" required aria-describedby="candidate-help candidate-error"/>
+          <label for="candidate-last">Nazwisko</label>
+          <input id="candidate-last" type="text" name="family-name" autocomplete="family-name" maxlength="80" required aria-describedby="candidate-help candidate-error"/>
+          <p id="candidate-error" role="alert" hidden></p>
+          <a href="polityka-prywatnosci.html" target="_blank" rel="noopener noreferrer">Jak przetwarzamy dane?</a>
+        </fieldset>
         <button class="button" id="exam-start" type="button" aria-describedby="start-tip">Rozpocznij test <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
         <p id="start-tip">Czas zacznie płynąć dopiero po kliknięciu „Rozpocznij test”.</p>
         <p id="pilot-detail" hidden>To próba w ramach pilotażu. Wynik nie wpływa na Twoje uprawnienia.</p>

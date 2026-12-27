@@ -382,3 +382,29 @@ test('candidate endpoint requires the invite code and forwards only valid answer
     { p_id: ids[0], p_code_verified: true, p_action: 'save', p_answers: { '1': 2 }, p_revision: 3, p_editor_id: editorId }
   ]);
 });
+
+test('candidate name is validated and confined to a verified initial start', async () => {
+  const { handler, delivered, examOperations } = await setup();
+  await handler(stripeRequest(stripeEvent()));
+  await handler(workerRequest());
+  const [{ mail }] = delivered.values();
+  const code = mail.text.match(/Kod dostępu\n(\d{8})/)[1];
+  const start = {id:ids[0],code,action:'start'};
+  const candidate = {first:'  Łucja    Maria ',last:'D’Ávila-Piątek'};
+  for (const invalid of [{},null,{first:' ',last:'Nowak'},{first:'Jan',last:'K1'},{first:'A'.repeat(81),last:'B'},
+      {first:'<img>',last:'Nowak'},{first:'Anna',last:'abc@example.test'}]) {
+    const res = await handler(examRequest({...start,candidate:invalid}));
+    assert.equal((await res.json()).status,'name_required');
+  }
+  assert.equal(examOperations.length,0);
+  const wrong = code==='00000000'?'11111111':'00000000';
+  await handler(examRequest({...start,candidate,code:wrong}));
+  assert.equal(examOperations.at(-1).p_code_verified,false);
+  assert.deepEqual(examOperations.at(-1).p_answers,{});
+  await handler(examRequest({...start,candidate}));
+  assert.deepEqual(examOperations.at(-1).p_answers,{candidate:{first:'Łucja Maria',last:'D’Ávila-Piątek'}});
+  await handler(examRequest({...start,candidate,revision:2}));
+  assert.deepEqual(examOperations.at(-1).p_answers,{});
+  await handler(examRequest({...start,candidate,action:'save',revision:1,editorId,answers:{'1':2}}));
+  assert.deepEqual(examOperations.at(-1).p_answers,{'1':2});
+});

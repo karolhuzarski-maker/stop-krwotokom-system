@@ -27,6 +27,7 @@ function drawInstructorDesk(version, desk, feedback) {
     const [first, ...last] = clean(profile?.display_name).split(' ');
     return [profile?.first || first, profile?.last || last.join(' ')];
   };
+  const examName = row => row.candidate_first && row.candidate_last ? clean(row.candidate_first+' '+row.candidate_last) : '';
   const proofName = row => ({
     attached:'Z dokumentem · '+row.proof_count+' str.',
     external:'Zgłoszenie bez załącznika',
@@ -48,7 +49,7 @@ function drawInstructorDesk(version, desk, feedback) {
     <p role="status" id="id-notice"></p>
     ${pilot ? '<div class="id-pilot"><p><b>Pilotaż · tylko Ty</b><br>Tu pojawią się osoby, które zdały egzamin. Próby własne pozostają w historii egzaminów.</p><button class="button secondary" type="button" data-go="preview">Podgląd formularza</button></div>' :
       !desk.enabled ? '<p>Autoryzacja jest wstrzymana. Zaproszenia do portalu są wyłączone.</p>' : ''}
-    ${desk.cases.length ? '<label class="id-filter">Wyszukaj zdany egzamin<input type="search" placeholder="E-mail z egzaminu" maxlength="254" autocomplete="off"></label>' : ''}
+    ${desk.cases.length ? '<label class="id-filter">Wyszukaj zdany egzamin<input type="search" placeholder="Imię, nazwisko lub e-mail" maxlength="254" autocomplete="off"></label>' : ''}
     <div id="id-queue"></div>
     <dialog aria-labelledby="id-title" id="id-dialog"></dialog>`;
   const queue = box.querySelector('#id-queue');
@@ -84,12 +85,12 @@ function drawInstructorDesk(version, desk, feedback) {
     const q = filter?.value.trim().toLowerCase() || '';
     const lists = [[],[]];
     desk.cases.forEach((c,i) => {
-      if (!c.email.toLowerCase().includes(q)) return;
+      if (!c.email.toLowerCase().includes(q) && !examName(c).toLowerCase().includes(q)) return;
       const declined = c.state === 'declined';
       const note = reason(c) || (c.state === 'retry' ? 'Poprzednia aktywacja wymaga sprawdzenia.' : '');
       const disable = !desk.enabled || !!reason(c);
       lists[Number(declined)].push(`<article class="id-case">
-        <div><strong>${mk(c.email)}</strong><small>${mk(centralDate(c.finished_at))} · podejście ${mk(c.attempt_no)}</small>
+        <div>${examName(c) ? '<strong>'+mk(examName(c))+'</strong><small>'+mk(c.email)+'</small>' : '<strong>'+mk(c.email)+'</strong>'}<small>${mk(centralDate(c.finished_at))} · podejście ${mk(c.attempt_no)}</small>
         ${declined?'':'<small class="id-proof-tag">'+mk(proofName(c))+(c.proof_at?' · '+mk(centralDate(c.proof_at)):'')+'</small>'}
         ${note ? '<small class="id-warning">'+mk(note)+'</small>' : ''}</div>
         <div><strong class="id-grade">Zaliczony · ${mk(c.score)}/30</strong>
@@ -102,7 +103,7 @@ function drawInstructorDesk(version, desk, feedback) {
     });
     queue.innerHTML = lists[0].join('') +
       (!lists[0].length && !pilot && desk.mode !== 'off' ?
-        '<p>'+(q ? 'Brak oczekujących osób dla tego adresu.' : 'Nie ma zdanych egzaminów oczekujących na decyzję.')+'</p>' : '') +
+        '<p>'+(q ? 'Brak pasujących zgłoszeń.' : 'Nie ma zdanych egzaminów oczekujących na decyzję.')+'</p>' : '') +
       (lists[1].length ? '<details><summary>Odrzucone ('+lists[1].length+')</summary>'+lists[1].join('')+'</details>' : '');
   }
   filter?.addEventListener('input',renderCases);
@@ -118,7 +119,9 @@ function drawInstructorDesk(version, desk, feedback) {
     const edit = kind === 'edit', preview = kind === 'preview';
     if (!edit && !preview && (!desk.enabled || reason(row) || row.state === 'declined')) return;
     const profile = edit ? row : desk.profiles.find(p => p.instructor_id === row.account);
-    const [first,last] = getNames(profile);
+    // A draft or an existing account takes precedence over unverified self-reported data.
+    const suggested = !profile && !edit && !preview && examName(row);
+    const [first,last] = suggested ? [row.candidate_first,row.candidate_last] : getNames(profile);
     const renew = !!row.confirmed;
     const action = preview ? 'Sprawdź podgląd' : edit ? 'Zapisz zmiany' :
       'Zatwierdź i wyślij potwierdzenie';
@@ -128,6 +131,7 @@ function drawInstructorDesk(version, desk, feedback) {
       ${!edit ? '<p class="id-facts">'+mk(row.score)+'/30 · '+mk(periods[row.years])+' · '+mk(sources[row.source])+'</p>' : ''}
       <label>${edit ? 'E-mail do logowania' : 'E-mail z egzaminu'}<input type="email" name="login" readonly value="${mk(row.email)}"></label>
       ${edit||preview?'':'<section class="id-proof" aria-label="Weryfikacja kwalifikacji"></section>'}
+      ${!edit && !preview && examName(row) ? '<p class="id-help">Dane z testu <strong>'+mk(examName(row))+'</strong>. Przed zatwierdzeniem porównaj je z danymi w dokumencie i sprawdź pisownię na legitymacji.</p>' : ''}
       <div class="id-names">
         <label>Imię<input name="first" required maxlength="80" autocomplete="off" value="${mk(row.draft_first || first)}"></label>
         <label>Nazwisko<input name="last" required maxlength="80" autocomplete="off" value="${mk(row.draft_last || last)}"></label>

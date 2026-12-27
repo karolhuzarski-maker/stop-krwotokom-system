@@ -252,6 +252,13 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
     return json({ received: true });
   }
 
+  function cleanCandidateName(value) {
+    if (typeof value !== 'string') return '';
+    const name = value.normalize('NFC').trim().replace(/\s+/gu, ' ');
+    return name.length <= 80 && /^\p{L}[\p{L}\p{M} .'\u2019\u02bc\u2010\u2011-]*$/u.test(name)
+      && !/[.'\u2019\u2010\u2011-]{2,}/u.test(name) && !/['\u2019\u2010\u2011-]$/u.test(name) ? name : '';
+  }
+
   async function candidateExam(request, headers) {
     let input;
     try {
@@ -280,10 +287,26 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
       (['save', 'submit'].includes(input.action) && revision === 0)) {
       return json({ status: 'invalid' }, 400, headers);
     }
-    return json(await rpc('sks_exam_operation', {
-      p_id: id, p_code_verified: safeEqual(input.code, code), p_action: input.action, p_answers: answers,
+    const verified = safeEqual(input.code, code);
+    const firstStart = input.action === 'start' && revision === 0;
+    let payload = answers;
+    if (verified && firstStart && input.candidate !== undefined) {
+      const first = cleanCandidateName(input.candidate?.first);
+      const last = cleanCandidateName(input.candidate?.last);
+      if (!first || !last || first.length + last.length > 159) {
+        return json({ status: 'name_required' }, 200, headers);
+      }
+      // Only a first start carries identity. No names in question answers or later saves.
+      payload = { candidate: { first, last } };
+    }
+    const state = await rpc('sks_exam_operation', {
+      p_id: id, p_code_verified: verified, p_action: input.action, p_answers: payload,
       p_revision: revision, p_editor_id: editorId
-    }), 200, headers);
+    });
+    if (state?.status === 'name_required' && input.candidate === undefined) {
+      return json({ status: 'unavailable' }, 200, headers);
+    }
+    return json(state, 200, headers);
   }
 
   return async request => {
