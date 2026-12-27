@@ -32,6 +32,13 @@
   const result = byId('exam-result');
   const prep = byId('exam-prep');
   const content = byId('prep-content');
+  const passedStudy = byId('passed-study');
+  passedStudy?.addEventListener('click', () => {
+    prep.hidden = !prep.hidden;
+    passedStudy.setAttribute('aria-expanded', String(!prep.hidden));
+    passedStudy.textContent = prep.hidden ? 'Pokaż materiały do nauki' : 'Ukryj materiały do nauki';
+    if (!prep.hidden) jumpTo(byId('prep-title'));
+  });
   const retake = byId('exam-retake');
   const recheck = byId('exam-recheck');
   const retryPanel = byId('exam-retry-panel');
@@ -217,6 +224,7 @@
 
   function showStudy(guide) {
     restoreAfterPrint();
+    if (passedStudy) passedStudy.hidden = true;
     content.replaceChildren();
     byId('prep-tip').textContent = '';
     const available = !!guide && Array.isArray(guide.sections) && guide.sections.length > 0;
@@ -394,20 +402,34 @@
       result.hidden = false;
       const title = byId('exam-result-title');
       title.textContent = state.passed ? 'Test zaliczony' : 'Test niezaliczony';
-      byId('exam-result-score').textContent = `Wynik ${state.score}/${state.total} (próg 21/30).`;
-      byId('exam-result-note').textContent = 'Podejście '+ (state.attempt_no || 1) + ' z 3. ' + (pilot ? 'Wynik próby jest już dostępny w Centrali SKS.' : state.passed ? 'Wynik zapisany. Teraz wybierz sposób potwierdzenia kwalifikacji.' : 'Wynik zapisaliśmy przy Twoim zgłoszeniu.');
+      const score = 'Wynik ' + state.score + '/' + state.total;
+      byId('exam-result-score').textContent = proofCode ? score : score + ' (próg 21/30).';
+      byId('exam-result-note').textContent = proofCode
+        ? 'Centrala SKS widzi Twój wynik. Nie musisz go wysyłać.'
+        : 'Podejście ' + (state.attempt_no || 1) + ' z 3. ' + (pilot
+          ? 'Wynik próby jest już dostępny w Centrali SKS.'
+          : 'Wynik zapisaliśmy przy Twoim zgłoszeniu.');
       if (proofCode) {
         const panel = byId('sk-proof');
         result.parentElement.classList.add('proof-mode');
         try { window.SKProof.mount(panel,invitation,proofCode,config.supabaseUrl); }
         catch {
           panel.hidden=false;
-          panel.textContent='Wynik zapisany. Odśwież stronę i otwórz zaproszenie ponownie. W razie problemu napisz na stop@h-core.edu.pl w sprawie weryfikacji. Nie przesyłaj skanów ani kodu e-mailem.';
+          panel.textContent='Nie udało się otworzyć zgłoszenia. Wróć przez ten sam link i wpisz 8-cyfrowy kod z zaproszenia. W razie problemu napisz na stop@h-core.edu.pl bez załączników i kodu.';
         }
       }
       showRetry(state);
       showStudy(state.study);
-      title.focus();
+      if (proofCode && passedStudy && !prep.hidden) {
+        passedStudy.hidden = false;
+        prep.hidden = true;
+        passedStudy.setAttribute('aria-expanded', 'false');
+        passedStudy.textContent = 'Pokaż materiały do nauki';
+      }
+      if (proofCode) {
+        title.focus({ preventScroll: true });
+        result.scrollIntoView({ block: 'start' });
+      } else title.focus();
     }
   }
 

@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="assets/css/egzamin.css?v=20261227-review1"/>
   <script defer src="assets/js/portal-config.js"></script>
   <script defer src="assets/js/portal-auth.js?v=20261213-pilot2"></script>
-  <link rel="stylesheet" href="assets/css/dokumenty.css?v=20261227-p1"/>
-  <script defer src="assets/js/dokumenty.js?v=20261227-p1"></script>
-  <script defer src="assets/js/egzamin.js?v=20261227-p1"></script>
+  <link rel="stylesheet" href="assets/css/dokumenty.css?v=20261227-powrot1"/>
+  <script defer src="assets/js/dokumenty.js?v=20261227-powrot1"></script>
+  <script defer src="assets/js/egzamin.js?v=20261227-powrot1"></script>
 </head>
 <body class="account-page">
   <main class="account-card exam">
@@ -32,6 +32,7 @@
       <label for="exam-code">8-cyfrowy kod z wiadomości e-mail</label>
       <input id="exam-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required/>
       <button class="button" type="submit">Otwórz zaproszenie</button>
+      <p class="exam-code-help">Wracasz po zaliczeniu? Ten sam kod otworzy wynik i status zgłoszenia.</p>
     </form>
     <form id="exam-form" hidden>
       <div class="exam-progress">
@@ -57,6 +58,7 @@
           <button type="button" class="account-text-button" id="exam-recheck" hidden>Sprawdź dostępność</button>
         </div>
       </section>
+      <button id="passed-study" type="button" aria-controls="exam-prep" aria-expanded="false" hidden>Pokaż materiały do nauki</button>
       <section id="exam-prep" aria-labelledby="prep-title" hidden>
         <div class="study-cover">
           <div class="study-caption">

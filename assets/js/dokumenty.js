@@ -82,7 +82,8 @@
   }
   function mount(host,invitation,examCode,service){
     let pages=[], current=0, revision=null, mode='', busy=false, cancelled=false;
-    let payload=null, drag=null, anchor=null, lastStatus='waiting', generation=0;
+    let payload=null, drag=null, anchor=null, lastStatus='', generation=0;
+    let uncertain=false;
     const url=new URL('/functions/v1/sks-dokumenty',service);
     const reasons={unreadable:'Zdjęcie jest nieczytelne. Dodaj wyraźniejsze zdjęcie lub PDF.',
       incomplete:'Brakuje danych potrzebnych do weryfikacji. Pokaż imię, nazwisko, uprawnienie, wystawcę i datę.',
@@ -92,16 +93,20 @@
       contact:'Ustal z Centralą, w jaki sposób potwierdzisz uprawnienia.'};
     host.hidden=false;
     host.innerHTML=''+
-      '<div class="pf-head"><h3>Weryfikacja kwalifikacji</h3><button type="button" data-do="refresh">Sprawdź status</button></div>'+
-      '<p class="pf-state" role="status" tabindex="-1"></p>'+
+      '<div class="pf-summary" role="status" tabindex="-1">'+
+      '<h3>Sprawdzam zgłoszenie…</h3><p class="pf-state"></p><p class="pf-stamp" hidden></p></div>'+
       '<div class="pf-choices" hidden>'+
-      '<button type="button" data-do="file" aria-pressed="false"><strong>Dodaj dokument</strong><span>Zdjęcie lub PDF. Przed wysłaniem możesz zasłonić PESEL, adres i inne dane.</span></button>'+
-      '<button type="button" data-do="outside" aria-pressed="false"><strong>Wyślij bez załącznika</strong><span>Wybierz, jeśli dyplom przekazujesz poza portalem lub masz już uzgodniony sposób weryfikacji.</span></button></div>'+
+      '<button class="button" type="button" data-do="file">Dodaj dokument</button>'+
+      '<button type="button" data-do="outside">Potwierdź kwalifikacje poza portalem</button></div>'+
+      '<button type="button" data-do="refresh" hidden>Sprawdź status</button>'+
+      '<p class="pf-return"><strong>Możesz wrócić później</strong>Otwórz ten sam link z zaproszenia i wpisz ten sam 8-cyfrowy kod. Zobaczysz wynik i status zgłoszenia bez ponownego testu.</p>'+
+      '<button type="button" data-do="options" hidden>Wróć do wyboru sposobu weryfikacji</button>'+
       '<section class="pf-edit" hidden>'+
       '<h4>Dodaj dyplom lub potwierdzenie uprawnień</h4>'+
       '<p>Zostaw widoczne imię i nazwisko, rodzaj uprawnienia, wystawcę oraz datę i okres ważności. Zasłoń PESEL, adres, datę urodzenia i inne zbędne dane. Nie dodawaj dokumentu tożsamości.</p>'+
       '<label class="pf-pick">Wybierz zdjęcie lub PDF<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" multiple></label>'+
-      '<p class="pf-small">JPG, PNG, WEBP lub PDF bez hasła. Do 12 MB na plik i łącznie 4 strony. Pliki otwierają się na Twoim urządzeniu.</p>'+
+      '<p class="pf-small">JPG, PNG, WEBP lub PDF bez hasła. Do 12 MB na plik i łącznie 4 strony.</p>'+
+      '<p class="pf-draft" hidden>Dokument jest tylko w tej karcie. Jeśli ją zamkniesz przed wysłaniem, trzeba będzie ponownie dodać plik i zasłonić dane.</p>'+
       '<div class="pf-draw" hidden><div class="pf-bar"><button type="button" data-do="prev">Wstecz</button><strong class="pf-page"></strong><button type="button" data-do="next">Dalej</button></div>'+
       '<h4>Zasłoń dane na dokumencie</h4><p>Przeciągnij palcem lub myszką po danych albo dotknij dwóch przeciwległych rogów pola. Zostaw margines wokół tekstu. Każdy czarny prostokąt zakrywa wybrany obszar.</p>'+
       '<div class="pf-bar"><button type="button" data-do="scale">Powiększ</button><button type="button" data-do="pan" aria-pressed="false">Przesuwaj</button><button type="button" data-do="undo">Cofnij zasłonięcie</button><button type="button" data-do="remove">Usuń stronę</button></div>'+
@@ -112,15 +117,16 @@
       '<p>Sprawdź każdą stronę. Wyślemy tylko widoczne poniżej obrazy. Jeśli nadal widać PESEL lub inne zbędne dane, wróć do edycji.</p>'+
       '<div class="pf-images"></div><button type="button" data-do="back">Wróć do edycji</button>'+
       '<label class="pf-ack"><input type="checkbox" class="pf-verified">Sprawdziłem wszystkie strony. Na kopii nie ma numeru PESEL ani innych zbędnych danych.</label>'+
-      '<button type="button" class="button" data-do="submit">Wyślij zgłoszenie z dokumentem</button></section>'+
+      '<button type="button" class="button" data-do="submit">Wyślij dokument do Centrali</button></section>'+
       '<section class="pf-offline" hidden><h4>Weryfikacja poza portalem</h4>'+
-      '<p>Możesz wysłać zgłoszenie bez załącznika. Jeśli dyplom został już przekazany Centrali, nie musisz go dodawać ponownie. W przeciwnym razie uzgodnij z Centralą bezpieczny sposób potwierdzenia kwalifikacji. Decyzję o autoryzacji podejmuje Centrala SKS.</p>'+
+      '<p>Wybierz tę opcję, jeśli Centrala ma już Twój dokument lub chcesz potwierdzić kwalifikacje poza portalem.</p>'+
       '<p>Aby ustalić sposób weryfikacji, napisz na <strong>stop@h-core.edu.pl</strong> z adresu użytego przy zgłoszeniu. Nie wysyłaj zwykłym e-mailem skanów, numeru PESEL ani kodu do testu.</p>'+
-      '<button type="button" class="button" data-do="external">Wyślij zgłoszenie bez załącznika</button></section>'+
-      '<p class="pf-error" role="alert"></p><p class="pf-small pf-bottom">Do zgłoszenia wrócisz przez link i kod z zaproszenia na test. Tu sprawdzisz też decyzję Centrali lub prośbę o poprawę. <a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Ochrona danych</a></p>';
+      '<button type="button" class="button" data-do="external">Wyślij bez załącznika</button></section>'+
+      '<p class="pf-error" role="alert"></p><p class="pf-small pf-bottom"><a href="polityka-prywatnosci.html" target="_blank" rel="noopener">Ochrona danych</a></p>';
     const el=s=>host.querySelector(s), btn=k=>el('[data-do="'+k+'"]');
     const status=el('.pf-state'), error=el('.pf-error'), file=el('input[type=file]'), ok=el('.pf-verified');
     const frame=el('.pf-frame'), canvas=el('canvas'), images=el('.pf-images');
+    const summary=el('.pf-summary'), heading=el('.pf-summary h3'), stamp=el('.pf-stamp');
     let cursor=null;
     const page=()=>pages[current];
     function tell(msg){error.textContent=msg;if(msg)error.scrollIntoView({block:'nearest'})}
@@ -131,15 +137,20 @@
       btn('undo').disabled=busy||(!page()?.boxes.length&&!anchor);
       btn('prev').disabled=busy||current===0;
       btn('next').disabled=busy||current>=pages.length-1;
-      btn('submit').disabled=busy||!payload||!ok.checked;
-      btn('refresh').hidden=mode!=='';
+      btn('submit').disabled=busy||uncertain||!payload||!ok.checked;
+      const choosing=!mode && !uncertain && ['waiting','correction','external'].includes(lastStatus);
+      el('.pf-choices').hidden=!choosing;
       btn('outside').hidden=lastStatus==='external';
-      btn('file').setAttribute('aria-pressed',String(mode==='file'||mode==='preview'));
-      btn('outside').setAttribute('aria-pressed',String(mode==='outside'));
+      btn('options').hidden=!mode||uncertain||mode==='preview';
+      btn('refresh').hidden=!uncertain && (!!mode||!lastStatus||lastStatus==='waiting');
+      btn('refresh').textContent=uncertain?'Sprawdź status zgłoszenia':'Odśwież status';
+      el('.pf-return').hidden=!!mode&&!uncertain;
+      el('.pf-draft').hidden=!pages.length;
+      btn('external').disabled=busy||uncertain;
       el('.pf-draw').hidden=!pages.length;
-      el('.pf-edit').hidden=mode!=='file';
-      el('.pf-check').hidden=mode!=='preview';
-      el('.pf-offline').hidden=mode!=='outside';
+      el('.pf-edit').hidden=uncertain||mode!=='file';
+      el('.pf-check').hidden=uncertain||mode!=='preview';
+      el('.pf-offline').hidden=uncertain||mode!=='outside';
       host.setAttribute('aria-busy',String(busy));
     }
     function clearPreview(){images.replaceChildren();payload=null;ok.checked=false}
@@ -214,44 +225,90 @@
       finally{busy=false;if(!cancelled)el('.pf-pick').firstChild.textContent='Wybierz zdjęcie lub PDF';update()}
     };
     const texts={
-      waiting:'Prześlij zgłoszenie z dokumentem lub bez załącznika. O autoryzacji decyduje Centrala SKS.',
-      external:'Zgłoszenie bez załącznika trafiło do Centrali. Uprawnienia potwierdzisz poza portalem. W razie potrzeby możesz tu jeszcze dodać dokument.',
-      attached:'Zgłoszenie z dokumentem trafiło do Centrali. Czekaj na decyzję.',
-      approved:'Centrala zatwierdziła Twoją autoryzację. Sprawdź pocztę lub zaloguj się do portalu.',
-      declined:'Centrala odmówiła autoryzacji. W razie pytań skontaktuj się z Centralą.',
-      processing:'Trwa zatwierdzanie przez Centralę. Sprawdź status za chwilę.',
-      paused:'Weryfikacja jest wstrzymana. Wróć później przez ten sam link.',
-      locked:'Odczekaj 15 minut i wróć przez link z zaproszenia.',
-      invalid:'Otwórz ponownie link z zaproszenia i wpisz kod. W razie problemu skontaktuj się z Centralą.'
+      waiting:['Potwierdź kwalifikacje','Dodaj zdjęcie lub PDF potwierdzający uprawnienia instruktorskie albo prowadzenie zajęć praktycznych z edukacji dla bezpieczeństwa.'],
+      attached:['Dokument wysłany','Zgłoszenie czeka na weryfikację w Centrali SKS. Nie musisz wysyłać dokumentu ponownie.'],
+      external:['Zgłoszenie wysłane bez załącznika','Zgłoszenie trafiło do Centrali SKS. Kwalifikacje potwierdzisz poza portalem. W razie potrzeby możesz tu dodać dokument.'],
+      correction:['Uzupełnij zgłoszenie',''],
+      approved:['Uprawnienia instruktora przyznane','Centrala SKS zatwierdziła Twoje zgłoszenie. Przy pierwszym logowaniu otwórz link z wiadomości e-mail i ustaw hasło. Jeśli masz już konto, zaloguj się do portalu.'],
+      declined:['Odmowa autoryzacji','Centrala SKS odmówiła autoryzacji. W razie pytań napisz na stop@h-core.edu.pl.'],
+      processing:['Trwa zatwierdzanie','Centrala przetwarza zgłoszenie. Odśwież status za chwilę.'],
+      paused:['Weryfikacja wstrzymana','Wróć później przez ten sam link.'],
+      locked:['Dostęp czasowo zablokowany','Odczekaj 15 minut i wróć przez link z zaproszenia.'],
+      invalid:['Nie udało się potwierdzić dostępu','Otwórz ponownie link z zaproszenia i wpisz kod. W razie problemu skontaktuj się z Centralą.']
     };
     function display(data,submitted){
+      const sameDraft=uncertain && mode && data.status===lastStatus && (data.revision||null)===revision;
+      uncertain=false;
       lastStatus=data.status;revision=data.revision||null;
-      reset();mode='';
-      el('.pf-choices').hidden=!['waiting','correction','external'].includes(lastStatus);
-      status.textContent=lastStatus==='correction'?'Centrala prosi o uzupełnienie. '+(reasons[data.reason]||reasons.contact):texts[lastStatus];
-      if(lastStatus==='attached')status.textContent+=' Liczba stron '+data.count+'.';
-      status.classList.toggle('pf-sent',['external','attached','approved'].includes(lastStatus));
-      if(submitted){status.focus();status.scrollIntoView({block:'center'})}
+      if(!sameDraft){reset();mode=''}
+      heading.textContent=texts[lastStatus][0];
+      status.textContent=lastStatus==='correction'?(reasons[data.reason]||reasons.contact):texts[lastStatus][1];
+      summary.dataset.state=lastStatus;
+      stamp.textContent='';
+      // The server returns the timestamp of this submission, never the attachment.
+      if(lastStatus==='attached'||lastStatus==='external'){
+        const details=[];
+        if(data.at && Number.isFinite(Date.parse(data.at))){
+          const when=new Date(data.at);
+          const date=when.toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric'});
+          const time=when.toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+          details.push('Odebrano '+date+' o '+time+' (czas polski)');
+        }
+        if(lastStatus==='attached' && data.count)details.push('Liczba stron '+data.count);
+        stamp.textContent=details.join('  ·  ');
+      }
+      stamp.hidden=!stamp.textContent;
+      if(sameDraft){
+        tell('Portal nie potwierdził przyjęcia tej wysyłki. Sprawdź zgłoszenie przed kolejną próbą.');
+      }else if(submitted){summary.focus();summary.scrollIntoView({block:'center'})}
+    }
+    async function requestProof(action){
+      const response=await fetch(url,{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(action==='status'?12000:35000),
+        body:JSON.stringify({id:invitation,code:examCode,action,revision,pages:action==='attached'?payload:[]})});
+      const data=await response.json();
+      if(!response.ok || (!Object.hasOwn(texts,data.status)&&data.status!=='stale'))throw Error(data.status);
+      return data;
     }
     async function send(action){
-      if(busy||cancelled||!examCode)return;
+      if(busy||cancelled||!examCode||(uncertain&&action!=='status'))return;
       if(action==='attached'&&(!payload?.length||!ok.checked||mode!=='preview'))return;
       if(action==='external'&&mode!=='outside')return;
       busy=true;update();tell('');
-      status.textContent=action==='status'?'Sprawdzam status zgłoszenia…':'Wysyłam zgłoszenie…';
+      const submitting=action!=='status';
+      const focusResult=submitting||uncertain;
+      heading.textContent=submitting?'Wysyłam zgłoszenie…':'Sprawdzam status zgłoszenia…';
+      status.textContent='';stamp.hidden=true;
       try{
-        const response=await fetch(url,{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
-          headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),
-          body:JSON.stringify({id:invitation,code:examCode,action,revision,pages:action==='attached'?payload:[]})});
-        const data=await response.json();
+        let data;
+        try{data=await requestProof(action)}
+        catch(e){
+          if(cancelled)return;
+          if(!submitting||e.message==='format')throw e;
+          uncertain=true;
+        }
+        // A lost response or another tab can mean the submission already arrived.
+        // Confirm by reading the current status. Never replay a file automatically.
+        if(!cancelled&&submitting&&(uncertain||data?.status==='stale')){
+          uncertain=true;update();
+          heading.textContent='Sprawdzam, czy zgłoszenie dotarło…';
+          data=await requestProof('status');
+        }
         if(cancelled)return;
-        if(data.status==='stale'){busy=false;return send('status')}
-        if(!response.ok||(!Object.hasOwn(texts,data.status)&&data.status!=='correction'))throw Error(data.status);
-        display(data,action!=='status');
+        if(!data||data.status==='stale')throw Error('unknown');
+        display(data,focusResult);
       }catch(e){
         if(cancelled)return;
-        status.textContent='Wynik testu jest zapisany.';
-        tell(e.message==='format'?'Nie udało się przetworzyć kopii. Wróć do edycji i wybierz inny plik.':'Brak potwierdzenia z portalu. Spróbuj ponownie lub otwórz link z zaproszenia i sprawdź status. Nie przesyłaj skanów zwykłym e-mailem.');
+        if(e.message==='format'&&submitting){
+          heading.textContent='Dokument wymaga poprawy';
+          tell('Nie udało się przetworzyć kopii. Wróć do edycji i wybierz inny plik.');
+        }else{
+          uncertain=true;
+          summary.dataset.state='unknown';
+          heading.textContent='Brak potwierdzenia z portalu';
+          status.textContent='Wynik testu jest zapisany. Sprawdź połączenie i odśwież status, zanim ponowisz wysyłkę.';
+          summary.focus();
+        }
       }finally{busy=false;update()}
     }
     ok.onchange=update;
@@ -260,6 +317,10 @@
       if(busy||!action||cancelled)return;
       tell('');
       if(action==='refresh')return send('status');
+      if(action==='options'){
+        if(pages.length&&!window.confirm('Wrócić do wyboru? Niewysłane pliki i zasłonięcia zostaną usunięte z tej karty. Wynik pozostanie zapisany.'))return;
+        reset();mode='';update();summary.focus();return;
+      }
       if(['file','outside'].includes(action)){
         if(action==='outside'&&pages.length&&!window.confirm('Przejść do zgłoszenia bez załącznika? Lokalne kopie i zasłonięcia zostaną usunięte.'))return;
         if(action==='outside')reset();
@@ -291,7 +352,16 @@
         }catch{tell('Kopia jest zbyt duża. Dodaj mniejszy plik lub mniej stron.')}
       }
     };
-    const cleanup=()=>{cancelled=true;examCode='';reset();host.replaceChildren();host.hidden=true};
+    function warnDraft(event){
+      if(!pages.length || cancelled)return;
+      event.preventDefault();
+      event.returnValue=true;
+    }
+    window.addEventListener('beforeunload',warnDraft);
+    const cleanup=()=>{
+      window.removeEventListener('beforeunload',warnDraft);
+      cancelled=true;examCode='';reset();host.replaceChildren();host.hidden=true;
+    };
     window.addEventListener('pagehide',cleanup,{once:true});
     window.addEventListener('pageshow',e=>{if(e.persisted&&cancelled)window.location.reload()});
     send('status');
