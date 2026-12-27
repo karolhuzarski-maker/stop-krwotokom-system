@@ -8,10 +8,10 @@
 <title>Logowanie instruktora | STOP KRWOTOKOM SYSTEM</title>
 <link rel="icon" href="favicon.ico?v=20261106-tq"/>
 <link rel="stylesheet" href="assets/css/style.css?v=20261123-central"/>
-<link rel="stylesheet" href="assets/css/account.css?v=20261110-dostep"/>
+<link rel="stylesheet" href="assets/css/account.css?v=20261228-podglad1"/>
 <script defer src="assets/js/portal-config.js?v=20261123-portal"></script>
 <script defer src="assets/js/portal-auth.js?v=20261213-password"></script>
-<script defer src="assets/js/account.js?v=20261123-invitefix"></script>
+<script defer src="assets/js/account.js?v=20261228-podglad1"></script>
 </head>
 <body class="account-page">
 <main class="account-card">
@@ -34,9 +34,9 @@
 <button id="open-password-form" class="account-text-button" type="button" hidden>Ustaw lub zmień hasło</button>
 <form id="password-form" hidden>
 <label for="account-new-password">Ustaw hasło — co najmniej 15 znaków</label>
-<input id="account-new-password" type="password" minlength="15" autocomplete="new-password" required/>
+<div class="account-pw"><input id="account-new-password" type="password" minlength="15" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" required/><button type="button" class="account-eye" hidden aria-controls="account-new-password" data-subject="nowe hasło"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="account-eye-slash" d="M4 3l16 18"/></svg><span>Pokaż</span></button></div>
 <label for="account-repeat-password">Powtórz hasło</label>
-<input id="account-repeat-password" type="password" minlength="15" autocomplete="new-password" required/>
+<div class="account-pw"><input id="account-repeat-password" type="password" minlength="15" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" required/><button type="button" class="account-eye" hidden aria-controls="account-repeat-password" data-subject="powtórzone hasło"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="account-eye-slash" d="M4 3l16 18"/></svg><span>Pokaż</span></button></div>
 <button id="set-password-submit" class="button" type="submit">Zapisz hasło</button>
 </form>
 <div class="account-actions"><a class="button" href="./#panel/home">Przejdź do portalu ↗</a><button class="account-text-button" id="account-sign-out" type="button">Wyloguj się</button></div>

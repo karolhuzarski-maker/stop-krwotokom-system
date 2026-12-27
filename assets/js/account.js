@@ -21,12 +21,34 @@
   }
   const auth = window.SKAuth;
   let busy = false, token = '', captcha;
+  const reveal = Array.from(document.querySelectorAll('#password-form .account-eye'));
+  function visibility(button, show) {
+    const field = $(button.getAttribute('aria-controls'));
+    field.type = show ? 'text' : 'password';
+    const action = show ? 'Ukryj' : 'Pokaż';
+    button.querySelector('span').textContent = action;
+    button.setAttribute('aria-label', action + ' ' + button.dataset.subject);
+  }
+  function mask() { reveal.forEach(button => visibility(button, false)); }
+  reveal.forEach(button => {
+    const field = $(button.getAttribute('aria-controls'));
+    visibility(button, false);
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      if (!busy) visibility(button, field.type === 'password');
+    });
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) mask(); });
+  window.addEventListener('pagehide', mask);
+  $('password-form').addEventListener('reset', mask);
+  $('password-form').addEventListener('keydown', e => { if (e.key === 'Escape') mask(); });
   function message(text) { $('account-message').textContent = text; }
   function buttons() {
     $('sign-in-submit').disabled = busy || (auth.needsCaptcha() && !token);
     $('reset-password').disabled = busy || (auth.needsCaptcha() && !token);
   }
   function renderState(state) {
+    mask();
     const isUser = ['active', 'blocked'].includes(state.mode);
     $('account-connected').hidden = !isUser;
     $('account-email').textContent = state.email;
@@ -58,6 +80,7 @@
   });
   $('password-form').addEventListener('submit', async event => {
     event.preventDefault();
+    mask();
     if (busy || !event.currentTarget.reportValidity()) return;
     if ($('account-new-password').value !== $('account-repeat-password').value) { message('Hasła muszą być jednakowe.'); return; }
     busy = true; $('set-password-submit').disabled = true;

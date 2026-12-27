@@ -18,3 +18,12 @@
 .account-card :is(input, button, a):focus-visible { outline: 2px solid #963032; outline-offset: 3px; }
 #account-captcha { margin-top: 16px; }
 @media(max-width: 480px) { .account-page { padding: 20px 14px; } .account-card { padding: 23px 20px; } .account-card h1 { font-size: 27px; } }
+
+.account-card .account-pw { position:relative; min-width:0; }
+.account-card .account-pw input { min-width:0; min-height:48px; font-size:16px; padding-right:92px; }
+.account-pw input::-ms-reveal { display:none; }
+.account-eye { position:absolute; right:2px; top:2px; height:calc(100% - 4px); width:84px; background:white; color:#84242b; display:flex; align-items:center; justify-content:center; gap:5px; font-family:inherit; font-size:13px; font-weight:600; border:0; border-left:1px solid #e6e4df; border-radius:0 4px 4px 0; cursor:pointer; padding:0; }
+.account-eye svg { width:18px; height:18px; }
+.account-pw input[type=password]+button .account-eye-slash { display:none; }
+.account-eye:hover { background:#f8f2f1; }
+.account-card .account-eye:focus-visible { outline-offset:-3px; }
