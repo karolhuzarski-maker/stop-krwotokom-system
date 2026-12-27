@@ -6,14 +6,16 @@
   <meta name="format-detection" content="email=no"/>
   <meta name="robots" content="noindex,nofollow"/>
   <meta name="referrer" content="no-referrer"/>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co http://127.0.0.1:54321 http://localhost:54321; base-uri 'none'; form-action 'none'"/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js; style-src 'self'; img-src 'self' data: blob:; worker-src 'self'; connect-src https://*.supabase.co http://127.0.0.1:54321 http://localhost:54321; base-uri 'none'; form-action 'none'"/>
   <title>Test autoryzacyjny | Stop Krwotokom System</title>
   <link rel="icon" href="favicon.ico"/>
   <link rel="stylesheet" href="assets/css/account.css"/>
   <link rel="stylesheet" href="assets/css/egzamin.css?v=20261227-review1"/>
   <script defer src="assets/js/portal-config.js"></script>
   <script defer src="assets/js/portal-auth.js?v=20261213-pilot2"></script>
-  <script defer src="assets/js/egzamin.js?v=20261227-review2"></script>
+  <link rel="stylesheet" href="assets/css/dokumenty.css?v=20261227-p1"/>
+  <script defer src="assets/js/dokumenty.js?v=20261227-p1"></script>
+  <script defer src="assets/js/egzamin.js?v=20261227-p1"></script>
 </head>
 <body class="account-page">
   <main class="account-card exam">
@@ -48,6 +50,7 @@
         <p id="exam-result-score"></p>
         <p id="exam-result-history" class="exam-history"></p>
         <p id="exam-result-note"></p>
+        <div id="sk-proof" hidden></div>
         <div id="exam-retry-panel" hidden>
           <p id="exam-retry-note" role="status"></p>
           <button type="button" class="button" id="exam-retake" hidden>Rozpocznij poprawkę</button>

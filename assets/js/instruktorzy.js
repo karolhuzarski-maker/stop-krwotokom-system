@@ -26,6 +26,14 @@ function drawInstructorDesk(version, desk, feedback) {
     const [first, ...last] = clean(profile?.display_name).split(' ');
     return [profile?.first || first, profile?.last || last.join(' ')];
   };
+  const proofName = row => ({
+    attached:'Z dokumentem · '+row.proof_count+' str.',
+    external:'Zgłoszenie bez załącznika',
+    correction:row.proof_reason==='expired'?'Kopia wygasła':'Do uzupełnienia',
+    waiting:'Zdany test · brak zgłoszenia'
+  }[row.proof_kind] || 'Zdany test · brak zgłoszenia');
+  const reasons = {unreadable:'Nieczytelny dokument',incomplete:'Brak potrzebnych danych',private:'Zasłoń dane prywatne',
+    different:'Niewłaściwy dokument',contact:'Skontaktuj się z Centralą',expired:'Kopia wygasła po 30 dniach'};
   let busy = false;
   const summary = desk.cases.filter(c => c.state !== 'declined').length;
   box.innerHTML = `
@@ -81,6 +89,7 @@ function drawInstructorDesk(version, desk, feedback) {
       const disable = !desk.enabled || !!reason(c);
       lists[Number(declined)].push(`<article class="id-case">
         <div><strong>${mk(c.email)}</strong><small>${mk(centralDate(c.finished_at))} · podejście ${mk(c.attempt_no)}</small>
+        ${declined?'':'<small class="id-proof-tag">'+mk(proofName(c))+(c.proof_at?' · '+mk(centralDate(c.proof_at)):'')+'</small>'}
         ${note ? '<small class="id-warning">'+mk(note)+'</small>' : ''}</div>
         <div><strong class="id-grade">Zaliczony · ${mk(c.score)}/30</strong>
           <small>${mk(sources[c.source])} · ${mk(periods[c.years])}</small></div>
@@ -99,7 +108,10 @@ function drawInstructorDesk(version, desk, feedback) {
   renderCases();
   const close = () => { if (!busy) dialog.close(); };
   dialog.addEventListener('cancel',e => { if (busy) e.preventDefault(); });
-  dialog.addEventListener('close',() => dialog.replaceChildren());
+  dialog.addEventListener('close',() => {
+    dialog.classList.remove('id-has-proof');
+    dialog.replaceChildren();
+  });
   function openForm(kind, row) {
     if (!active() || busy || dialog.open) return;
     const edit = kind === 'edit', preview = kind === 'preview';
@@ -114,6 +126,7 @@ function drawInstructorDesk(version, desk, feedback) {
       <h2 id="id-title">${edit ? 'Edytuj dane instruktora' : 'Autoryzacja instruktora'}</h2>
       ${!edit ? '<p class="id-facts">'+mk(row.score)+'/30 · '+mk(periods[row.years])+' · '+mk(sources[row.source])+'</p>' : ''}
       <label>${edit ? 'E-mail do logowania' : 'E-mail z egzaminu'}<input type="email" name="login" readonly value="${mk(row.email)}"></label>
+      ${edit||preview?'':'<section class="id-proof" aria-label="Weryfikacja kwalifikacji"></section>'}
       <div class="id-names">
         <label>Imię<input name="first" required maxlength="80" autocomplete="off" value="${mk(row.draft_first || first)}"></label>
         <label>Nazwisko<input name="last" required maxlength="80" autocomplete="off" value="${mk(row.draft_last || last)}"></label>
@@ -124,13 +137,71 @@ function drawInstructorDesk(version, desk, feedback) {
         preview ? 'Możesz sprawdzić formularz. Podgląd nie zapisuje danych, nie nadaje uprawnień i nie wysyła wiadomości.' :
         renew ? 'Ten adres ma już konto '+mk(row.account)+'. Zachowamy numer i dodamy okres licencji od dziś lub od końca ważnej licencji. Nie wyślemy kolejnego zaproszenia.' :
         'Zaproszenie do portalu trafi na adres z egzaminu. Licencja będzie ważna od zatwierdzenia.'}</p>
-      ${edit || preview ? '' : '<label class="id-consent"><input type="checkbox" required>Potwierdzam tożsamość i kwalifikacje tej osoby oraz rozliczenie.</label>'}
+      ${edit || preview ? '' : '<label class="id-consent"><input type="checkbox" required>'+ (row.proof_kind==='attached'?'Potwierdzam tożsamość i kwalifikacje tej osoby oraz rozliczenie.':'Potwierdzam weryfikację tożsamości i kwalifikacji poza portalem oraz rozliczenie. Zatwierdzam bez załącznika.')+'</label>'}
       <p class="id-feedback" role="status"></p>
       <div class="id-buttons"><button type="button" class="button secondary" data-close>Anuluj</button>
         <button class="button" type="submit">${action}</button></div></form>`;
     const form = dialog.querySelector('form');
     const info = form.querySelector('.id-feedback');
     form.querySelector('[data-close]').onclick = close;
+    if (!edit && !preview) {
+      const area=form.querySelector('.id-proof');
+      const attached=row.proof_kind==='attached';
+      const noDoc=row.proof_kind==='external';
+      const detail=attached?'Kopia jest dostępna do decyzji lub przez 30 dni od dodania. Po decyzji zostanie usunięta.':
+        noDoc?'Kandydat wysłał zgłoszenie bez pliku. Możesz zatwierdzić je po sprawdzeniu uprawnień poza portalem.':
+        row.proof_kind==='correction'?(reasons[row.proof_reason]||'Do poprawy')+'. Możesz poczekać na uzupełnienie albo potwierdzić uprawnienia poza portalem.':
+        'Kandydat nie wysłał jeszcze zgłoszenia po teście. Możesz zaczekać lub zweryfikować go poza portalem.';
+      area.innerHTML='<strong>'+mk(proofName(row))+'</strong><p>'+mk(detail)+'</p>'+
+        (attached?'<button class="button secondary" type="button" data-proof-read>Pokaż dokument</button><div class="id-proof-images"></div>':'')+
+        (attached||noDoc?'<details><summary>Poproś o uzupełnienie</summary><label>Powód<select data-proof-reason>'+
+         Object.entries(reasons).filter(([k])=>k!=='expired').map(([k,v])=>'<option value="'+k+'">'+mk(v)+'</option>').join('')+
+         '</select></label><p>Prośba pojawi się po otwarciu linku do testu. Poinformuj kandydata o zmianie. Portal nie wyśle e-maila.</p>'+
+         '<button type="button" class="button secondary" data-proof-return>Zwróć do poprawy</button></details>':'')+
+         '<p role="status" class="id-proof-message"></p>';
+      const notice=area.querySelector('[role=status]');
+      const valid=()=>active()&&dialog.open&&area.isConnected;
+      const read=area.querySelector('[data-proof-read]');
+      const ask=area.querySelector('[data-proof-return]');
+      const all=form.querySelectorAll('input,button,select');
+      const setBusy=v=>{busy=v;for(const x of all)x.disabled=v};
+      if(read)read.onclick=async()=>{
+        if(busy||!valid())return;
+        const list=area.querySelector('.id-proof-images');
+        if(list.childElementCount){
+          list.replaceChildren();dialog.classList.remove('id-has-proof');read.textContent='Pokaż dokument';return;
+        }
+        try{
+          setBusy(true);notice.textContent='Wczytywanie kopii…';
+          const result=await auth.reviewExamProof(row,'read');
+          if(!valid())return;
+          if(result.status!=='ready'||!Array.isArray(result.pages)||result.pages.length!==row.proof_count)throw Error();
+          const images=await Promise.all(result.pages.map(async(data,i)=>{
+            const img=document.createElement('img');
+            img.alt='Dokument kwalifikacji, strona '+(i+1);
+            img.src='data:image/jpeg;base64,'+data;
+            await img.decode();return img;
+          }));
+          if(!valid())return;
+          list.replaceChildren(...images);dialog.classList.add('id-has-proof');
+          notice.textContent='';read.textContent='Ukryj dokument';
+        }catch{if(valid())notice.textContent='Nie można wyświetlić kopii. Odśwież listę i sprawdź status.'}
+        finally{setBusy(false)}
+      };
+      if(ask)ask.onclick=async()=>{
+        if(busy||!valid())return;
+        const why=area.querySelector('[data-proof-reason]').value;
+        if(!window.confirm('Zwrócić zgłoszenie do poprawy? '+reasons[why]+'.'+(attached?' Obecna kopia zostanie usunięta.':'')))return;
+        try{
+          setBusy(true);
+          const result=await auth.reviewExamProof(row,'correct',why);
+          if(!valid())return;
+          if(result.status==='saved')again('Zwrócono do poprawy. Powiadom kandydata, żeby ponownie otworzył link do testu. E-mail nie został wysłany.');
+          else notice.textContent=messages.stale;
+        }catch{if(valid())notice.textContent=messages.verify}
+        finally{setBusy(false)}
+      };
+    }
     form.onsubmit = async ev => {
       ev.preventDefault();
       if (busy || !active() || !form.reportValidity()) return;
@@ -145,7 +216,7 @@ function drawInstructorDesk(version, desk, feedback) {
         info.textContent = 'Dane na legitymacji · '+given+' '+family+'. Bez zapisu i wysyłki.';
         return;
       }
-      if (!edit && !window.confirm(action+'?\n'+given+' '+family+'\n'+row.email+' · '+periods[row.years])) return;
+      if (!edit && !window.confirm(action+'?'+(row.proof_kind==='attached'?' Kopia dokumentu zostanie usunięta.':' Weryfikacja poza portalem, bez załącznika.')+'\n'+given+' '+family+'\n'+row.email+' · '+periods[row.years])) return;
       busy = true;
       for (const control of form.elements) control.disabled = true;
       info.textContent = edit ? 'Zapisywanie…' : 'Trwa zatwierdzanie…';
@@ -184,7 +255,7 @@ function drawInstructorDesk(version, desk, feedback) {
     const restore = data.restore != null;
     if (!restore && data.decline == null) return;
     const row = desk.cases[Number(data.restore ?? data.decline)];
-    if (!window.confirm((restore ? 'Przywrócić do rozpatrzenia?\n' : 'Odrzucić autoryzację i zachować wynik egzaminu?\n')+row.email)) return;
+    if (!window.confirm((restore ? 'Przywrócić do rozpatrzenia?\n' : 'Odrzucić autoryzację i zachować wynik egzaminu?'+(row.proof_kind==='attached'?' Kopia dokumentu zostanie usunięta.':'')+'\n')+row.email)) return;
     busy = true;
     button.disabled = true;
     try {

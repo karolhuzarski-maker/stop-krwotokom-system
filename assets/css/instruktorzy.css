@@ -49,3 +49,14 @@
   #sk-registry .sk-edit-profile{min-height:40px}
 }
 #sk-instructor-desk .id-ready{display:block;color:#176447;font-size:12px;margin-top:3px}
+
+#sk-instructor-desk .id-case .id-proof-tag{color:#193d50;background:#eaf1f5;border-radius:6px;padding:4px 8px;display:inline-block;font-weight:650}
+#id-dialog .id-proof{margin-top:16px;padding:14px;border:1px solid #d5e0e5;border-radius:10px;background:#f5f8fa;font-size:14px;min-width:0}
+#id-dialog.id-has-proof{width:min(950px,calc(100vw - 28px))}
+#id-dialog .id-proof-images img{display:block;width:100%;height:auto;margin:12px auto;border:1px solid #ccd4d9}
+#id-dialog .id-proof select{display:block;width:100%;padding:10px 8px;color:#203139;background:white;border:1px solid #bbc8ce;border-radius:6px;font:inherit;margin:5px 0}
+#id-dialog .id-proof button{margin-top:8px}
+#id-dialog .id-proof .id-proof-message{color:#8f2f28;font-weight:600}
+#id-dialog .id-proof summary{color:#822938;font-weight:650}
+#id-dialog .id-proof-message:empty{display:none}
+@media print{#id-dialog .id-proof{display:none!important}}

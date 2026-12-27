@@ -386,6 +386,7 @@
       clock = setInterval(tick, 250);
       tick();
     } else if (state.status === 'finished') {
+      const proofCode = !pilot && state.passed ? code : '';
       stopEditing(!!state.can_retry);
       codeInput.value = '';
       showMessage('');
@@ -394,7 +395,16 @@
       const title = byId('exam-result-title');
       title.textContent = state.passed ? 'Test zaliczony' : 'Test niezaliczony';
       byId('exam-result-score').textContent = `Wynik ${state.score}/${state.total} (próg 21/30).`;
-      byId('exam-result-note').textContent = 'Podejście '+ (state.attempt_no || 1) + ' z 3. ' + (pilot ? 'Wynik próby jest już dostępny w Centrali SKS.' : state.passed ? 'Wynik zapisany. Aby przejść do weryfikacji kwalifikacji, napisz z adresu użytego przy zgłoszeniu na stop@h-core.edu.pl. W temacie wpisz „SKS – weryfikacja po teście”. Centrala wskaże, jak potwierdzić uprawnienia. Nie wysyłaj w tej wiadomości kodu, numeru PESEL ani skanów. Uprawnienia nadaje Centrala po weryfikacji.' : 'Wynik zapisaliśmy przy Twoim zgłoszeniu.');
+      byId('exam-result-note').textContent = 'Podejście '+ (state.attempt_no || 1) + ' z 3. ' + (pilot ? 'Wynik próby jest już dostępny w Centrali SKS.' : state.passed ? 'Wynik zapisany. Teraz wybierz sposób potwierdzenia kwalifikacji.' : 'Wynik zapisaliśmy przy Twoim zgłoszeniu.');
+      if (proofCode) {
+        const panel = byId('sk-proof');
+        result.parentElement.classList.add('proof-mode');
+        try { window.SKProof.mount(panel,invitation,proofCode,config.supabaseUrl); }
+        catch {
+          panel.hidden=false;
+          panel.textContent='Wynik zapisany. Odśwież stronę i otwórz zaproszenie ponownie. W razie problemu napisz na stop@h-core.edu.pl w sprawie weryfikacji. Nie przesyłaj skanów ani kodu e-mailem.';
+        }
+      }
       showRetry(state);
       showStudy(state.study);
       title.focus();

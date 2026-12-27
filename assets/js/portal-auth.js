@@ -549,17 +549,26 @@
       p_id:row.instructor_id, p_stamp:row.stamp, p_first:first, p_last:last, p_contact:contact
     });
   }
+  function proofVersion(row) {
+    return row.proof_revision ? row.version+'|'+row.proof_revision : row.version;
+  }
+  async function reviewExamProof(row, action, reason = null) {
+    if (!row.proof_revision || !['read','correct'].includes(action)) throw new Error('Nieprawidłowe zgłoszenie.');
+    return adminExamCall('portal_admin_exam_proof', {
+      p_id:row.id,p_revision:row.proof_revision,p_action:action,p_reason:reason
+    });
+  }
   async function setInstructorReview(row, action) {
     if (!['restore','decline'].includes(action)) throw new Error('Nieznana decyzja.');
     return adminExamCall('portal_admin_instructor_decision', {
-      p_exam:row.id,p_action:action,p_email:row.email,p_first:null,p_last:null,p_version:null
+      p_exam:row.id,p_action:action,p_email:row.email,p_first:null,p_last:null,p_version:proofVersion(row)
     });
   }
   async function instructorActivation(row, first, last) {
     if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
     const api = await requireClient();
     const body = row ? { action:row.confirmed ? 'activate' : 'invite', exam:row.id,
-      email:row.email, first, last, version:row.version } : {action:'check'};
+      email:row.email, first, last, version:proofVersion(row) } : {action:'check'};
     const { data, error } = await api.functions.invoke('sks-instruktorzy', {body});
     if (error || !data?.status) throw new Error('Nie udało się potwierdzić operacji.');
     return data;
@@ -634,10 +643,9 @@
     setPassword, resetPassword, mountCaptcha, listCentralInstructors,
     listInstructorMaterials, getInstructorMaterialUrl, uploadInstructorMaterials,
     addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listMyCourses, listCentralCourses,
-    instructorDesk, correctInstructor, setInstructorReview, instructorActivation,
+    instructorDesk, correctInstructor, setInstructorReview, instructorActivation, reviewExamProof,
     qualificationKinds, myQualification, saveMyQualification, setInstructorQualification,
     myCredential, changeCredential, credentialHistory,
     examOverview, inviteToExam, pilotAttempt, listCentralExamInvitations, resendExamInvitation
   });
 });
-
