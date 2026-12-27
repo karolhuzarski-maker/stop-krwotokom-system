@@ -81,6 +81,65 @@
     return { state, observedAt: (sentAt + performance.now()) / 2 };
   }
 
+  // Keep the candidate's clock and automatic saving running during review.
+  const review = document.createElement('dialog');
+  review.id = 'exam-review';
+  review.setAttribute('aria-labelledby', 'review-title');
+  review.setAttribute('aria-describedby', 'review-summary review-info');
+  const reviewTitle = block('h2', 'Zakończyć podejście?');
+  reviewTitle.id = 'review-title';
+  const reviewSummary = block('p', '');
+  reviewSummary.id = 'review-summary';
+  const reviewInfo = block('p', '');
+  reviewInfo.id = 'review-info';
+  const reviewTime = block('strong', '');
+  const reviewActions = block('div', '', 'review-actions');
+  const goBack = block('button', 'Wróć do pytań', 'button review-back');
+  goBack.type = 'button';
+  goBack.autofocus = true;
+  const send = block('button', 'Wyślij test', 'button');
+  send.type = 'button';
+  reviewActions.append(goBack, send);
+  review.append(reviewTitle, reviewSummary, reviewInfo, reviewTime, reviewActions);
+  exam.after(review);
+  const closeReview = () => { if (review.open) review.close(); };
+  function reviewAnswers() {
+    if (!editorId || ending || review.open) return;
+    if (performance.now() >= expiresAt) { finishExam('status'); return; }
+    const total = questions.querySelectorAll('fieldset').length;
+    const count = Object.keys(answers).length;
+    if (!total) return;
+    reviewTitle.textContent = count ? 'Zakończyć podejście?' : 'Nie zaznaczono żadnej odpowiedzi';
+    reviewSummary.textContent = 'Odpowiedzi ' + count + '/' + total + '. ' +
+      (total === count ? 'Test jest kompletny.' : 'Pytania bez odpowiedzi — ' + (total - count) + '.');
+    reviewInfo.textContent = count ? 'Po wysłaniu tego podejścia nie można już zmienić odpowiedzi.' :
+      'Wróć do testu i zaznacz odpowiedź. Po upływie czasu podejście zakończy się automatycznie.';
+    reviewTime.textContent = 'Pozostały czas ' + byId('exam-clock').textContent;
+    goBack.textContent = count === total ? 'Wróć do pytań' : 'Wróć do pominiętych pytań';
+    send.hidden = !count;
+    if (typeof review.showModal === 'function') {
+      review.showModal();
+      goBack.focus();
+    } else if (count && window.confirm(reviewSummary.textContent + ' ' + reviewInfo.textContent + ' Wysłać test?')) {
+      finishExam(performance.now() >= expiresAt ? 'status' : 'submit');
+    } else {
+      goBack.click();
+    }
+  }
+  goBack.addEventListener('click', () => {
+    closeReview();
+    const fields = [...questions.querySelectorAll('fieldset')];
+    const field = fields.find(f => !f.querySelector('input:checked')) || fields[0];
+    if (!field) return;
+    field.scrollIntoView({ block: 'center' });
+    (field.querySelector('input:checked') || field.querySelector('input'))?.focus({ preventScroll: true });
+  });
+  send.addEventListener('click', () => {
+    if (!review.open || !editorId || ending || !Object.keys(answers).length) return;
+    closeReview();
+    finishExam(performance.now() >= expiresAt ? 'status' : 'submit');
+  });
+
   function updateProgress() {
     byId('exam-answered').textContent = `${Object.keys(answers).length}/30`;
   }
@@ -125,6 +184,8 @@
   function tick() {
     const seconds = Math.max(0, Math.ceil((expiresAt - performance.now()) / 1000));
     byId('exam-clock').textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    if (review.open) reviewTime.textContent = 'Pozostały czas ' + byId('exam-clock').textContent;
+    if (!seconds) closeReview();
     if (seconds === 0 && !ending && retryResult.hidden) finishExam('status');
   }
 
@@ -241,7 +302,8 @@
     if (retryPanel.hidden) return;
     const note = byId('exam-retry-note');
     if (n >= 3 || !state.retry_at) {
-      note.textContent = 'Wykorzystano wszystkie trzy podejścia. Skontaktuj się z Centralą SKS, żeby ustalić, co dalej.';
+      note.textContent = pilot ? 'Koniec pilotażu. Wyniki trzech podejść znajdziesz w Centrali SKS.' :
+        'Wykorzystano trzy podejścia. Autoryzacja nie została przyznana. Nie płać ponownie. W sprawie wyniku lub rozliczenia napisz z adresu zgłoszenia na stop@h-core.edu.pl. Podaj temat „SKS – trzy podejścia”. Nie przesyłaj kodu ani danych karty.';
     } else if (state.can_retry) {
       nextAttempt = n + 1;
       const title = n === 1 ? 'Pierwsza poprawka' : 'Druga i ostatnia poprawka';
@@ -257,6 +319,7 @@
   }
 
   function stopEditing(keepCode = false) {
+    closeReview();
     editorId = null;
     clearTimeout(saveTimer);
     saveTimer = null;
@@ -297,6 +360,7 @@
       (prep.hidden ? byId('rule-title') : byId('prep-title')).focus({ preventScroll: true });
     } else if (state.status === 'active') {
       if (state.editor_id) {
+        closeReview();
         showStudy(null);
         result.hidden = true;
         retryPanel.hidden = true;
@@ -330,7 +394,7 @@
       const title = byId('exam-result-title');
       title.textContent = state.passed ? 'Test zaliczony' : 'Test niezaliczony';
       byId('exam-result-score').textContent = `Wynik ${state.score}/${state.total} (próg 21/30).`;
-      byId('exam-result-note').textContent = 'Podejście '+ (state.attempt_no || 1) + ' z 3. ' + (pilot ? 'Wynik próby jest już dostępny w Centrali SKS.' : state.passed ? 'Wynik zapisaliśmy przy Twoim zgłoszeniu. Organizator zweryfikuje je przed nadaniem uprawnień.' : 'Wynik zapisaliśmy przy Twoim zgłoszeniu.');
+      byId('exam-result-note').textContent = 'Podejście '+ (state.attempt_no || 1) + ' z 3. ' + (pilot ? 'Wynik próby jest już dostępny w Centrali SKS.' : state.passed ? 'Wynik zapisany. Aby przejść do weryfikacji kwalifikacji, napisz z adresu użytego przy zgłoszeniu na stop@h-core.edu.pl. W temacie wpisz „SKS – weryfikacja po teście”. Centrala wskaże, jak potwierdzić uprawnienia. Nie wysyłaj w tej wiadomości kodu, numeru PESEL ani skanów. Uprawnienia nadaje Centrala po weryfikacji.' : 'Wynik zapisaliśmy przy Twoim zgłoszeniu.');
       showRetry(state);
       showStudy(state.study);
       title.focus();
@@ -433,7 +497,7 @@
   start.addEventListener('click', () => enter('start', start));
   exam.addEventListener('submit', event => {
     event.preventDefault();
-    finishExam('submit');
+    reviewAnswers();
   });
   retryResult.addEventListener('click', () => finishExam('status'));
   document.addEventListener('visibilitychange', () => {

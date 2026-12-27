@@ -423,3 +423,17 @@
   .prep-print .exam .plan-days li, .prep-print .study-refs a { display: block; margin: 0; padding: 6pt 0; }
   .prep-print .study-refs a { padding-block: 4pt; }
 }
+
+#exam-review { width:min(440px, calc(100% - 24px)); max-height:90vh; padding:24px;
+  margin:auto; border:1px solid var(--line); border-top:4px solid var(--red); border-radius:14px;
+  color:var(--ink); background:#fff; box-shadow:0 15px 48px #13263430; }
+#exam-review::backdrop { background:rgba(13,28,40,.64); }
+#exam-review h2 { font-size:21px; margin:0 0 16px; }
+#exam-review p { line-height:1.55; margin:8px 0; }
+#review-summary { font-weight:700; }
+#exam-review strong { color:var(--red); font-size:14px; font-variant-numeric:tabular-nums; }
+#exam-review .review-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+#exam-review .button { margin:0; justify-content:center; flex:1 1 auto; font-size:14px; min-height:46px; }
+#exam-review .review-back { border:1px solid #8797a0; background:#fff; color:var(--ink); }
+#exam-review .review-back:hover { background:#edf2f4; }
+@media(max-width:480px){#exam-review{padding:18px}#exam-review .button{width:100%}}
