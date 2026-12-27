@@ -990,6 +990,8 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
 #visitor .sk-instructor-path-dialog p { margin: 0 0 10px; color: #5c6061; font-size: 13px; line-height: 1.6; }
 #visitor .sk-instructor-path-dialog ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin: 0 0 17px; padding-left: 18px; font-size: 13px; line-height: 1.5; }
 #visitor .sk-instructor-path-dialog li::marker { color: var(--sk-red); }
+#visitor .sk-instructor-path-dialog a { color: var(--sk-red); text-underline-offset: 3px; }
+#visitor .sk-instructor-path-dialog a[href^="mailto:"] { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 #visitor .sk-instructor-path-dialog .sk-instructor-path-note { font-size: 12px; }
 #visitor .sk-instructor-path-dialog .sk-instructor-path-contact { margin: 16px 0 0; padding-top: 13px; border-top: 1px solid var(--sk-line); color: var(--sk-ink); }
 @media (max-width: 480px) {
@@ -1035,8 +1037,3 @@ body.guest-mode #visitor .sk-inst-aside { width: 100%; max-width: 400px; justify
 #visitor .sk-footer-author details[open] summary::after { content: " −"; }
 #visitor .sk-footer-author summary:hover, #visitor .sk-footer-author summary:focus-visible { color: #fff; text-decoration-color: #fff; }
 #visitor .sk-footer-author details p { margin: 9px 0 0; max-width: 350px; color: #d0d1d1; font-size: 11px; line-height: 1.7; }
-
-/* FAQ po usunieciu odniesien do zewnetrznego programu: trzy rowne karty na szerokim ekranie */
-@media (min-width: 901px) {
-  #visitor .sk-topics-questions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
