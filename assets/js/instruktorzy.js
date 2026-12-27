@@ -12,6 +12,7 @@ function drawInstructorDesk(version, desk, feedback) {
   const sources = {stripe:'Stripe · opłacono',transfer:'Przelew',cash:'Gotówka',waiver:'Bez opłaty'};
   const messages = {
     conflict:'Sprawdź dodatkową wpłatę przed zatwierdzeniem.',
+    mail_unavailable:'Brak konfiguracji wiadomości z decyzją. Nie zmieniono uprawnień. Sprawdź ustawienia wysyłki.',
     locked:'Autoryzacja jest wstrzymana. Odśwież listę.',
     stale:'Dane zmieniły się w innej karcie. Odśwież listę i sprawdź je ponownie.',
     mismatch:'Adres nie pasuje do egzaminu albo należy do administratora.',
@@ -120,7 +121,7 @@ function drawInstructorDesk(version, desk, feedback) {
     const [first,last] = getNames(profile);
     const renew = !!row.confirmed;
     const action = preview ? 'Sprawdź podgląd' : edit ? 'Zapisz zmiany' :
-      renew ? 'Zatwierdź dostęp' : 'Zatwierdź i wyślij zaproszenie';
+      'Zatwierdź i wyślij potwierdzenie';
     dialog.innerHTML = `<form autocomplete="off">
       <div class="id-label">${edit ? mk(row.instructor_id) : preview ? 'Podgląd · dane przykładowe' : 'Egzamin zaliczony'}</div>
       <h2 id="id-title">${edit ? 'Edytuj dane instruktora' : 'Autoryzacja instruktora'}</h2>
@@ -135,8 +136,8 @@ function drawInstructorDesk(version, desk, feedback) {
       <p class="id-help">${edit ?
         'Imię i nazwisko pojawią się na legitymacji. Zmiana kontaktu zachowa login, numer i ważność licencji.' :
         preview ? 'Możesz sprawdzić formularz. Podgląd nie zapisuje danych, nie nadaje uprawnień i nie wysyła wiadomości.' :
-        renew ? 'Ten adres ma już konto '+mk(row.account)+'. Zachowamy numer i dodamy okres licencji od dziś lub od końca ważnej licencji. Nie wyślemy kolejnego zaproszenia.' :
-        'Zaproszenie do portalu trafi na adres z egzaminu. Licencja będzie ważna od zatwierdzenia.'}</p>
+        renew ? 'Ten adres ma już konto '+mk(row.account)+'. Zachowamy numer i dodamy okres licencji od dziś lub od końca ważnej licencji. Wyślemy potwierdzenie uprawnień z linkiem do logowania. Hasło pozostanie bez zmian.' :
+        'Po zatwierdzeniu wyślemy na adres z egzaminu jedną wiadomość z potwierdzeniem uprawnień i linkiem do ustawienia hasła.'}</p>
       ${edit || preview ? '' : '<label class="id-consent"><input type="checkbox" required>'+ (row.proof_kind==='attached'?'Potwierdzam tożsamość i kwalifikacje tej osoby oraz rozliczenie.':'Potwierdzam weryfikację tożsamości i kwalifikacji poza portalem oraz rozliczenie. Zatwierdzam bez załącznika.')+'</label>'}
       <p class="id-feedback" role="status"></p>
       <div class="id-buttons"><button type="button" class="button secondary" data-close>Anuluj</button>
@@ -228,8 +229,18 @@ function drawInstructorDesk(version, desk, feedback) {
           again('Zapisano dane · '+given+' '+family+' · '+row.instructor_id,true,
             registry.querySelector('input')?.value ? row.instructor_id : '');
         } else if (!edit && reply.status === 'approved') {
-          again((reply.invited ? 'Zlecono wysyłkę zaproszenia. ' : 'Zatwierdzono dostęp. ')+
-            reply.id+' · licencja do '+dateFormat(reply.until)+'.');
+          let note;
+          if (reply.notification === 'accepted') {
+            note = reply.invited ? 'Przyjęto do wysyłki potwierdzenie z linkiem do ustawienia hasła.' :
+              'Przyjęto do wysyłki potwierdzenie z linkiem do logowania.';
+          } else if (reply.notification === 'rejected') {
+            note = 'Nie wysłano potwierdzenia. Sprawdź wysyłkę w Resend. Nie zatwierdzaj ponownie.';
+          } else if (reply.notification === 'unknown') {
+            note = 'Brak potwierdzenia wysyłki. Sprawdź historię w Resend przed kolejną wysyłką. Nie zatwierdzaj ponownie.';
+          } else {
+            note = reply.invited ? 'Zlecono wysyłkę zaproszenia do konta.' : 'Sprawdź historię wysyłki przed kontaktem z instruktorem.';
+          }
+          again('Przyznano uprawnienia. '+reply.id+' · licencja do '+dateFormat(reply.until)+'. '+note);
         } else info.textContent = messages[reply.status] || messages.verify;
       } catch { info.textContent = messages.verify; }
       finally {
@@ -271,7 +282,7 @@ function drawInstructorDesk(version, desk, feedback) {
     if (active() && pilot) {
       const connection = document.createElement('span');
       connection.className = 'id-ready';
-      connection.textContent = 'Połączono z usługą zaproszeń';
+      connection.textContent = 'Połączono z usługą autoryzacji';
       box.querySelector('.id-pilot p').append(connection);
     }
   }).catch(() => {
@@ -279,7 +290,7 @@ function drawInstructorDesk(version, desk, feedback) {
     desk.enabled = false;
     const warning = document.createElement('p');
     warning.className = 'id-warning';
-    warning.textContent = 'Nie potwierdzono połączenia z usługą zaproszeń. Odśwież listę przed autoryzacją. Edycja danych jest dostępna.';
+    warning.textContent = 'Nie potwierdzono połączenia z usługą autoryzacji. Odśwież listę przed autoryzacją. Edycja danych jest dostępna.';
     box.querySelector('.id-head').after(warning);
     renderCases();
   });
