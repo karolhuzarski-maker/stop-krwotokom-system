@@ -109,15 +109,15 @@ test('new instructor gets one Polish confirmation after final approval, with the
   assert.equal(c.authorization,'Bearer mail-example');
   assert.equal(c.api,undefined);
   assert.equal(c.key,'sks-instructor-approved/'+input.exam);
-  assert.equal(mail.subject,'Przyznano Ci uprawnienia instruktora SKS');
+  assert.equal(mail.subject,'Przyznano uprawnienia instruktora SKS');
   assert.equal(mail.reply_to,'stop@h-core.edu.pl');
-  assert.equal(mail.from,'Centrala SKS <stop@example.test>');
+  assert.equal(mail.from,'STOP KRWOTOKOM SYSTEM <stop@example.test>');
   assert.deepEqual(mail.to,[login]);
   assert.match(mail.html,/Ustaw hasło do portalu/);
   assert.ok(mail.html.includes(link.replaceAll('&','&amp;')));
   assert.ok(mail.text.includes(link));
   for (const body of [mail.html,mail.text]) {
-    assert.match(body,/Centrala SKS potwierdziła Twoje kwalifikacje/);
+    assert.match(body,/Potwierdziliśmy Twoje kwalifikacje/);
     assert.match(body,/01\.01\.2030/);
     assert.doesNotMatch(body,/form@example|from-exam|credentialonly|SKS-I-TEST|server-example|mail-example/);
   }
@@ -150,5 +150,26 @@ test('mail error is separate from approval and never reports delivery',async()=>
     assert.equal(result.invited,false);
     assert.equal(calls.filter(c=>c.path==='/emails').length,count);
     assert.equal(calls.filter(c=>c.path.endsWith('sks_finish_instructor')).length,1);
+  }
+});
+
+test('both approval emails use the SKS brand, with Centrala SKS only in the signature',async()=>{
+  for (const existing of [false,true]) {
+    const {calls,result}=await run({existing});
+    assert.equal(result.notification,'accepted');
+    const mail=calls.at(-1).body;
+    assert.equal(mail.subject,'Przyznano uprawnienia instruktora SKS');
+    assert.equal(mail.from,'STOP KRWOTOKOM SYSTEM <stop@example.test>');
+    assert.equal(mail.reply_to,'stop@h-core.edu.pl');
+    assert.match(mail.html,/>Przyznano uprawnienia instruktora<\/h1>/);
+    assert.ok(mail.text.startsWith('Przyznano uprawnienia instruktora\n'));
+    for (const body of [mail.html,mail.text]) {
+      assert.equal(body.split('Centrala SKS').length,2);
+      assert.ok(body.lastIndexOf('Centrala SKS') > body.indexOf(existing?'Zaloguj się do portalu':'Ustaw hasło do portalu'));
+      assert.ok(body.includes(existing?'dotychczasowego adresu e-mail':'Link do ustawienia hasła jest jednorazowy'));
+      assert.doesNotMatch(body,/Accept invitation|You.ve been invited|Uprawnienia instruktora przyznane/);
+    }
+    assert.ok(mail.html.includes('<strong>Centrala SKS</strong>'));
+    assert.ok(mail.text.endsWith('Centrala SKS\nH-CORE EDU\nstop@h-core.edu.pl'));
   }
 });

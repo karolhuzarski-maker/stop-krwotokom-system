@@ -2,7 +2,7 @@ import { sks, hcore } from '../sks-autoryzacja/invitation-logos.mjs';
 
 const loginPage = 'https://stopkrwotokom-system.pl/konto.html';
 const help = 'stop@h-core.edu.pl';
-const subject = 'Przyznano Ci uprawnienia instruktora SKS';
+const subject = 'Przyznano uprawnienia instruktora SKS';
 const escapeHtml = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
@@ -12,7 +12,7 @@ function mailConfig(env) {
   if (!key || /[\r\n]/.test(from)) return null;
   const address = from.match(/^(?:[^<>]*<([^<>\s,;]+@[^<>\s,;]+)>|([^<>\s,;]+@[^<>\s,;]+))$/);
   if (!address) return null;
-  return { key, from:'Centrala SKS <' + (address[1] || address[2]) + '>' };
+  return { key, from:'STOP KRWOTOKOM SYSTEM <' + (address[1] || address[2]) + '>' };
 }
 
 // The link comes only from Auth. Never return it to the administrator or save it in the database.
@@ -30,17 +30,15 @@ function approvalEmail(activationLink, until) {
   const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(until);
   if (!date) throw new Error('invalid validity date');
   const datePL = date[3] + '.' + date[2] + '.' + date[1];
-  const heading = 'Uprawnienia instruktora przyznane';
-  const decision = 'Centrala SKS potwierdziła Twoje kwalifikacje i przyznała Ci uprawnienia instruktora Stop Krwotokom System.';
-  const next = activationLink
-    ? 'Ustaw hasło do swojego konta. W portalu znajdziesz legitymację i materiały instruktorskie.'
-    : 'Zaloguj się na swoje dotychczasowe konto. W portalu znajdziesz legitymację i materiały instruktorskie.';
+  const heading = 'Przyznano uprawnienia instruktora';
+  const decision = 'Gratulujemy! Potwierdziliśmy Twoje kwalifikacje i aktywowaliśmy licencję instruktora Stop Krwotokom System.';
+  const next = 'W portalu znajdziesz swoją legitymację i materiały do prowadzenia szkoleń.';
   const button = activationLink ? 'Ustaw hasło do portalu' : 'Zaloguj się do portalu';
   const hint = activationLink
-    ? 'Link jest jednorazowy. Jeśli wygasł, napisz do nas. Nie przekazuj go innym osobom.'
-    : 'Twoje hasło pozostaje bez zmian.';
+    ? 'Link do ustawienia hasła jest jednorazowy. Nie udostępniaj go innym osobom. Jeśli link wygaśnie, napisz do nas.'
+    : 'Użyj dotychczasowego adresu e-mail i hasła.';
   const href = activationLink || loginPage;
-  const plain = [decision,'Licencja ważna do ' + datePL + ' r.',next,button+'\n'+href,hint,'Centrala SKS\nH-CORE EDU\n'+help];
+  const plain = [heading,decision,'Licencja ważna do ' + datePL + ' r.',next,button+'\n'+href,hint,'Centrala SKS\nH-CORE EDU\n'+help];
   const table = 'role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"';
   const font = "font-family:'Segoe UI',Arial,sans-serif;";
   const text = font + 'font-size:16px;line-height:24px;color:#374450;';
@@ -62,7 +60,7 @@ function approvalEmail(activationLink, until) {
 <table ${table}>
 <tr><td style="padding:18px 0;border-bottom:1px solid #e1e4e6;">
 <table ${table}><tr><td width="55%"><img class="brand" width="154" style="display:block;width:154px;max-width:100%;height:auto;${font}color:#17212a;" src="cid:sks-logo" alt="Stop Krwotokom System"></td>
-<td align="right" style="${font}font-size:14px;line-height:20px;color:#374450;font-weight:bold;">Centrala SKS</td></tr></table>
+<td align="right" style="${font}font-size:14px;line-height:20px;color:#374450;font-weight:bold;">Portal instruktora</td></tr></table>
 </td></tr>
 <tr><td style="padding:24px 0 12px;"><h1 class="title" style="${font}font-size:31px;line-height:37px;color:#17212a;letter-spacing:-.7px;margin:0;">${heading}</h1></td></tr>
 <tr><td style="${text}padding-bottom:18px;">${decision}</td></tr>
