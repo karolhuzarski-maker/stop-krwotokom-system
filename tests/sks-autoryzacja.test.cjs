@@ -180,6 +180,40 @@ test('a paid Checkout queues one invitation and answers Stripe before sending ma
   assert.deepEqual(annual.tags, [{ name: 'sks_mail_job', value: jobIds[0] }]);
 });
 
+test('both paid plans use the same invitation URL, period and code in plain text and branded HTML', async () => {
+  const { handler, mailRequests, examOperations } = await setup();
+  await handler(stripeRequest(stripeEvent()));
+  await handler(stripeRequest(stripeEvent({
+    id: 'cs_test_three_year', payment_link: 'plink_Three', amount_total: 50000,
+    customer_details: { email: 'second@example.test' }
+  }, 'checkout.session.async_payment_succeeded')));
+  assert.equal((await handler(workerRequest())).status, 200);
+  assert.equal(mailRequests.length, 2);
+  assert.deepEqual(examOperations, []);
+  for (const [i, mail] of mailRequests.entries()) {
+    const url = examUrl + '#' + ids[i];
+    const code = mail.text.match(/Kod dostępu\n(\d{8})\n/)[1];
+    assert.ok(mail.text.includes(url));
+    assert.deepEqual([...mail.html.matchAll(/href="([^"]+)"/g)].map(m => m[1]), [url]);
+    assert.equal(mail.html.split(code).length, 2);
+    assert.ok(mail.html.includes('Wariant na ' + (i ? '3 lata' : '1 rok')));
+    assert.match(mail.html, /Otwórz zaproszenie/);
+    assert.match(mail.html, /Otwarcie zaproszenia nie rozpoczyna testu/);
+    assert.match(mail.html, /45 min/);
+    assert.match(mail.html, /21\/30 \(70%\)/);
+    assert.doesNotMatch(mail.html, /data:image|<script|<form|aria-disabled=|@example\.test/);
+    assert.equal(mail.attachments.length, 2);
+    assert.deepEqual(mail.attachments.map(item => item.content_id), ['sks-logo','hcore-logo']);
+    assert.deepEqual([...mail.html.matchAll(/src="([^"]+)"/g)].map(m => m[1]), ['cid:sks-logo','cid:hcore-logo']);
+    for (const item of mail.attachments) {
+      assert.match(item.filename, /\.jpg$/);
+      const jpg = Buffer.from(item.content, 'base64');
+      assert.equal(jpg.readUInt16BE(0), 0xffd8);
+      assert.equal(jpg.readUInt16BE(jpg.length - 2), 0xffd9);
+    }
+  }
+});
+
 test('only a current worker signature can process a manual invitation with no payment', async () => {
   const {handler,jobs,mailRequests} = await setup();
   jobs.set(jobIds[0],{id:jobIds[0],invitation_id:ids[0],email:'instructor@example.test',
@@ -196,6 +230,8 @@ test('only a current worker signature can process a manual invitation with no pa
   assert.deepEqual(mailRequests[0].to,['instructor@example.test']);
   assert.doesNotMatch(mailRequests[0].text,/wpłat|opłacon|Stripe/i);
   assert.doesNotMatch(mailRequests[0].text, /Materiały do nauki/);
+  assert.equal(mailRequests[0].html, undefined);
+  assert.equal(mailRequests[0].attachments, undefined);
   assert.match(mailRequests[0].text,/Kod dostępu\n\d{8}\n/);
   assert.ok(mailRequests[0].text.includes(examUrl+'#'+ids[0]));
 });
@@ -258,6 +294,8 @@ test('pilot invitation never implies that the recipient paid', async () => {
   assert.match(mail.subject, /Pilotaż/);
   assert.doesNotMatch(mail.text, /wpłat|opłacon/i);
   assert.doesNotMatch(mail.text, /Materiały do nauki/);
+  assert.equal(mail.html, undefined);
+  assert.equal(mail.attachments, undefined);
   assert.match(mail.text, /Kod dostępu\n\d{8}\n/);
 });
 

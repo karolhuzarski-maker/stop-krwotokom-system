@@ -1,3 +1,5 @@
+import { invitationEmail } from './invitation.mjs';
+
 const encoder = new TextEncoder();
 const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const stripeEvents = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded']);
@@ -133,7 +135,8 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
     url.hash = job.invitation_id;
     const code = await deriveExamCode(job.invitation_id, sender.codeSecret);
     const period = job.years === 1 ? 'rok' : '3 lata';
-    const instructions = job.source === 'stripe' && !job.pilot
+    const paidInvitation = job.source === 'stripe' && !job.pilot;
+    const instructions = paidInvitation
       ? [
           'Po otwarciu linku wpisz 8-cyfrowy kod i kliknij „Otwórz zaproszenie”. Zobaczysz sekcję „Materiały do nauki”. Możesz zapoznać się z materiałami we własnym tempie, zapisać je w formacie PDF lub wydrukować.',
           'Otwarcie zaproszenia nie rozpoczyna egzaminu. Odliczanie 45 minut zacznie się dopiero po kliknięciu przycisku „Rozpocznij test”.',
@@ -153,6 +156,7 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
         body: JSON.stringify({
           from: sender.from, to: [job.email], tags: [{ name: 'sks_mail_job', value: job.id }],
           subject: (job.pilot ? '[Pilotaż] ' : '') + 'Zaproszenie do testu autoryzacyjnego Stop Krwotokom System',
+          ...(paidInvitation ? invitationEmail({ href: url.href, code, period }) : {}),
           text: `Zapraszamy na test autoryzacyjny SKS (wariant na ${period}).\n\nTwój link do testu\n${url.href}\n\nKod dostępu\n${code}\n\n${instructions} Wynik zapiszemy przy Twoim zgłoszeniu.\n\nStop Krwotokom System`
         }),
         signal: AbortSignal.timeout(6000)
