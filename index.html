@@ -22,8 +22,8 @@
 <meta property="og:image:height" content="887"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"STOP KRWOTOKOM SYSTEM","url":"https://stopkrwotokom-system.pl/","inLanguage":"pl-PL","publisher":{"@type":"Organization","name":"H-CORE EDU","url":"https://h-core.edu.pl/"}}</script>
-<link rel="stylesheet" href="assets/css/instructor-id.css?v=20261216-id-text">
-<link rel="stylesheet" href="assets/css/certyfikaty.css?v=20261217-2">
+<link rel="stylesheet" href="assets/css/instructor-id.css?v=20261227-druk2">
+<link rel="stylesheet" href="assets/css/certyfikaty.css?v=20261227-druk2">
 <link rel="stylesheet" href="assets/css/courses.css?v=20261123-course-edit">
 <link rel="stylesheet" href="assets/css/instruktorzy.css?v=20261227-p1"/>
 <link rel="stylesheet" href="assets/css/kwalifikacje.css?v=20261218-qual1"/>
@@ -282,16 +282,26 @@
     <div class="sk-certificate-copy">
       <h2 id="sk-certificate-heading">Certyfikaty uczestników</h2>
       <p>Instruktor prowadzący: <strong data-certificate-issuer></strong> · <span data-certificate-number></span></p>
-      <p>Imię i nazwisko uczestnika oraz datę szkolenia wpisz w PDF lub ręcznie po wydruku.</p>
+      <p>Pobierz pusty formularz lub wpisz dane tutaj, żeby zachować polskie znaki w gotowym PDF.</p>
+      <details class="sk-cert-entry">
+        <summary>Wpisz dane uczestnika</summary>
+        <label>Imię i nazwisko uczestnika
+          <textarea data-sk-person rows="1" required autocomplete="off" spellcheck="false" autocapitalize="words" dir="auto"></textarea>
+        </label>
+        <label>Data szkolenia
+          <input type="date" data-sk-date max="9999-12-31" required autocomplete="off">
+        </label>
+        <p>Dane uczestnika pozostają na tym urządzeniu. Zamknięcie sekcji wyczyści oba pola.</p>
+      </details>
     </div>
     <div class="sk-certificate-actions">
       <button type="button" class="sk-certificate-tile" data-certificate-language="pl" aria-label="Pobierz certyfikat PL (PDF)" disabled>
         <span class="sk-certificate-thumbnail"><img alt="Podgląd polskiego certyfikatu" width="1654" height="1166"></span>
-        <span>Pobierz PDF (PL) <span aria-hidden="true">↓</span></span>
+        <span><span data-sk-action>Pobierz PDF</span> (PL) <span aria-hidden="true">↓</span></span>
       </button>
       <button type="button" class="sk-certificate-tile" data-certificate-language="en" aria-label="Pobierz certyfikat EN (PDF)" disabled>
         <span class="sk-certificate-thumbnail"><img alt="Podgląd angielskiego certyfikatu" width="1654" height="1166"></span>
-        <span>Pobierz PDF (EN) <span aria-hidden="true">↓</span></span>
+        <span><span data-sk-action>Pobierz PDF</span> (EN) <span aria-hidden="true">↓</span></span>
       </button>
     </div>
     <p class="sk-certificate-status" role="status" aria-live="polite"></p>
@@ -300,4 +310,4 @@
 </template>
 <div class="shell"><aside class="sidebar"><div class="brand" role="button" tabindex="0" aria-label="Przejdź do pulpitu" onclick="go('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('home')}"><span class="portal-logo-frame"><span class="portal-brand-mark"><img alt="STOP KRWOTOKOM SYSTEM" class="private-logo" src="assets/images/logo-stop-krwotokom-system-20261130.webp" width="1200" height="600" decoding="async"/></span></span><small>PORTAL INSTRUKTORA</small></div><nav id="nav"></nav><div class="side-bottom"><b>STOP KRWOTOKOM SYSTEM</b><br/><button class="sk-contact-trigger" type="button" onclick="showContact()">Kontakt z organizatorem</button><br/><a href="regulamin-portalu.html">Regulamin portalu</a><br/><a href="polityka-prywatnosci.html">RODO i prywatność</a></div></aside><div class="main"><div style="font-size:13px;padding:10px 18px;background:#eff3f5;color:#182a36;line-height:1.55">27.12.2026 · Doprecyzowaliśmy zasady testu, dostęp do materiałów i przetwarzanie danych kandydatów. <a style="color:#941832;text-decoration:underline" href="regulamin-portalu.html">Regulamin</a> · <a style="color:#941832;text-decoration:underline" href="polityka-prywatnosci.html">Prywatność</a></div><header class="topbar"><div class="path">STOP KRWOTOKOM SYSTEM / <b id="crumb">Pulpit instruktora</b></div><div class="inline-actions"><span class="pill visitor" id="portal-status">Niezalogowany</span><div class="inline-actions" id="portal-controls"></div><button class="demo-switch" onclick="backPublic()" type="button">← Wróć do strony publicznej</button></div></header><main><div id="view"></div></main></div></div><div class="modal-back" id="modal"><div class="modal" id="modalContent"></div></div>
 <dialog class="sk-contact-dialog" id="sk-contact-dialog" aria-labelledby="sk-contact-title" onclick="if(event.target===this)this.close()"><form method="dialog"><button class="sk-contact-close" type="submit" aria-label="Zamknij kontakt">×</button></form><h2 id="sk-contact-title">Kontakt</h2><div class="sk-contact-item"><span class="sk-contact-label">E-mail</span><div class="sk-contact-email-row"><span id="sk-contact-email">stop@h-core.edu.pl</span><button type="button" onclick="copyContactEmail()">Kopiuj</button></div><span class="sk-contact-status" id="sk-contact-status" role="status" aria-live="polite"></span></div><div class="sk-contact-item"><span class="sk-contact-label">Telefon</span><a href="tel:+48512503640">+48 512 503 640</a></div></dialog>
-<script src="assets/js/portal-config.js?v=20261123-portal"></script><script src="assets/js/portal-auth.js?v=20261227-p1"></script><script src="assets/vendor/qrcode-2.0.4.js"></script><script src="assets/js/legitymacje.js?v=20261216-id-text"></script><script src="assets/js/zaproszenia.js?v=20261214-mail1"></script><script src="assets/js/instruktorzy.js?v=20261227-p1"></script><script src="assets/js/kwalifikacje.js?v=20261218-qual1"></script><script src="assets/js/app.js?v=20261219-sks10"></script><script type="module" src="assets/js/certyfikaty.js?v=20261217-3"></script></body></html>
+<script src="assets/js/portal-config.js?v=20261123-portal"></script><script src="assets/js/portal-auth.js?v=20261227-p1"></script><script src="assets/vendor/qrcode-2.0.4.js"></script><script src="assets/js/legitymacje.js?v=20261227-druk2"></script><script src="assets/js/zaproszenia.js?v=20261214-mail1"></script><script src="assets/js/instruktorzy.js?v=20261227-p1"></script><script src="assets/js/kwalifikacje.js?v=20261218-qual1"></script><script src="assets/js/app.js?v=20261219-sks10"></script><script type="module" src="assets/js/certyfikaty.js?v=20261227-druk2"></script></body></html>

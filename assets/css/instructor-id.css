@@ -69,6 +69,8 @@ body>#visitor,body>.modal-back,.shell .sidebar,.shell .topbar,.sk-id-sidebar-col
 .sk-id-switch{display:none!important}
 body>.shell,.shell .main,.shell .main main,#view,.sk-profile-credential,.sk-id-preview-col{display:block!important;min-width:0!important;min-height:0!important;width:105mm!important;height:148mm!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;box-shadow:none!important}
 .shell .main{flex:none!important}
+/* Keep portal announcements out of the A6 print layout. */
+.shell .main:has(#sk-instructor-id)>:not(main){display:none!important}
 .sk-id-paper{width:105mm!important;height:148mm!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;aspect-ratio:auto!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 .sk-id-paper *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }

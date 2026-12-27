@@ -40,12 +40,27 @@ const SKCredential = (() => {
       }
       if (line) lines.push(line);
       line = '';
-      for (const letter of word) {
-        if (line && ctx.measureText(line + letter).width > width) {
+      // If the whole surname cannot fit, break at the hyphen first.
+      for (const unit of word.match(/[^-‐]*[-‐]|[^-‐]+$/gu) || []) {
+        if (line && ctx.measureText(line + unit).width > width) {
           lines.push(line);
           line = '';
         }
-        line += letter;
+        if (ctx.measureText(unit).width <= width) {
+          line += unit;
+          continue;
+        }
+        // A very long unbroken word can still need several lines. Balance
+        // them to avoid leaving a single letter alone at the end.
+        const letters = Array.from(unit);
+        while (letters.length) {
+          const rest = letters.join('');
+          const parts = Math.ceil(ctx.measureText(rest).width / width);
+          let count = Math.ceil(letters.length / parts);
+          while (count > 1 && ctx.measureText(letters.slice(0, count).join('')).width > width) count--;
+          line = letters.splice(0, count).join('');
+          if (letters.length) { lines.push(line); line = ''; }
+        }
       }
     }
     lines.push(line);

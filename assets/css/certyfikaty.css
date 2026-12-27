@@ -21,3 +21,24 @@
   .sk-certificate-thumbnail {flex:none;width:min(100%,125px)}
 }
 @media print {#sk-participant-certificates {display:none!important}}
+
+.sk-cert-entry {margin-top:8px;min-width:0}
+.sk-cert-entry summary {cursor:pointer;width:fit-content;padding:8px 0;color:#912031;font-size:14px;font-weight:700}
+.sk-cert-entry summary:focus-visible,.sk-cert-entry :is(input,textarea):focus-visible {outline:2px solid #992535;outline-offset:2px}
+.sk-cert-entry label {display:block;margin:6px 0 10px;color:#30393e;font-size:13px;font-weight:650}
+.sk-cert-entry :is(input,textarea) {display:block;margin-top:5px;width:100%;min-width:0;max-width:100%;height:44px;padding:8px 10px;
+  font-family:inherit;font-weight:400;font-size:16px;line-height:1.35;box-sizing:border-box;
+  background:#fff;color:#182831;border:1px solid #b5c3c8;border-radius:6px}
+.sk-certificate-copy {min-width:0}
+.sk-certificate-tile>span:last-child {min-width:0;overflow-wrap:anywhere}
+@media(min-width:1051px) and (max-width:1320px) {
+  .sk-certificate-tile {flex-direction:column;text-align:center;gap:6px}
+  .sk-certificate-thumbnail {flex:none;width:min(100%,150px)}
+}
+
+.sk-cert-entry textarea[data-sk-person] {resize:vertical;min-height:44px;overflow-wrap:anywhere;white-space:pre-wrap}
+.sk-certificate-bar:has(.sk-cert-entry[open]) .sk-certificate-tile {flex-direction:column;text-align:center;padding:9px;gap:8px}
+.sk-certificate-bar:has(.sk-cert-entry[open]) .sk-certificate-thumbnail {flex:none;width:min(100%,330px)}
+@media(max-width:620px) {
+  .sk-certificate-bar:has(.sk-cert-entry[open]) .sk-certificate-tile {padding:6px;gap:6px;font-size:13px}
+}

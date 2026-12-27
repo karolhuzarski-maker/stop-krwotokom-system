@@ -375,6 +375,77 @@ class PortalTest(unittest.TestCase):
         page.evaluate("go('home')")
         self.assertEqual(row.count(),0)
 
+    def test_completed_certificate_names_and_clear(self):
+        # The completed version must print exactly what the preview shows,
+        # without an editable annotation that a reader could redraw differently.
+        page = self.visit("materials", 320)
+        row = page.locator("#sk-participant-certificates")
+        field = row.locator("[data-sk-person]")
+        date = row.locator("[data-sk-date]")
+        long_name = "Włodzimierz Stanisław Wróblewski-Wojciechowski"
+        page.evaluate("name=>useTestProfile({display_name:name})", long_name)
+        row.locator("summary").click()
+        field.fill("A" * 161)
+        self.assertFalse(field.evaluate("e=>e.checkValidity()"))
+        field.fill(NAME)
+        date.fill("2028-02-29")
+        page.wait_for_function("""() => [...document.querySelectorAll('#sk-participant-certificates img')]
+            .filter(i=>signatureLines.get(i.src)?.at(-1).text.includes('2028')).length===2""")
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        for lang, stamp in (("pl", "29.02.2028"), ("en", "29 FEB 2028")):
+            button = row.locator('[data-certificate-language="' + lang + '"]')
+            preview = button.locator("img").get_attribute("src")
+            lines = page.evaluate("s=>signatureLines.get(s)", preview)
+            staff = [r for r in lines if 900 < r['top'] < 961 and r['left'] < 825]
+            person = [r for r in lines if r['top'] < 800]
+            for group, value, top, bottom in ((person, NAME, 544, 636), (staff, long_name, 902, 960)):
+                self.assertEqual(''.join(''.join(r['text'] for r in group).split()), ''.join(value.split()))
+                self.assertTrue(all(top <= r['top'] < r['bottom'] <= bottom for r in group))
+                self.assertTrue(all(a['bottom'] < b['top'] for a,b in zip(group,group[1:])))
+            self.assertTrue(all(285 < r['left'] < r['right'] < 815 for r in staff))
+            self.assertTrue(all(185 < r['left'] < r['right'] < 1469 for r in person))
+            self.assertEqual(lines[len(staff)]['text'], ID)
+            self.assertGreater(lines[len(staff)]['top'], staff[-1]['bottom'])
+            self.assertEqual(lines[-1]['text'], stamp)
+            with page.expect_download() as downloading:
+                button.click()
+            with fitz.open(downloading.value.path()) as doc:
+                self.assertEqual(len(doc),1)
+                self.assertAlmostEqual(doc[0].rect.width,210*72/25.4,delta=1)
+                self.assertAlmostEqual(doc[0].rect.height,148*72/25.4,delta=1)
+                self.assertEqual(list(doc[0].widgets()),[])
+                self.assertEqual(doc.metadata["author"],long_name)
+                self.assertNotIn(NAME, str(doc.metadata))
+                self.assertEqual(doc.extract_image(doc[0].get_images()[0][0])["image"], image_bytes(preview))
+        row.locator("summary").click()
+        page.wait_for_function("() => !document.querySelector('[data-sk-person]').value")
+        self.assertEqual(date.input_value(),"")
+        row.locator("summary").click()
+        field.fill(NAME)
+        date.fill("2028-02-29")
+        page.evaluate("useTestProfile({instructor_id:'SKS-I-2099-333'})")
+        self.assertEqual(field.input_value(),"")
+        self.assertEqual(date.input_value(),"")
+        self.assertFalse(row.locator("details").evaluate("el=>el.open"))
+
+    def test_card_prefers_hyphens_and_ignores_announcements(self):
+        page = self.visit("profile", 390)
+        name = "Anna Zofia Aleksandra Maria Wawrzyńska-Świętochowska-Kowalewska"
+        page.evaluate("""name=>{
+            useTestProfile({display_name:name});
+            const banner=document.createElement('div');
+            banner.style.height='124px';
+            document.querySelector('.shell .main').prepend(banner);
+        }""", name)
+        for lang in ("pl","en"):
+            page.emulate_media(media="screen")
+            page.evaluate("lang=>selectCredentialLanguage(lang)", lang)
+            lines = page.locator(".sk-id-live-name canvas").evaluate("c=>canvasLines.get(c).map(r=>r.text)")
+            self.assertEqual(''.join(''.join(lines).split()),''.join(name.upper().split()))
+            self.assertTrue(any("KOWALEWSKA" in line for line in lines),lines)
+            page.emulate_media(media="print")
+            self.assertAlmostEqual(page.locator("#sk-instructor-id").bounding_box()["y"],0,delta=1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

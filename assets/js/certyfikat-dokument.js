@@ -22,57 +22,76 @@ function clearSpecimenValue(context, x, y, width, height) {
   context.putImageData(region, x, y);
 }
 
-// Keep the full name between the printed caption and the instructor number.
-function nameLines(ctx, name, width) {
+// Move the two existing captions into the free space above them. Carry only
+// the ink so the grey paper and the centre rule stay continuous.
+function raiseCaption(ctx, x, width) {
+  const part = ctx.getImageData(x, 897, width, 21);
+  clearSpecimenValue(ctx, x, 897, width, 21);
+  const oldPaper = ctx.getImageData(x, 897, width, 21);
+  const dest = ctx.getImageData(x, 879, width, 21);
+  for (let i = 0; i < part.data.length; i += 4) {
+    if (oldPaper.data[i] - part.data[i] < 6) continue;
+    for (let c = 0; c < 3; c++) dest.data[i+c] = part.data[i+c];
+  }
+  ctx.putImageData(dest, x, 879);
+}
+
+function nameLines(ctx, text, width) {
+  const fits = s => ctx.measureText(s).width <= width;
+  if (fits(text)) return [text];
   const lines = [];
   let line = '';
-  for (const word of name.split(/\s+/u)) {
-    const candidate = line ? line + ' ' + word : word;
-    if (ctx.measureText(candidate).width <= width) {
-      line = candidate;
-      continue;
-    }
+  for (const word of text.split(/\s+/u)) {
+    const next = line ? line + ' ' + word : word;
+    if (fits(next)) { line = next; continue; }
     if (line) lines.push(line);
     line = '';
-    for (const letter of word) {
-      if (line && ctx.measureText(line + letter).width > width) {
-        lines.push(line);
-        line = '';
+    // Keep compound names intact if possible, otherwise prefer their hyphens.
+    for (const unit of word.match(/[^-‐]*[-‐]|[^-‐]+$/gu) || []) {
+      if (line && !fits(line + unit)) { lines.push(line); line = ''; }
+      if (fits(unit)) { line += unit; continue; }
+      for (const ch of unit) {
+        if (line && !fits(line + ch)) { lines.push(line); line = ''; }
+        line += ch;
       }
-      line += letter;
     }
   }
   if (line) lines.push(line);
   return lines;
 }
 
-function drawInstructor(ctx, instructor) {
-  const width = 526;
-  const centerX = 550;
-  const top = 915;
-  const bottom = 959;
+// Centre the actual glyphs. Include accents, descenders and a real gap
+// between lines. Never truncate a name or let it run into another field.
+function drawText(ctx, text, center, width, top, bottom, max, wrap = true) {
+  const value = text.normalize('NFC').trim().replace(/\s+/gu, ' ');
+  if (!value) throw new Error('Brak danych do wydruku.');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#1b2024';
-  const name = instructor.name.normalize('NFC');
-  for (let size = 32; size >= 1; size--) {
+  for (let size = max; size >= 1; size--) {
     ctx.font = '700 ' + size + 'px Arial, sans-serif';
-    const lines = nameLines(ctx, name, width);
-    const metrics = lines.map(line => ctx.measureText(line));
-    const ascent = Math.max(...metrics.map(m => m.actualBoundingBoxAscent));
-    const descent = Math.max(...metrics.map(m => m.actualBoundingBoxDescent));
-    const step = size * 1.15;
-    const height = ascent + descent + step * (lines.length - 1);
-    if (height > bottom - top) continue;
-    const baseline = top + (bottom - top - height) / 2 + ascent;
-    lines.forEach((line, i) => ctx.fillText(line, centerX, baseline + i * step));
-    break;
+    const lines = wrap ? nameLines(ctx, value, width - 4) : [value];
+    const metrics = lines.map(s => ctx.measureText(s));
+    if (metrics.some(m => m.width > width || Math.max(m.actualBoundingBoxLeft,m.actualBoundingBoxRight) > width / 2)) continue;
+    const rise = metrics.map(m => m.actualBoundingBoxAscent);
+    const fall = metrics.map(m => m.actualBoundingBoxDescent);
+    const gap = Math.max(2, Math.ceil(size * .17));
+    const heights = rise.map((v, i) => v + fall[i]);
+    const used = heights.reduce((a,b) => a+b,0) + gap * (lines.length - 1);
+    if (used > bottom - top) continue;
+    let y = top + (bottom - top - used) / 2;
+    lines.forEach((s,i) => {
+      ctx.fillText(s, center, y + rise[i]);
+      y += heights[i] + gap;
+    });
+    return;
   }
-  ctx.font = '600 23px Arial, sans-serif';
-  const id = instructor.id;
-  const size = Math.min(23, 23 * width / Math.max(1, ctx.measureText(id).width));
-  ctx.font = '600 ' + size + 'px Arial, sans-serif';
-  ctx.fillText(id, centerX, 982);
+  throw new Error('Nie można zmieścić tekstu na certyfikacie.');
+}
+
+function drawInstructor(ctx, instructor) {
+  drawText(ctx, instructor.name, 550, 526, 903, 959, 32);
+  drawText(ctx, instructor.id, 550, 526, 965, 984, 22, false);
 }
 
 async function loadLayer(element) {
@@ -82,7 +101,7 @@ async function loadLayer(element) {
   return image;
 }
 
-export async function makeArtwork(language, instructor) {
+export async function makeArtwork(language, instructor, participant = null) {
   const specimen = document.getElementById('sk-certificate-specimen-' + language);
   const [photo, courseText] = await Promise.all(Array.from(specimen.querySelectorAll('image'), loadLayer));
   const canvas = document.createElement('canvas');
@@ -102,32 +121,43 @@ export async function makeArtwork(language, instructor) {
   clearSpecimenValue(ctx, 535, 551, 583, 83);
   clearSpecimenValue(ctx, 425, 920, 253, 38);
   clearSpecimenValue(ctx, 951, 920, 301, 38);
+  raiseCaption(ctx, 410, 280);
+  raiseCaption(ctx, 1018, 236);
   drawInstructor(ctx, instructor);
   const date = dateBox[language];
   ctx.fillStyle = '#858b8e';
   ctx.fillRect(date.left, 963, date.right - date.left, 2);
+  if (participant) {
+    drawText(ctx, participant.name, 827, 1280, 545, 635, 55);
+    drawText(ctx, participant.date, (date.left + date.right) / 2, date.right - date.left - 10, 909, 955, 33, false);
+  }
   return canvas.toDataURL('image/jpeg', 0.97);
 }
 
-export async function makeCertificatePdf(language, instructor, artwork) {
-  // The unbranded form contains two blank, printable AcroForm widgets and a
-  // Unicode font for editing Polish names, even after downloading the PDF.
-  const formUrl = new URL('../vendor/participant-fields-a5.pdf?v=20261217-2', import.meta.url);
-  const [, response] = await Promise.all([
-    import('../vendor/pdf-lib-1.17.1.min.js'),
-    fetch(formUrl)
-  ]);
-  if (!response.ok) throw new Error('Nie można pobrać pól formularza.');
-  const doc = await window.PDFLib.PDFDocument.load(await response.arrayBuffer());
-  const page = doc.getPages()[0];
-  const { width, height } = page.getSize();
+export async function makeCertificatePdf(language, instructor, artwork, completed = false) {
+  await import('../vendor/pdf-lib-1.17.1.min.js');
+  const { PDFDocument } = window.PDFLib;
+  let doc, page;
+  if (completed) {
+    // All four values are already part of the print artwork. No form widget
+    // can hide them or substitute a different font on another computer.
+    doc = await PDFDocument.create();
+    page = doc.addPage([210 * 72 / 25.4, 148 * 72 / 25.4]);
+  } else {
+    const formUrl = new URL('../vendor/participant-fields-a5.pdf?v=20261217-2', import.meta.url);
+    const response = await fetch(formUrl);
+    if (!response.ok) throw new Error('Nie można pobrać pól formularza.');
+    doc = await PDFDocument.load(await response.arrayBuffer());
+    page = doc.getPages()[0];
+    const { width, height } = page.getSize();
+    const date = dateBox[language];
+    doc.getForm().getTextField('training_date').acroField.getWidgets()[0].setRectangle({
+      x: date.left * width / 1654, y: height * (1 - 961 / 1166),
+      width: (date.right - date.left) * width / 1654, height: 44 * height / 1166
+    });
+  }
   const image = await doc.embedJpg(artwork);
-  page.drawImage(image, { x: 0, y: 0, width, height });
-  const date = dateBox[language];
-  doc.getForm().getTextField('training_date').acroField.getWidgets()[0].setRectangle({
-    x: date.left * width / 1654, y: height * (1 - 961 / 1166),
-    width: (date.right - date.left) * width / 1654, height: 44 * height / 1166
-  });
+  page.drawImage(image, { x: 0, y: 0, ...page.getSize() });
   doc.setTitle(language === 'pl' ? 'Certyfikat uczestnika SKS' : 'PBCS Certificate of Completion');
   doc.setAuthor(instructor.name);
   doc.setSubject((language === 'pl' ? 'Nr instruktora: ' : 'Instructor ID: ') + instructor.id);
