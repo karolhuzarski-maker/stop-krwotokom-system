@@ -133,6 +133,13 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
     url.hash = job.invitation_id;
     const code = await deriveExamCode(job.invitation_id, sender.codeSecret);
     const period = job.years === 1 ? 'rok' : '3 lata';
+    const instructions = job.source === 'stripe' && !job.pilot
+      ? [
+          'Po otwarciu linku wpisz 8-cyfrowy kod i kliknij „Otwórz zaproszenie”. Zobaczysz sekcję „Materiały do nauki”. Możesz zapoznać się z materiałami we własnym tempie, zapisać je w formacie PDF lub wydrukować.',
+          'Otwarcie zaproszenia nie rozpoczyna egzaminu. Odliczanie 45 minut zacznie się dopiero po kliknięciu przycisku „Rozpocznij test”.',
+          'Test składa się z 30 pytań. Do zaliczenia potrzeba co najmniej 21 poprawnych odpowiedzi (70%).'
+        ].join('\n\n')
+      : 'Test ma 30 pytań. Na rozwiązanie masz 45 minut od kliknięcia „Rozpocznij test”. Do zaliczenia potrzeba 21 poprawnych odpowiedzi.';
     let response;
     let data;
     try {
@@ -146,7 +153,7 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
         body: JSON.stringify({
           from: sender.from, to: [job.email], tags: [{ name: 'sks_mail_job', value: job.id }],
           subject: (job.pilot ? '[Pilotaż] ' : '') + 'Zaproszenie do testu autoryzacyjnego Stop Krwotokom System',
-          text: `Zapraszamy na test autoryzacyjny SKS (wariant na ${period}).\n\nTwój link do testu\n${url.href}\n\nKod dostępu\n${code}\n\nTest ma 30 pytań. Na rozwiązanie masz 45 minut od kliknięcia „Rozpocznij test”. Do zaliczenia potrzeba 21 poprawnych odpowiedzi. Wynik zapiszemy przy Twoim zgłoszeniu.\n\nStop Krwotokom System`
+          text: `Zapraszamy na test autoryzacyjny SKS (wariant na ${period}).\n\nTwój link do testu\n${url.href}\n\nKod dostępu\n${code}\n\n${instructions} Wynik zapiszemy przy Twoim zgłoszeniu.\n\nStop Krwotokom System`
         }),
         signal: AbortSignal.timeout(6000)
       });

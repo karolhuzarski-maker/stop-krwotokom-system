@@ -112,7 +112,7 @@ async function setup({ failFirstFinish = false, modernKey = false, providerRespo
           const invitation = { id: ids[index], email: data.p_email, years: data.p_years };
           invitations.set(data.p_session, invitation);
           jobs.set(jobIds[index], { id: jobIds[index], status: 'pending', invitation_id: invitation.id,
-            email: invitation.email, years: invitation.years });
+            email: invitation.email, years: invitation.years, source: 'stripe', pilot: false });
         }
         return Response.json({ id: invitations.get(data.p_session).id });
       }
@@ -170,7 +170,13 @@ test('a paid Checkout queues one invitation and answers Stripe before sending ma
   assert.ok(threeYear.text.includes(`${examUrl}#${ids[1]}\n`));
   assert.match(annual.text, /wariant na rok/);
   assert.match(threeYear.text, /wariant na 3 lata/);
-  assert.match(annual.text, /Kod dostępu\n\d{8}\n/);
+  for (const mail of [annual, threeYear]) {
+    assert.match(mail.text, /Kod dostępu\n\d{8}\n/);
+    assert.match(mail.text, /„Otwórz zaproszenie”.*„Materiały do nauki”.*we własnym tempie/);
+    assert.match(mail.text, /zapisać je w formacie PDF lub wydrukować/);
+    assert.match(mail.text, /Otwarcie zaproszenia nie rozpoczyna egzaminu\..*45 minut.*dopiero.*„Rozpocznij test”/);
+    assert.match(mail.text, /30 pytań.*21 poprawnych odpowiedzi \(70%\)/);
+  }
   assert.deepEqual(annual.tags, [{ name: 'sks_mail_job', value: jobIds[0] }]);
 });
 
@@ -189,6 +195,7 @@ test('only a current worker signature can process a manual invitation with no pa
   assert.equal(mailRequests.length,1);
   assert.deepEqual(mailRequests[0].to,['instructor@example.test']);
   assert.doesNotMatch(mailRequests[0].text,/wpłat|opłacon|Stripe/i);
+  assert.doesNotMatch(mailRequests[0].text, /Materiały do nauki/);
   assert.match(mailRequests[0].text,/Kod dostępu\n\d{8}\n/);
   assert.ok(mailRequests[0].text.includes(examUrl+'#'+ids[0]));
 });
@@ -245,11 +252,12 @@ test('a different or missing amount cannot generate exam access', async () => {
 test('pilot invitation never implies that the recipient paid', async () => {
   const { handler, jobs, delivered } = await setup();
   await handler(stripeRequest(stripeEvent()));
-  Object.assign(jobs.get(jobIds[0]), { source: 'waiver', pilot: true });
+  jobs.get(jobIds[0]).pilot = true;
   assert.equal((await handler(workerRequest())).status, 200);
   const { mail } = [...delivered.values()][0];
   assert.match(mail.subject, /Pilotaż/);
   assert.doesNotMatch(mail.text, /wpłat|opłacon/i);
+  assert.doesNotMatch(mail.text, /Materiały do nauki/);
   assert.match(mail.text, /Kod dostępu\n\d{8}\n/);
 });
 
