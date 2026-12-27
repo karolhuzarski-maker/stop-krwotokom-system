@@ -6,12 +6,14 @@ const tabs = [
   ['Pulpit', '▦', 'home'],
   ['Moje szkolenia', '▤', 'courses'],
   ['Dodaj szkolenie', '＋', 'addCourse'],
+  ['Przybornik', '<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11h18M10 10v3h4v-3"/></svg>', 'przybornik'],
   ['Materiały', '▥', 'materials'],
   ['Mój profil i ID', '♙', 'profile'],
   ['Weryfikacja certyfikatu', '◇', 'verify'],
   ['Centrala SKS', '♜', 'central']
 ];
 const guestCards = [
+  {name:'przybornik', icon:'<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11h18M10 10v3h4v-3"/></svg>', title:'Zobacz Przybornik', detail:'W trakcie wdrażania · Podgląd funkcji i czterech motywów.'},
   {name:'profile', icon:'♙', title:'Mój profil i ID', detail:'Numer instruktora i ważność autoryzacji.'},
   {name:'courses', icon:'▤', title:'Moje szkolenia', detail:'Ewidencja prowadzonych szkoleń.'},
   {name:'addCourse', icon:'＋', title:'Dodaj szkolenie', detail:'Rejestrowanie terminów i uczestników.'},
@@ -34,8 +36,8 @@ let skCourseMutationBusy = false;
 
 function nav() {
   const state = getAuthState();
-  document.getElementById('nav').innerHTML = tabs.filter(tab => ['home','courses','addCourse','materials','profile'].includes(tab[2])).map(tab => {
-    const locked = !isSignedIn(state);
+  document.getElementById('nav').innerHTML = tabs.filter(tab => ['home','courses','addCourse','przybornik','materials','profile'].includes(tab[2])).map(tab => {
+    const locked = tab[2] !== 'przybornik' && !isSignedIn(state);
     return '<button type="button" class="nav-item ' + (current === tab[2] ? 'active ' : '') +
       (locked ? 'nav-guest' : '') + '" onclick="go(\'' + tab[2] + '\')">' +
       '<span class="nav-icon">' + tab[1] + '</span><span class="nav-label">' + tab[0] + '</span>' +
@@ -688,6 +690,7 @@ function drawConnectedPortal() {
     const actions =
       homeLink('profile', '♙', 'Mój profil i ID', 'Kwalifikacje, legitymacja i licencja') +
       homeLink('courses', '▤', 'Moje szkolenia', 'Sprawdź zapisane szkolenia') +
+      homeLink('przybornik', '<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11h18M10 10v3h4v-3"/></svg>', 'Zobacz Przybornik', 'W trakcie wdrażania · Podgląd') +
       (state.isAdmin === true ? homeLink('central', '♜', 'Centrala SKS', 'Wszystkie konta i autoryzacje instruktorów') : '');
     v.innerHTML = head('Pulpit instruktora', 'Twój punkt startowy w systemie STOP KRWOTOKOM.') +
       '<div class="sk-home-overview">' +
@@ -764,6 +767,15 @@ function drawConnectedPortal() {
 }
 
 function draw() {
+  if (current === 'przybornik') {
+    const view = document.getElementById('view');
+    if (view.querySelector('#sk-kit-preview')) return;
+    view.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px">' +
+      '<strong style="color:#9d2032;font-size:14px">W trakcie wdrażania</strong>' +
+      '<span style="font-size:13px;color:#495c65">Dane przykładowe · Tylko podgląd</span></div>' +
+      '<iframe id="sk-kit-preview" title="Przybornik instruktora — podgląd funkcji" sandbox="allow-scripts" referrerpolicy="no-referrer" src="assets/przybornik-pokaz-09.html" style="display:block;width:100%;height:78vh;height:clamp(530px,78dvh,1130px);border:0;border-radius:14px;background:#f3f5f7"></iframe>';
+    return;
+  }
   if (window.SKAuth && window.SKAuth.isConfigured()) drawConnectedPortal();
   else drawGuest();
 }
@@ -844,6 +856,7 @@ function scrollPublic(id) {
 function setPortalMode(panel) {
   document.getElementById('visitor').style.removeProperty('display');
   document.querySelector('.shell').style.removeProperty('display');
+  if (!panel && current === 'przybornik') document.getElementById('sk-kit-preview')?.remove();
   document.body.classList.toggle('guest-mode', !panel);
   setPublicMenu(false);
 }
