@@ -21,7 +21,7 @@
   }
   const auth = window.SKAuth;
   let busy = false, token = '', captcha;
-  const reveal = Array.from(document.querySelectorAll('#password-form .account-eye'));
+  const reveal = Array.from(document.querySelectorAll('.account-card .account-eye'));
   function visibility(button, show) {
     const field = $(button.getAttribute('aria-controls'));
     field.type = show ? 'text' : 'password';
@@ -41,7 +41,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) mask(); });
   window.addEventListener('pagehide', mask);
   $('password-form').addEventListener('reset', mask);
-  $('password-form').addEventListener('keydown', e => { if (e.key === 'Escape') mask(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') mask(); });
   function message(text) { $('account-message').textContent = text; }
   function buttons() {
     $('sign-in-submit').disabled = busy || (auth.needsCaptcha() && !token);
@@ -68,6 +68,7 @@
   }
   $('login-form').addEventListener('submit', async event => {
     event.preventDefault();
+    mask();
     if (busy || !event.currentTarget.reportValidity() || (auth.needsCaptcha() && !token)) return;
     busy = true; buttons(); message('Logowanie…');
     try {
@@ -95,6 +96,7 @@
     finally { busy = false; $('set-password-submit').disabled = false; }
   });
   $('reset-password').addEventListener('click', async () => {
+    mask();
     if (busy || !$('account-login-email').reportValidity() || (auth.needsCaptcha() && !token)) return;
     busy = true; buttons();
     try {
