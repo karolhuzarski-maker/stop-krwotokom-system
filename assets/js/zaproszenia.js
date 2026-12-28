@@ -46,8 +46,13 @@ function drawCentralExamInvitations(version) {
       'Poprawka 2 od ' + mk(new Date(Math.ceil(Date.parse(row.retry_at)/1000)*1000).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'}))) :
       (done && row.correct_count < 21 && row.attempt_no === 3 ? 'Wykorzystano 3 podejścia' : '');
     const canMail = mail && (!done || retry) && !pending && !!row.pilot === pilot;
+    const entered = row.candidate_first && row.candidate_last;
+    const checkout = !entered && row.source === 'stripe' && !row.started_at && row.checkout_individual_name;
+    const name = entered ? row.candidate_first + ' ' + row.candidate_last : checkout;
+    const person = name ? '<strong>' + mk(name) + '</strong><small>' + mk(row.candidate_email) + '</small>'
+      : '<strong>' + mk(row.candidate_email) + '</strong>';
     return `<article class="ex-row">
-      <div>${row.candidate_first && row.candidate_last ? '<strong>'+mk(row.candidate_first+' '+row.candidate_last)+'</strong><small>'+mk(row.candidate_email)+'</small>' : '<strong>'+mk(row.candidate_email)+'</strong>'}<small>${mk(date(row.created_at))} · ${row.licence_years === 1 ? '1 rok' : '3 lata'} · ${row.pilot ? 'Próba własna' : mk(sources[row.source])}</small>
+      <div>${person}<small>${mk(date(row.created_at))} · ${row.licence_years === 1 ? '1 rok' : '3 lata'} · ${row.pilot ? 'Próba własna' : mk(sources[row.source])}${checkout ? ' · dane do potwierdzenia' : ''}</small>
         ${row.conflicts > 0 ? '<b class="ex-bad">Sprawdź dodatkową wpłatę Stripe (' + Number(row.conflicts) + ')</b>' : ''}</div>
       <div><small>Podejście ${Number(row.attempt_no || 1)} z 3</small><strong class="${done ? row.correct_count >= 21 ? 'ex-ok' : 'ex-bad' : ''}">${status}${mark}</strong>
         ${when ? '<small class="ex-review">'+when+'</small>' : ''}
