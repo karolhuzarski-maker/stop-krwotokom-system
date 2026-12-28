@@ -646,6 +646,8 @@
     instructorDesk, correctInstructor, setInstructorReview, instructorActivation, reviewExamProof,
     qualificationKinds, myQualification, saveMyQualification, setInstructorQualification,
     myCredential, changeCredential, credentialHistory,
+    diagnostics7: () => adminExamCall('portal_admin_diag7', {}),
+    diagnostics7Receipt: (exam, result) => adminExamCall('portal_admin_diag7_receipt', {p_exam:exam, p_result:result}),
     examOverview, inviteToExam, pilotAttempt, listCentralExamInvitations, resendExamInvitation
   });
 });

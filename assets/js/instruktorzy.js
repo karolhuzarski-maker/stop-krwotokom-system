@@ -233,6 +233,8 @@ function drawInstructorDesk(version, desk, feedback) {
           again('Zapisano dane · '+given+' '+family+' · '+row.instructor_id,true,
             registry.querySelector('input')?.value ? row.instructor_id : '');
         } else if (!edit && reply.status === 'approved') {
+          // Observe the response only after approval. No retries, no effect on access or mail.
+          Promise.resolve().then(() => window.SKSPilot7?.receipt(row.id, reply.notification)).catch(() => {});
           let note;
           if (reply.notification === 'accepted') {
             note = reply.invited ? 'Przyjęto do wysyłki potwierdzenie z linkiem do ustawienia hasła.' :

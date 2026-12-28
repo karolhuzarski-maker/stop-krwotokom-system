@@ -162,6 +162,7 @@ function renderCentralInstructors(rows, editable = false) {
   ).join('');
 
   return stats +
+    '<section id="sk-diag7" aria-label="Diagnostyka SKS" hidden></section>' +
     '<section id="sk-instructor-desk" class="card sk-central-register" aria-label="Autoryzacja instruktorów"></section>' +
     '<section id="sk-central-exam" class="card sk-central-register" aria-label="Zaproszenia do egzaminu"></section>' +
     '<section id="sk-registry" class="card sk-central-register" tabindex="-1">' +
@@ -197,6 +198,9 @@ async function drawCentral(state, feedback) {
     if (version !== centralDrawVersion || current !== 'central' || window.SKAuth.getState().isAdmin !== true) return;
     v.innerHTML = head('Centrala SKS', 'Zarządzanie ogólnopolskim systemem instruktorów.') +
       renderCentralInstructors(instructors, !!desk);
+    if (window.SKSPilot7) {
+      Promise.resolve().then(() => window.SKSPilot7.mount(v.querySelector('#sk-diag7'), version)).catch(() => {});
+    }
     if (desk) {
       if (typeof SKQualifications !== 'undefined') SKQualifications.registry(desk.profiles, version);
       drawInstructorDesk(version, desk, feedback);
