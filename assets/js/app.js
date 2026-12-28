@@ -971,10 +971,25 @@ function skDemoFrame(prefix) {
       '<span style="font-size:13px;color:#495c65">Dane przykładowe · Tylko podgląd</span></div>' +
       '<iframe id="sk-kit-preview" title="Przybornik instruktora — funkcje w trakcie wdrażania" sandbox="allow-scripts" referrerpolicy="no-referrer" src="'+prefix+'przybornik-pokaz-09.html" style="display:block;width:100%;height:78vh;height:clamp(530px,78dvh,1130px);border:0;border-radius:14px;background:#f3f5f7"></iframe>';
 }
+function skQrTestLink() {
+  return '<div id="sk-qr-test" style="display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 16px">' +
+    '<a href="https://sks-panel-test-r33.karhuz.chatgpt.site/#panel/ankiety-qr" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" ' +
+    'class="button" aria-describedby="sk-qr-test-note" style="display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;text-decoration:none">' +
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 19v3M21 13v2"/></svg>' +
+    'Ankiety QR – testy' +
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M14 3h7v7m0-7L10 14m0-10H4v16h16v-6"/></svg></a>' +
+    '<small id="sk-qr-test-note" style="color:#495c65;font-size:13px">Prywatny panel R33 otworzy się w nowej karcie.</small></div>';
+}
 function skViewKit(prefix) {
   const view=document.getElementById('view'),s=getAuthState();
   if(s.mode!=='active'||s.isAdmin||!s.profile?.instructor_id){
-    if(!view.querySelector('#sk-kit-preview')||view.querySelector('#sk-minikit'))view.innerHTML=skDemoFrame(prefix);
+    const pilot=s.mode==='active' && s.isAdmin===true && !!s.profile?.instructor_id && s.canTestQr===true;
+    if(!view.querySelector('#sk-kit-preview') || view.querySelector('#sk-minikit') ||
+       Boolean(view.querySelector('#sk-qr-test'))!==pilot){
+      view.innerHTML=(pilot?skQrTestLink():'')+skDemoFrame(prefix);
+    }
     return;
   }
   if(view.querySelector('#sk-minikit')?.resumeForKit?.())return;
