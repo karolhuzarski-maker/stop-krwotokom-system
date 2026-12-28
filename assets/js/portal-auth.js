@@ -487,6 +487,38 @@
     if (!data) throw new Error('Nie znaleziono szkolenia lub nie masz uprawnień do jego usunięcia.');
     return true;
   }
+  // Wyłącznie rejestr zalogowanego instruktora. Pomijamy notatki oraz dane ankiet.
+  async function listKitCourses(){
+    const uid=activeUserId;
+    const valid=()=>uid && activeUserId===uid && state.mode==='active' && !state.isAdmin;
+    const problem=()=>Error('Rejestr zmienił się lub sesja wygasła. Odśwież kalendarz.');
+    if(!valid())throw problem();
+    const api=await requireClient(),user=await verifiedInstructorUser(api);
+    if(!valid()||user.id!==uid)throw problem();
+    const rows=[], ids=new Set();
+    let expected;
+    for(;;){
+      const offset=rows.length;
+      const result=await api.from('sk_courses')
+        .select('id,training_date,location_name,participant_count',{count:'exact'})
+        .eq('instructor_user_id',uid).order('training_date',{ascending:false}).order('id')
+        .range(offset,offset+199);
+      if(!valid() || result.error || !Array.isArray(result.data) ||
+         !Number.isSafeInteger(result.count) || result.count<0)throw problem();
+      if(expected===undefined)expected=result.count;
+      if(expected!==result.count || offset+result.data.length>expected)throw problem();
+      for(const row of result.data){
+        if(!row.id||ids.has(row.id))throw problem();
+        ids.add(row.id);
+        const {training_date,location_name,participant_count}=row;
+        rows.push({training_date,location_name,participant_count});
+      }
+      if(rows.length===expected)break;
+      if(!result.data.length)throw problem();
+    }
+    return rows;
+  }
+
   async function listMyCourses() {
     if (state.mode !== 'active') throw new Error('Wymagana aktywna autoryzacja instruktora.');
     const api = await requireClient();
@@ -642,7 +674,7 @@
     getState: snapshot, getSessionTiming, extendSession, init, refresh, signIn, signOut,
     setPassword, resetPassword, mountCaptcha, listCentralInstructors,
     listInstructorMaterials, getInstructorMaterialUrl, uploadInstructorMaterials,
-    addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listMyCourses, listCentralCourses,
+    addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listKitCourses, listMyCourses, listCentralCourses,
     instructorDesk, correctInstructor, setInstructorReview, instructorActivation, reviewExamProof,
     qualificationKinds, myQualification, saveMyQualification, setInstructorQualification,
     myCredential, changeCredential, credentialHistory,

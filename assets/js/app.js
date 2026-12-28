@@ -702,7 +702,7 @@ function drawConnectedPortal() {
     const actions =
       homeLink('profile', '♙', 'Mój profil i ID', 'Kwalifikacje, legitymacja i licencja') +
       homeLink('courses', '▤', 'Moje szkolenia', 'Sprawdź zapisane szkolenia') +
-      homeLink('przybornik', '<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11h18M10 10v3h4v-3"/></svg>', 'Zobacz Przybornik', 'W trakcie wdrażania · Podgląd') +
+      homeLink('przybornik', '<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11h18M10 10v3h4v-3"/></svg>', 'Przybornik instruktora', active && !state.isAdmin && profile.instructor_id ? 'Kalendarz i statystyki szkoleń' : 'Zobacz podgląd funkcji') +
       (state.isAdmin === true ? homeLink('central', '♜', 'Centrala SKS', 'Wszystkie konta i autoryzacje instruktorów') : '');
     v.innerHTML = head('Pulpit instruktora', 'Twój punkt startowy w systemie STOP KRWOTOKOM.') +
       '<div class="sk-home-overview">' +
@@ -779,15 +779,7 @@ function drawConnectedPortal() {
 }
 
 function draw() {
-  if (current === 'przybornik') {
-    const view = document.getElementById('view');
-    if (view.querySelector('#sk-kit-preview')) return;
-    view.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px">' +
-      '<strong style="color:#9d2032;font-size:14px">W trakcie wdrażania</strong>' +
-      '<span style="font-size:13px;color:#495c65">Dane przykładowe · Tylko podgląd</span></div>' +
-      '<iframe id="sk-kit-preview" title="Przybornik instruktora — podgląd funkcji" sandbox="allow-scripts" referrerpolicy="no-referrer" src="assets/przybornik-pokaz-09.html" style="display:block;width:100%;height:78vh;height:clamp(530px,78dvh,1130px);border:0;border-radius:14px;background:#f3f5f7"></iframe>';
-    return;
-  }
+  if (current === 'przybornik') return skViewKit('assets/');
   if (window.SKAuth && window.SKAuth.isConfigured()) drawConnectedPortal();
   else drawGuest();
 }
@@ -868,7 +860,7 @@ function scrollPublic(id) {
 function setPortalMode(panel) {
   document.getElementById('visitor').style.removeProperty('display');
   document.querySelector('.shell').style.removeProperty('display');
-  if (!panel && current === 'przybornik') document.getElementById('sk-kit-preview')?.remove();
+  if (!panel && current === 'przybornik') document.getElementById('view').replaceChildren();
   document.body.classList.toggle('guest-mode', !panel);
   setPublicMenu(false);
 }
@@ -922,6 +914,9 @@ document.getElementById('mainPublicNav')?.addEventListener('click', event => {
 });
 window.addEventListener('hashchange', syncRouteFromAddress);
 window.addEventListener('sk:access', () => {
+  if (document.body.classList.contains('guest-mode') && current==='przybornik') {
+    document.getElementById('view').replaceChildren();
+  }
   if (!document.body.classList.contains('guest-mode')) {
     if (!isSignedIn(getAuthState())) closeModal();
     nav(); updatePortalChrome(); draw();
@@ -968,3 +963,196 @@ document.addEventListener('visibilitychange', () => {
 go('home', false);
 syncRouteFromAddress();
 
+
+// Jedynym źródłem danych jest istniejący rejestr szkoleń.
+function skDemoFrame(prefix) {
+  return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px">' +
+      '<strong style="color:#9d2032;font-size:14px">W trakcie wdrażania</strong>' +
+      '<span style="font-size:13px;color:#495c65">Dane przykładowe · Tylko podgląd</span></div>' +
+      '<iframe id="sk-kit-preview" title="Przybornik instruktora — funkcje w trakcie wdrażania" sandbox="allow-scripts" referrerpolicy="no-referrer" src="'+prefix+'przybornik-pokaz-09.html" style="display:block;width:100%;height:78vh;height:clamp(530px,78dvh,1130px);border:0;border-radius:14px;background:#f3f5f7"></iframe>';
+}
+function skViewKit(prefix) {
+  const view=document.getElementById('view'),s=getAuthState();
+  if(s.mode!=='active'||s.isAdmin||!s.profile?.instructor_id){
+    if(!view.querySelector('#sk-kit-preview')||view.querySelector('#sk-minikit'))view.innerHTML=skDemoFrame(prefix);
+    return;
+  }
+  if(view.querySelector('#sk-minikit')?.resumeForKit?.())return;
+  const who=s.profile.instructor_id, email=s.email;
+  const root=document.createElement('section');
+  root.id='sk-minikit';
+  view.replaceChildren(root);
+  let asked=0,mode='calendar',skin=0,rows=[],ready=false,error=false,limit=false,chosen='';
+  const looks=['Classic SKS','Hard Core','Tactical','Pink'];
+  const currentUser=()=>{
+    const now=getAuthState();
+    return root.isConnected&&!now.isAdmin&&now.mode==='active'&&now.email===email&&now.profile?.instructor_id===who;
+  };
+  const datePL=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  let today=datePL(),statPeriod='month',metricKey='courses';
+  const zero=n=>String(n).padStart(2,'0');
+  let year=+today.slice(0,4),month=+today.slice(5,7);
+  const icons={"CalendarDays":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","Palette":"<path d=\"M12 2a10 10 0 1 0 0 20c1.9 0 2.5-2 1.6-3.3-1.6-2.2.1-3.7 2-3.7H18c2.4 0 4-2 4-4.1C22 5.9 17.4 2 12 2Z\"/><circle fill=\"currentColor\" cx=\"6\" cy=\"12\" r=\".7\"/><circle cx=\"8\" cy=\"7.5\" r=\".7\"/><circle cx=\"13\" cy=\"6\" r=\".7\"/><circle cx=\"17.5\" cy=\"9.5\" r=\".7\"/>","Eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","ChartColumn":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>"};
+  const icon=n=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[n]+'</svg>';
+  const loc=d=>d.split('-').reverse().join('.');
+  function btn(id,txt,cls='',active=null,label=''){
+    return '<button type="button" class="'+cls+'" data-kit="'+id+'"'+(active===null?'':' aria-pressed="'+active+'"')+(label?' aria-label="'+mk(label)+'"':'')+'>'+txt+'</button>';
+  }
+  const total=a=>a.reduce((n,x)=>n+x.n,0);
+  const timeMin=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+  const terms=r=>r.start?' · '+r.start+'–'+r.end:'';
+  const displayRow=r=>'<li><time datetime="'+r.d+'">'+loc(r.d)+terms(r)+'</time><strong>'+mk(r.city)+'</strong><span>'+r.n+' os.</span></li>';
+    const monthNames=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+  const qty=n=>n.toLocaleString('pl-PL');
+  const rangeTag=()=>String(year).padStart(4,'0')+'-'+zero(month);
+  function partialNote(){
+    return limit?'<p role="status" class="sk-cut">Wyświetlamy 200 najnowszych wpisów z rejestru. Wcześniejsze miesiące i podsumowania mogą być niepełne.</p>':'';
+  }
+  function inMonth(a){const prefix=rangeTag()+'-';return a.filter(x=>x.d.startsWith(prefix))}
+  function periodNav(annual){
+    const type=annual?'rok':'miesiąc',word=annual?String(year):monthNames[month-1]+' '+year;
+    const last=annual?year===2199:year===2199&&month===12;
+    const first=annual?year===1900:year===1900&&month===1;
+    return '<div class="sk-monthbar">'+
+     '<button type="button" class="sk-move" data-kit="prev" aria-label="Poprzedni '+type+'"'+(first?' disabled':'')+'>‹</button>'+
+     '<h2 aria-live="polite">'+word+'</h2>'+
+     '<button type="button" class="sk-move" data-kit="next" aria-label="Następny '+type+'"'+(last?' disabled':'')+'>›</button>'+
+     btn('today',annual?'Ten rok':'Dzisiaj','sk-tag')+btn('refresh','Odśwież','sk-tag')+'</div>';
+  }
+  function statistics(){
+    const annual=statPeriod==='year';
+    const inYear=rows.filter(x=>x.d.startsWith(year+'-'));
+    const selected=annual?inYear:inMonth(inYear);
+    const dist=Array.from({length:12},()=>({courses:0,people:0}));
+    for(const entry of inYear){
+      const item=dist[Number(entry.d.slice(5,7))-1];item.courses++;item.people+=entry.n;
+    }
+    const previous=selected.filter(x=>x.d<today).length;
+    const thisDay=selected.filter(x=>x.d===today).length;
+    const declared=total(selected);
+    const numDays=new Set(selected.map(x=>x.d)).size;
+    const first=selected[0]?.d, last=selected.at(-1)?.d;
+    const avg=selected.length?(declared/selected.length).toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
+    const metric=(k,label,n,hint)=>'<div class="sk-num" data-sum="'+k+'"><small>'+label+'</small><b>'+n+'</b><span>'+hint+'</span></div>';
+    const counts='<div class="sk-nums sk-counts">'+
+      metric('courses','Szkolenia',qty(selected.length),'Wpisy w rejestrze')+
+      metric('people','Zgłoszone osoby',qty(declared),'Suma zgłoszeń')+
+      metric('days','Dni szkoleniowe',qty(numDays),'Różne daty')+
+      metric('avg','Osób na szkolenie',avg,'Średnia zgłoszeń')+'</div>';
+    const switcher='<div class="sk-row sk-period" aria-label="Zakres statystyk">'+
+      btn('stat-month','Miesiąc','sk-tag',!annual)+btn('stat-year','Cały rok','sk-tag',annual)+'</div>';
+    const peak=Math.max(1,...dist.map(x=>x[metricKey]));
+    const barList=dist.map((m,i)=>{
+      const v=m[metricKey], label=monthNames[i];
+      return btn('open-month-'+(i+1),'<span>'+label+'</span><span class="sk-track"><i style="width:'+(v/peak*100).toFixed(3)+'%"></i></span><strong>'+qty(v)+'</strong>','sk-bar',!annual&&i+1===month,label+' '+year+' · '+(metricKey==='courses'?'Szkolenia':'Zgłoszone osoby')+' · '+v+' · Otwórz kalendarz');
+    }).join('');
+    const lead=inYear.length?'<p>Wybierz miesiąc na wykresie, aby otworzyć jego kalendarz.</p>':'<p>Brak wpisów w tym roku. Możesz zmienić rok lub dodać termin w kalendarzu.</p>';
+    const bars='<section class="sk-block sk-bars"><h3>Rejestr miesięczny · '+year+'</h3>'+
+      '<div class="sk-row">'+btn('by-courses','Szkolenia','sk-tag',metricKey==='courses')+
+      btn('by-people','Zgłoszenia','sk-tag',metricKey==='people')+'</div>'+lead+barList+'</section>';
+    const line=(t,n)=>'<div class="sk-line"><span>'+t+'</span><b>'+qty(n)+'</b></div>';
+    const duration=selected.length&&selected.every(x=>x.start&&x.end)?selected.reduce((sum,x)=>sum+timeMin(x.end)-timeMin(x.start),0):0;
+    const span=duration?'<div class="sk-line"><span>Planowany czas zajęć</span><b>'+Math.floor(duration/60)+' h '+zero(duration%60)+' min</b></div>':'';
+    const dates=first?'<p>Terminy w tym okresie<br><strong>'+loc(first)+(first===last?'':' – '+loc(last))+'</strong></p>':'<p>Brak szkoleń w wybranym okresie.</p>';
+    return switcher+periodNav(annual)+partialNote()+counts+
+      '<div class="sk-pair">'+bars+'<section class="sk-block sk-status"><h3>Terminy · '+(annual?year:monthNames[month-1].toLowerCase()+' '+year)+'</h3>'+
+      line('Przed dzisiejszą datą',previous)+line('Dzisiaj',thisDay)+line('Po dzisiejszej dacie',selected.length-previous-thisDay)+span+dates+
+      '<p class="sk-caption">Zgłoszenia pochodzą z rejestru SKS. Ta sama osoba może być zgłoszona na kilka szkoleń. Termin w przeszłości nie potwierdza udziału ani ukończenia kursu.</p>'+
+      btn('calendar','Otwórz kalendarz','sk-primary')+'</section></div>';
+  }
+
+  function calendar() {
+    const first=new Date(year,month-1,1,12),days=new Date(year,month,0,12).getDate();
+    const prefix=rangeTag()+'-',mRows=inMonth(rows),list=chosen?mRows.filter(x=>x.d===chosen):mRows;
+    const time=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+    const firstUpcoming=rows.find(x=>x.d>today || x.d===today&&(!x.end||x.end>time));
+    const upcoming=firstUpcoming?btn('nextDate','<small>Najbliższy termin</small><b>'+loc(firstUpcoming.d)+'</b><span>'+mk(firstUpcoming.city)+terms(firstUpcoming)+'</span>','sk-num'):'<div class="sk-num"><small>Najbliższy termin</small><b>—</b><span>Brak terminów od dziś</span></div>';
+    let grid='Pn Wt Śr Cz Pt So Nd'.split(' ').map(d=>'<small>'+d+'</small>').join('')+'<span></span>'.repeat((first.getDay()+6)%7);
+    for(let i=1;i<=days;i++){
+      const d=prefix+zero(i),n=mRows.filter(x=>x.d===d).length,cl='sk-date'+(d===today?' sk-now':'');
+      grid+=n?btn(d,'<b>'+i+'</b><i>'+n+'</i>',cl+' sk-has',chosen===d,loc(d)+' · liczba szkoleń '+n):'<span class="'+cl+'">'+i+'</span>';
+    }
+    return periodNav(false)+partialNote()+
+      '<div class="sk-nums"><div class="sk-num"><small>Szkolenia w miesiącu</small><b>'+mRows.length+'</b><span>Wpisy w rejestrze SKS</span></div><div class="sk-num"><small>Zgłoszone osoby</small><b>'+total(mRows)+'</b><span>Suma z wpisów w miesiącu</span></div>'+upcoming+'</div>'+
+      '<div class="sk-pair"><section class="sk-block"><div class="sk-grid">'+grid+'</div><p>Liczba przy dacie oznacza liczbę szkoleń.</p></section>'+
+      '<section class="sk-block"><div class="sk-row"><h3>'+(chosen?loc(chosen):'Terminy w miesiącu')+'</h3>'+(chosen?btn('all','Cały miesiąc','sk-tag'):'')+'</div>'+
+      (list.length?'<ul>'+list.map(displayRow).join('')+'</ul>':'<p>'+(rows.length?'W tym miesiącu nie ma wpisów.':'Twój rejestr jest jeszcze pusty.')+'</p>')+
+      '<div class="sk-row">'+btn('courses','Moje szkolenia','sk-tag')+btn('addCourse','Dodaj szkolenie','sk-primary')+'</div></section></div>';
+  }
+  function drawLocal(focus=''){
+    if(!currentUser())return;
+    root.dataset.look=skin;
+    today=datePL();
+    const demo=mode==='demo';
+    root.innerHTML='<style>#sk-minikit{--accent:#a41b37;--pale:#faeef1;--ink:#17212a;--paper:#fff;--line:#e1e6ea;--dim:#516474;--hero:#15232c;--veil:#fff;--pos:.34%;--img:url("assets/motywy.webp");--size:408%;color:var(--ink);font:500 14px/1.45 system-ui,sans-serif;container-type:inline-size} #sk-minikit[data-look="1"]{--accent:#f0d7b5;--pale:#43392e;--ink:#f7f5f2;--paper:#161618;--line:#3a3a3a;--dim:#cbcbcf;--hero:white;--veil:#080808;--pos:.6%;--img:url("assets/faktury.webp");--size:203.5%} #sk-minikit[data-look="2"]{--accent:#e7d0a6;--pale:#464d36;--ink:#fffdf1;--paper:#242d20;--line:#505945;--dim:#d6d9cd;--hero:white;--veil:#242b1a;--pos:99.4%;--img:url("assets/faktury.webp");--size:203.5%} #sk-minikit[data-look="3"]{--accent:#981659;--pale:#ffdfef;--ink:#4b1537;--paper:#fffafd;--line:#f4d0e2;--dim:#7d4761;--hero:#601537;--veil:#ffe3ed;--pos:99.66%} #sk-minikit *{box-sizing:border-box} #sk-minikit button{font:inherit;line-height:1.25;color:inherit;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:11px;margin:0;min-height:38px;letter-spacing:normal;text-transform:none;text-align:center;padding:8px 13px;transition:box-shadow .16s} #sk-minikit button:is(:hover,:focus-visible){box-shadow:0 0 0 2px var(--accent) inset} #sk-minikit .sk-row,#sk-minikit .sk-monthbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap} #sk-minikit .sk-view-switch{margin:0 0 12px} #sk-minikit .sk-tag,#sk-minikit .sk-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:650} #sk-minikit .sk-tag[aria-pressed=true],#sk-minikit .sk-primary,#sk-minikit .sk-has[aria-pressed=true]{color:var(--paper);background:var(--accent);border-color:var(--accent)} #sk-minikit .sk-art{border-radius:17px 17px 0 0;background:linear-gradient(90deg,var(--veil) 0%,var(--veil) 24%,transparent 80%),var(--img) right var(--pos)/100% var(--size) no-repeat var(--veil);padding:26px 4%;color:var(--hero);min-height:140px} #sk-minikit .sk-art h1{font:800 clamp(20px,3.8cqw,35px)/1.12 system-ui;letter-spacing:-.034em;color:inherit;margin:7px 0;text-shadow:0 0 6px var(--veil)} #sk-minikit .sk-art small{letter-spacing:.13em;font-weight:800;font-size:10px} #sk-minikit .sk-art p{margin:0;font:500 14px/1.3 system-ui;color:inherit} #sk-minikit .sk-skins{border:1px solid var(--line);border-radius:0 0 16px 16px;background:var(--paper);padding:12px 16px} #sk-minikit .sk-skins i{width:12px;height:12px;border:1px solid #fff9;border-radius:50%;background:#a71932} #sk-minikit [data-kit=skin1] i{background:#121212} #sk-minikit [data-kit=skin2] i{background:#636947} #sk-minikit [data-kit=skin3] i{background:#ff62b3} #sk-minikit .sk-monthbar{margin:16px 0 10px;color:#192630} #sk-minikit .sk-move{font-size:23px;padding:2px 12px;color:var(--ink)} #sk-minikit [data-kit=today]{margin-left:auto;color:var(--ink)} #sk-minikit h2,#sk-minikit h3{margin:0;font:750 18px/1.25 system-ui;color:inherit;letter-spacing:-.03em} #sk-minikit h2{min-width:155px;text-align:center} #sk-minikit h2:first-letter{text-transform:uppercase} #sk-minikit .sk-nums,#sk-minikit .sk-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px} #sk-minikit .sk-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} #sk-minikit .sk-num,#sk-minikit .sk-block{display:block;color:var(--ink);background:var(--paper);border-radius:16px;border:1px solid var(--line);padding:16px;text-align:left;overflow-wrap:anywhere;line-height:1.4} #sk-minikit .sk-num{align-content:start} #sk-minikit .sk-num b{display:block;font:800 clamp(18px,3cqw,25px)/1.3 system-ui;letter-spacing:-.035em;margin:4px 0} #sk-minikit .sk-num small,#sk-minikit .sk-num span,#sk-minikit .sk-grid small,#sk-minikit .sk-block p{color:var(--dim);font-size:12px} #sk-minikit .sk-num small{font-weight:700} #sk-minikit .sk-num[data-kit] b{color:var(--accent)} #sk-minikit .sk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px} #sk-minikit .sk-grid small{margin-bottom:5px} #sk-minikit .sk-date{display:flex;align-items:center;justify-content:center;gap:2px;border-radius:9px;min-height:39px;padding:1px;font-size:13px} #sk-minikit .sk-has{background:var(--pale);color:var(--accent);border-color:transparent} #sk-minikit .sk-has i{font:700 10px/1 system-ui;align-self:start;margin-top:3px} #sk-minikit .sk-now{outline:1.5px solid var(--accent);outline-offset:-1px} #sk-minikit .sk-block p{margin:14px 0} #sk-minikit .sk-block ul{list-style:none;padding:0;margin:10px 0 16px;max-height:300px;overflow:auto} #sk-minikit .sk-block li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;align-items:baseline;gap:6px 12px;grid-template-columns:1fr auto;font-size:13px} #sk-minikit .sk-block time{grid-column:span 2;color:var(--dim);font-size:12px} #sk-minikit p[role]{padding:12px;border-radius:12px;color:#42351f;background:#fff2d6} @container(max-width:750px){#sk-minikit .sk-pair{grid-template-columns:1fr}#sk-minikit .sk-grid{gap:3px}#sk-minikit .sk-num{padding:12px}#sk-minikit .sk-skins{padding:10px}} @container(max-width:530px){#sk-minikit .sk-nums{grid-template-columns:1fr 1fr;gap:6px}#sk-minikit .sk-nums>:last-child{grid-column:1/-1}#sk-minikit .sk-nums>:last-child b{display:inline-block;margin:0 8px}#sk-minikit .sk-skins{display:grid;grid-template-columns:1fr 1fr;gap:5px}#sk-minikit .sk-skins svg{display:none}#sk-minikit .sk-art{background-size:100% 100%,155% var(--size);background-position:0 0,87% var(--pos);padding:20px;min-height:114px}#sk-minikit .sk-art h1{max-width:60%}#sk-minikit .sk-art p{font-size:12px;max-width:63%}#sk-minikit .sk-view-switch button{flex:1;font-size:12px;padding:7px;min-height:47px}#sk-minikit .sk-tag,#sk-minikit .sk-primary{font-size:12px;padding:6px 9px}#sk-minikit .sk-block{padding:10px}#sk-minikit h2{min-width:116px;font-size:15px}#sk-minikit .sk-monthbar{gap:4px}#sk-minikit .sk-grid{gap:2px}#sk-minikit .sk-date{font-size:12px}#sk-minikit .sk-has i{font-size:8px}} #sk-minikit .sk-view-switch .sk-demo{margin-left:auto} #sk-minikit .sk-move{width:44px;min-height:44px;line-height:1;text-align:center;padding:0} #sk-minikit .sk-view-switch button,#sk-minikit .sk-skins .sk-tag,#sk-minikit .sk-period .sk-tag,#sk-minikit .sk-has{min-height:44px;touch-action:manipulation} #sk-minikit button:disabled{opacity:.42;cursor:default} #sk-minikit .sk-period{margin-top:16px} #sk-minikit .sk-period~.sk-monthbar{margin-top:10px} #sk-minikit .sk-counts{grid-template-columns:repeat(4,minmax(0,1fr))} #sk-minikit .sk-block h3{margin:0 0 12px;line-height:1.26} #sk-minikit .sk-block .sk-caption{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13px} #sk-minikit .sk-bar{width:100%;display:grid;grid-template-columns:86px minmax(0,1fr) minmax(42px,auto);align-items:center;gap:12px;border:1px solid transparent;padding:8px;min-height:44px;text-align:left;font-size:13px;font-weight:600;touch-action:manipulation} #sk-minikit .sk-track{display:block;background:var(--line);height:9px;overflow:hidden;border-radius:12px} #sk-minikit .sk-track i{height:100%;display:block;border-radius:12px;background:var(--accent)} #sk-minikit .sk-bar[aria-pressed=true]{border-color:var(--accent);background:var(--pale)} #sk-minikit .sk-bar strong{text-align:right;font-size:14px;font-variant-numeric:tabular-nums} #sk-minikit .sk-line{display:flex;align-items:center;justify-content:space-between;padding:15px 0 12px;font-size:14px;gap:9px;border-bottom:1px solid var(--line)} #sk-minikit .sk-line b{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums} #sk-minikit .sk-status{grid-column:1;grid-row:1} #sk-minikit .sk-bars{grid-column:2;grid-row:1} #sk-minikit button.sk-num{line-height:1.4;text-align:left;padding:16px} #sk-minikit .sk-block li{grid-template-columns:minmax(0,1fr) auto;overflow-wrap:anywhere} #sk-minikit .sk-block li strong{font-size:14px} #sk-minikit .sk-block .sk-has{padding:2px;flex-direction:column;position:relative;gap:0;min-width:0} #sk-minikit .sk-has i{margin:2px 0 0;align-self:center;line-height:1.2;font-size:11px} #sk-minikit .sk-grid .sk-date{min-height:46px} #sk-minikit [data-kit=refresh]{min-height:42px} #sk-minikit .sk-view-switch .sk-tag,#sk-minikit .sk-period .sk-tag,#sk-minikit .sk-monthbar button:not(.sk-primary){color:var(--ink)} #sk-minikit .sk-tag[aria-pressed=true]{color:var(--paper)} #sk-minikit [data-kit]:focus-visible{outline:2px solid currentColor;outline-offset:-4px} #sk-minikit .sk-block p{line-height:1.5} @container(max-width:750px){   #sk-minikit .sk-counts{grid-template-columns:repeat(2,minmax(0,1fr))}   #sk-minikit .sk-counts .sk-num:last-child{grid-column:auto}   #sk-minikit .sk-counts .sk-num:last-child b{display:block;margin:4px 0}   #sk-minikit .sk-pair .sk-status,#sk-minikit .sk-pair .sk-bars{grid-column:auto;grid-row:auto}   #sk-minikit .sk-pair:has(.sk-bars){display:flex;flex-direction:column-reverse}   #sk-minikit .sk-status,#sk-minikit .sk-bars{width:100%} } @container(max-width:530px){   #sk-minikit .sk-view-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}   #sk-minikit .sk-view-switch .sk-demo{grid-column:1/-1;width:100%;min-height:38px}   #sk-minikit .sk-view-switch .sk-tag{font-size:13px}   #sk-minikit .sk-monthbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto}   #sk-minikit .sk-monthbar h2{min-width:0}   #sk-minikit .sk-monthbar [data-kit=today]{min-height:44px}   #sk-minikit .sk-monthbar [data-kit=refresh]{grid-column:1/-1;min-height:40px}   #sk-minikit .sk-bar{grid-template-columns:75px minmax(0,1fr) minmax(40px,auto);gap:7px;padding:7px 5px}   #sk-minikit .sk-num button,#sk-minikit button.sk-num{padding:12px}   #sk-minikit .sk-has i{font-size:10px}   #sk-minikit .sk-num small,#sk-minikit .sk-num span{line-height:1.25}   #sk-minikit .sk-num span{display:block}   #sk-minikit .sk-nums:not(.sk-counts) .sk-num:last-child span{display:inline}   #sk-minikit .sk-line{font-size:13px} } </style>'+
+      '<div class="sk-row sk-view-switch">'+btn('calendar',icon('CalendarDays')+' Kalendarz','sk-tag',mode==='calendar')+btn('stats',icon('ChartColumn')+' Statystyki','sk-tag',mode==='stats')+btn('demo',icon('Eye')+' Pozostałe funkcje · podgląd','sk-tag sk-demo',demo)+'</div>'+
+      (demo?skDemoFrame(prefix):'<div class="sk-art"><small>REJESTR SKS</small><h1>Przybornik instruktora</h1><p>Twoje szkolenia i zgłoszenia</p></div>'+
+      '<div class="sk-row sk-skins">'+icon('Palette')+looks.map((n,i)=>btn('skin'+i,'<i></i>'+n,'sk-tag',skin===i)).join('')+'</div>'+
+      (error?'<p role="alert">Nie udało się odczytać rejestru. '+btn('refresh','Spróbuj ponownie','sk-tag')+'</p>':ready?(mode==='stats'?statistics():calendar()):'<p role="status">Wczytuję Twoje szkolenia…</p>'));
+    if(focus)root.querySelector('[data-kit="'+focus+'"]')?.focus({preventScroll:true});
+  }
+  async function loadRows(){
+    const seq=++asked;
+    ready=false;error=false;rows=[];limit=false;drawLocal();
+    try{
+      const full=typeof window.SKAuth.listKitCourses==='function';
+      const data=full?await window.SKAuth.listKitCourses():await window.SKAuth.listMyCourses();
+      if(!currentUser()||seq!==asked)return;
+      if(!Array.isArray(data))throw Error();
+      limit=!full&&data.length>=200;
+      rows=(full?data:data.slice(0,200)).map(x=>{
+        const d=String(x.training_date),n=Number(x.participant_count);
+        if(!/^(?:19|20|21)\d\d-\d\d-\d\d$/.test(d)||new Date(d+'T12:00Z').toISOString().slice(0,10)!==d||!Number.isSafeInteger(n)||n<0)throw Error();
+        const parse=t=>t==null?'':/^(?:[01]\d|2[0-3]):[0-5]\d(?::00(?:\.0+)?)?$/.test(t)?t.slice(0,5):null;
+        const start=parse(x.starts),end=parse(x.ends);
+        if(start===null||end===null||!!start!==!!end||start&&end<=start)throw Error();
+        return {d,n,city:String(x.location_name||''),start,end};
+      }).sort((a,b)=>a.d.localeCompare(b.d)||a.start.localeCompare(b.start)||a.city.localeCompare(b.city,'pl'));
+      today=datePL();
+      if(chosen&&!rows.some(x=>x.d===chosen))chosen='';
+      ready=true;
+    } catch {
+      if(!currentUser()||seq!==asked)return;
+      error=true;
+    }
+    if(mode!=='demo')drawLocal();
+  }
+  root.addEventListener('click',ev=>{
+    const cmd=ev.target.closest('button[data-kit]')?.dataset.kit;
+    if(!cmd||!currentUser())return;
+    if(cmd==='courses'||cmd==='addCourse')return go(cmd);
+    if(cmd==='refresh')return loadRows();
+    if(['demo','calendar','stats'].includes(cmd)){
+      if(mode===cmd)return;
+      const prev=mode;mode=cmd;
+      if(prev==='demo')return loadRows();
+    }else if(cmd.startsWith('skin')){skin=+cmd.slice(-1)}
+    else if(cmd==='stat-year'||cmd==='stat-month')statPeriod=cmd.slice(5);
+    else if(cmd==='by-people'||cmd==='by-courses')metricKey=cmd.slice(3);
+    else if(/^open-month-(?:[1-9]|1[012])$/.test(cmd)){
+      month=Number(cmd.slice(11));chosen='';mode='calendar';statPeriod='month';
+      drawLocal('calendar');
+      root.querySelector('.sk-monthbar')?.scrollIntoView?.({block:'nearest'});
+      return;
+    }else if(cmd==='prev'||cmd==='next'){
+      const step=mode==='stats'&&statPeriod==='year'?12:1;
+      const d=new Date(year,month-1+(cmd==='prev'?-step:step),1,12);
+      if(d.getFullYear()<1900||d.getFullYear()>2199)return;
+      year=d.getFullYear();month=d.getMonth()+1;chosen='';
+    }else if(cmd==='today'||cmd==='nextDate'){
+      const t=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+      today=datePL();
+      const d=cmd==='today'?today:rows.find(x=>x.d>today||x.d===today&&(!x.end||x.end>t))?.d;
+      if(!d)return;
+      year=+d.slice(0,4);month=+d.slice(5,7);chosen=cmd==='today'?'':d;
+    }else if(cmd==='all')chosen='';
+    else if(/^\d{4}-\d\d-\d\d$/.test(cmd))chosen=chosen===cmd?'':cmd;
+    drawLocal(cmd==='all'?'today':cmd);
+  });
+  root.resumeForKit=()=>{
+    if(!currentUser())return false;
+    if(mode!=='demo')loadRows();
+    return true;
+  };
+  loadRows();
+}
