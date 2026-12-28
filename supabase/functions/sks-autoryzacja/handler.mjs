@@ -110,7 +110,13 @@ function readPayment(event, env) {
     email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email)) {
     return { invalid: true };
   }
-  return { id: session.id, email, years };
+  // The individual field is separate from billing/cardholder and company names.
+  // Keep the full string intact. The candidate confirms their own names at exam start.
+  const input = session.collected_information?.individual_name ?? session.customer_details?.individual_name;
+  const full = typeof input === 'string' ? input.normalize('NFC').trim().replace(/\s+/gu, ' ') : '';
+  const individual = full && [...full].length <= 180 && /\p{L}/u.test(full)
+    && !/[\p{Cc}<>@\u202A-\u202E\u2066-\u2069]/u.test(full) ? full : null;
+  return { id: session.id, email, years, individual };
 }
 
 export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Date.now, log = console.error }) {
@@ -246,9 +252,13 @@ export function createHandler({ env, fetch: fetcher = globalThis.fetch, now = Da
     if (!payment) return json({ received: true });
     if (payment.invalid) return json({ error: 'missing_payment_details' }, 422);
 
-    await rpc('sks_register_exam_invitation', {
-      p_session: payment.id, p_email: payment.email, p_years: payment.years
-    });
+    const registration = { p_session: payment.id, p_email: payment.email, p_years: payment.years };
+    if (payment.individual) {
+      await rpc('sks_register_exam_checkout', { ...registration, p_individual_name: payment.individual });
+    } else {
+      // Sessions already open before name collection was enabled still receive mail.
+      await rpc('sks_register_exam_invitation', registration);
+    }
     return json({ received: true });
   }
 

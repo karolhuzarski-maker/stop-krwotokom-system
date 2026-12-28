@@ -77,6 +77,7 @@ async function setup({ failFirstFinish = false, modernKey = false, providerRespo
     SUPABASE_SERVICE_ROLE_KEY: 'test_legacy_service_role',
     SUPABASE_SECRET_KEYS: modernKey ? '{"default":"sb_secret_test"}' : undefined
   };
+  const checkoutRegistrations = [];
   const invitations = new Map();
   const jobs = new Map();
   const mailRequests = [];
@@ -106,7 +107,8 @@ async function setup({ failFirstFinish = false, modernKey = false, providerRespo
         assert.equal(options.headers.apikey, env.SUPABASE_SERVICE_ROLE_KEY);
         assert.equal(options.headers.Authorization, `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`);
       }
-      if (pathname.endsWith('/sks_register_exam_invitation')) {
+      if (pathname.endsWith('/sks_register_exam_invitation') || pathname.endsWith('/sks_register_exam_checkout')) {
+        checkoutRegistrations.push({rpc: pathname.split('/').pop(), ...data});
         if (!invitations.has(data.p_session)) {
           const index = invitations.size;
           const invitation = { id: ids[index], email: data.p_email, years: data.p_years };
@@ -145,7 +147,7 @@ async function setup({ failFirstFinish = false, modernKey = false, providerRespo
       throw new Error('Unexpected mocked RPC');
     }
   });
-  return { handler, invitations, jobs, delivered, mailRequests, examOperations, mailOperations, errors };
+  return { handler, invitations, jobs, delivered, mailRequests, examOperations, mailOperations, errors, checkoutRegistrations };
 }
 
 test('a paid Checkout queues one invitation and answers Stripe before sending mail', async () => {
@@ -407,4 +409,34 @@ test('candidate name is validated and confined to a verified initial start', asy
   assert.deepEqual(examOperations.at(-1).p_answers,{});
   await handler(examRequest({...start,candidate,action:'save',revision:1,editorId,answers:{'1':2}}));
   assert.deepEqual(examOperations.at(-1).p_answers,{'1':2});
+});
+
+test('both licence links retain only the individual name, never a business or cardholder name', async () => {
+  const {handler, jobs, checkoutRegistrations: received} = await setup();
+  const customer_details = {email: 'one@example.test', name: 'Billing Name', business_name: 'Other LLC'};
+  const one = stripeEvent({customer_details, collected_information: {individual_name: '  Anna  Łucja   Testowa '}});
+  const three = stripeEvent({
+    id:'cs_test_other', payment_link:'plink_Three', amount_total:50000,
+    customer_details: {...customer_details, email:'two@example.test', individual_name:'Michał Testowy-Nowak'}
+  }, 'checkout.session.async_payment_succeeded');
+  for (const ev of [one, three]) assert.equal((await handler(stripeRequest(ev))).status,200);
+  assert.deepEqual(received.map(x=>[x.rpc,x.p_years,x.p_individual_name]),[
+    ['sks_register_exam_checkout',1,'Anna Łucja Testowa'],
+    ['sks_register_exam_checkout',3,'Michał Testowy-Nowak']
+  ]);
+  assert.equal(jobs.size,2);
+  assert.ok(!JSON.stringify([...jobs.values()]).includes('Łucja'));
+});
+
+test('older sessions and unsuitable name values keep the original invitation workflow', async () => {
+  const {handler,checkoutRegistrations: received} = await setup();
+  for (const name of [undefined,null,'  ',{},'a'.repeat(181),'a@example.test','<bad>','123']) {
+    const ev=stripeEvent({customer_details:{email:'a@example.test', name:'Payer Name'},
+      collected_information:{business_name:'Business',individual_name:name}});
+    assert.equal((await handler(stripeRequest(ev))).status,200);
+    const r=received.at(-1);
+    assert.equal(r.rpc,'sks_register_exam_invitation');
+    assert.equal(r.p_individual_name,undefined);
+  }
+  assert.equal(received.length,8);
 });
