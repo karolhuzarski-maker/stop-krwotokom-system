@@ -14,7 +14,7 @@
   let client, initialization, revision = 0;
   let activeUserId = null, timingMemory = null, timingTimer = null, expiring = false;
   let state = { mode: configured ? 'guest' : 'disabled', email: '', profile: null, isAdmin: false };
-  const snapshot = () => ({ mode: state.mode, email: state.email, profile: state.profile && { ...state.profile }, isAdmin: state.isAdmin === true });
+  const snapshot = () => ({ mode: state.mode, email: state.email, profile: state.profile && { ...state.profile }, isAdmin: state.isAdmin === true, canTestQr: state.canTestQr === true });
   const now = () => (env.Date || Date).now();
   function parseTiming(raw) {
     try {
@@ -147,6 +147,15 @@
       env.document.head.appendChild(script);
     });
   }
+  // Wyłącznie widoczność odnośnika. Prywatny portal R33 osobno sprawdza właściciela.
+  async function isQrPilot(userId) {
+    if (!userId || !env.crypto?.subtle) return false;
+    try {
+      const bytes = new TextEncoder().encode('sks:kit:r33:v1:' + userId);
+      const digest = new Uint8Array(await env.crypto.subtle.digest('SHA-256', bytes));
+      return Array.from(digest, x => x.toString(16).padStart(2, '0')).join('') === '01a5ef429becda8a9a43c87ec0a7c068dfb17d0fab375138ae96dafb9c4aaa43';
+    } catch (_) { return false; }
+  }
   async function refresh() {
     if (!client) return snapshot();
     const version = ++revision;
@@ -173,6 +182,9 @@
       // The central role is granted in a private database allowlist.
       // If the central migration is not yet installed, normal instructor login still works.
       const centralRole = await client.rpc('portal_is_admin');
+      const isAdmin = centralRole.error == null && centralRole.data === true;
+      const canTestQr = isAdmin && permission.data === true && !permission.error &&
+        !profileResult.error && !!profileResult.data?.instructor_id && await isQrPilot(data.user.id);
       if (version !== revision) return snapshot();
       const latestValue = readTiming();
       if (!latestValue || latestValue.userId !== data.user.id) return await expireSession('idle');
@@ -183,7 +195,7 @@
       const result = publish({
         mode: permission.data === true && profileResult.data ? 'active' : 'blocked',
         email: data.user.email || '', profile: profileResult.data || null,
-        isAdmin: centralRole.error == null && centralRole.data === true
+        isAdmin, canTestQr
       });
       scheduleTiming();
       return result;
