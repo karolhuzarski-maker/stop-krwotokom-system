@@ -1,8 +1,8 @@
 # SK-02 · Karta programu
 
-STOP KRWOTOKOM SYSTEM · H-CORE EDU · Wersja 1.0 · 19.12.2026
+STOP KRWOTOKOM SYSTEM · H-CORE EDU · Wersja 1.0 · 19.12.2026 · Korekta 27.12.2026
 
-[Wydanie PDF](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf)
+[Wydanie PDF](../assets/docs/SK-02_Karta_programu_SKS_1.0.1.pdf)
 
 ## Kurs podstawowy / 3–4 godziny / Zajęcia stacjonarne
 
@@ -22,11 +22,11 @@ Uczestnik rozpoznaje masywny krwotok i od razu podejmuje działanie. Dobiera met
 
 | Zakres | Temat | Strona PDF |
 |---|---|---:|
-| Punkty 4–5 | Cele szczegółowe i grupa docelowa | [2](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf#page=2) |
-| Punkty 6–7 | Czas trwania, organizacja ćwiczeń i dobór slajdów | [3](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf#page=3) |
-| Punkt 8 | Moduły 1–3. Rozpoznanie krwotoku, ucisk i pakowanie rany | [4](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf#page=4) |
-| Punkt 8 | Moduły 4–5. Opaska, konwersja dla KPP+ i dalsza opieka | [5](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf#page=5) |
-| Punkty 9–12 | Zakres technik, efekty uczenia się i ocena uczestnika | [6](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf#page=6) |
+| Punkty 4–5 | Cele szczegółowe i grupa docelowa | [2](../assets/docs/SK-02_Karta_programu_SKS_1.0.1.pdf#page=2) |
+| Punkty 6–7 | Czas trwania, organizacja ćwiczeń i dobór slajdów | [3](../assets/docs/SK-02_Karta_programu_SKS_1.0.1.pdf#page=3) |
+| Punkt 8 | Moduły 1–3. Rozpoznanie krwotoku, ucisk i pakowanie rany | [4](../assets/docs/SK-02_Karta_programu_SKS_1.0.1.pdf#page=4) |
+| Punkt 8 | Moduły 4–5. Opaska, konwersja dla KPP+ i dalsza opieka | [5](../assets/docs/SK-02_Karta_programu_SKS_1.0.1.pdf#page=5) |
+| Punkty 9–12 | Zakres technik, efekty uczenia się i ocena uczestnika | [6](../assets/docs/SK-02_Karta_programu_SKS_1.0.1.pdf#page=6) |
 
 Wersja 1.0 / Opracowano 23.11.2026 r. / Wydano 19.12.2026 r.
 
@@ -48,7 +48,7 @@ Ocenia bezpieczeństwo, reakcję poszkodowanego i krwawienie. Chroni dłonie. Na
 
 **Ucisk bezpośredni**
 
-Jeśli ubranie zasłania ranę, odsuwa je, lokalizuje źródło krwawienia i od razu mocno uciska to miejsce. Utrzymuje nacisk także przy zmianie osoby uciskającej.
+Znane miejsce krwawienia uciska od razu, nawet przez cienką odzież. Gdy nie widzi, skąd płynie krew, odsuwa ubranie. Zachowuje ciągłość ucisku także przy zmianie osoby uciskającej.
 
 **Opatrunek i pakowanie**
 
@@ -153,7 +153,7 @@ Jednocześnie prosi konkretną osobę o telefon pod 999 lub 112. Gdy jest sam, w
 
 _SK-03, pkt 2.3, 5–6 i 15 / SKS-P01, slajdy 4, 7–8 i 25_
 
-Jeśli ubranie zasłania ranę, uczestnik odsuwa je, lokalizuje źródło krwawienia i od razu mocno uciska to miejsce dłonią. Może użyć gazy lub czystej tkaniny. Obserwuje, czy krwawienie ustaje.
+Znane źródło krwawienia uciska od razu, nawet przez cienką odzież. Jeśli nie może go znaleźć, odsuwa ubranie. Odsłania ranę bez przerywania ucisku i ocenia efekt. Może użyć gazy lub czystej tkaniny.
 
 Jeżeli poszkodowany może sam uciskać ranę, uczestnik pokazuje mu, gdzie przyłożyć dłoń. Przy zmianie osoby uciskającej utrzymuje nacisk do chwili, gdy przejmie go druga osoba.
 

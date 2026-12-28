@@ -1,8 +1,8 @@
 # SK-01 · Preambuła
 
-STOP KRWOTOKOM SYSTEM · H-CORE EDU · Wersja 1.0 · 19.12.2026
+STOP KRWOTOKOM SYSTEM · H-CORE EDU · Wersja 1.0 · 19.12.2026 · Korekta 27.12.2026
 
-[Wydanie PDF](../assets/docs/SK-01_Preambula_SKS_1.0.pdf)
+[Wydanie PDF](../assets/docs/SK-01_Preambula_SKS_1.0.1.pdf)
 
 ## Polski system kontroli krwotoków
 
@@ -12,7 +12,7 @@ STOP KRWOTOKOM SYSTEM (SKS) uczy, jak rozpoznać i zatamować krwotok zagrażaj�
 
 ### Prostota
 
-Zasady pomocy muszą być zrozumiałe także w silnym stresie. Świadek ocenia bezpieczeństwo, reakcję poszkodowanego i krwawienie. Masywny krwotok tamuje od razu. Jeśli ubranie zasłania ranę, odsuwa je i mocno uciska źródło krwawienia. Jednocześnie wzywa pomoc lub prosi o to inną osobę.
+Świadek sprawdza bezpieczeństwo, reakcję poszkodowanego i krwawienie. Jeśli zna źródło masywnego krwotoku, od razu mocno je uciska, nawet przez cienką odzież. Gdy nie może znaleźć źródła, odsuwa ubranie. Jak najszybciej odsłania ranę bez przerywania ucisku. Równocześnie wzywa pomoc lub prosi o to inną osobę.
 
 ### Skuteczność
 

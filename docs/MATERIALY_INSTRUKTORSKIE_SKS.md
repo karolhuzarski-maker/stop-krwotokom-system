@@ -1,13 +1,13 @@
 # Materiały instruktorskie SKS
 
-## Wydanie 1.0 z 19.12.2026 r.
+## Wydanie 1.0 z 19.12.2026 r. z korektą z 27.12.2026 r.
 
-Na [stronie głównej](https://stopkrwotokom-system.pl/) są dwa publiczne dokumenty. Każdy z dwóch wcześniejszych adresów z końcówką `_0.9.pdf` otwiera tę samą treść co odpowiedni PDF 1.0. Przy aktualizacji trzeba podmienić także kopię pod wcześniejszym adresem.
+Na [stronie głównej](https://stopkrwotokom-system.pl/) są dwa publiczne dokumenty. Pliki SK-01 i SK-02 z końcówką `_1.0.1.pdf` zawierają korektę opisu ucisku przez odzież. Wcześniejsze adresy z końcówkami `_0.9.pdf` i `_1.0.pdf` otwierają tę samą treść. Przy aktualizacji podmień również kopie pod tymi adresami.
 
 | Dokument | Edytowalna treść | PDF |
 |---|---|---|
-| SK-01 | [Preambuła](<SK-01 Preambula PL.md>) | [2 strony](../assets/docs/SK-01_Preambula_SKS_1.0.pdf) |
-| SK-02 | [Karta programu](<SK-02 Karta programu PL.md>) | [6 stron](../assets/docs/SK-02_Karta_programu_SKS_1.0.pdf) |
+| SK-01 | [Preambuła](<SK-01 Preambula PL.md>) | [2 strony](../assets/docs/SK-01_Preambula_SKS_1.0.1.pdf) |
+| SK-02 | [Karta programu](<SK-02 Karta programu PL.md>) | [6 stron](../assets/docs/SK-02_Karta_programu_SKS_1.0.1.pdf) |
 
 W [portalu instruktora](https://stopkrwotokom-system.pl/#panel/materials) są oba powyższe PDF-y, standard SK-03, prezentacja SKS-P01 oraz scalony komplet. Standard, prezentacja i komplet są przeznaczone wyłącznie dla autoryzowanych instruktorów i Centrali. Nie umieszczaj ich w publicznym repozytorium ani w serwisie GitHub Pages.
 

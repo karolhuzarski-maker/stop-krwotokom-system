@@ -457,11 +457,19 @@ function skMaterialHtml(value) {
 function renderSKMaterials(files, isAdmin) {
   const available = new Set(files.map(file => file.name));
   const known = new Set(skMaterialCatalogue.flatMap(doc => doc.names));
+  const catalogue = skMaterialCatalogue.map(doc => {
+    const corrected = doc.names[0].replace(/_1[.]0[.]pdf$/, '_1.0.1.pdf');
+    if (corrected === doc.names[0]) return doc;
+    known.add(corrected);
+    return available.has(corrected)
+      ? { ...doc, names: [corrected], version: 'WERSJA 1.0.1' }
+      : doc;
+  });
   const extras = files.filter(file => !known.has(file.name)).map(file => ({
     names:[file.name], code:'SKS', title:file.name.replace(/[.][^.]+$/, '').replace(/_/g, ' '),
     detail:'Materiał instruktorski', version:''
   }));
-  const cards = [...skMaterialCatalogue, ...extras].map(doc => {
+  const cards = [...catalogue, ...extras].map(doc => {
     const buttons = doc.names.map(name => {
       const ext = name.split('.').pop().toUpperCase();
       const safe = skMaterialHtml(name);
@@ -483,7 +491,7 @@ function renderSKMaterials(files, isAdmin) {
     '<div class="sk-material-upload-row"><input id="sk-material-upload" type="file" multiple accept=".pdf,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.odt,.odp,.ods,.txt,.csv,.jpg,.jpeg,.png,.webp,.zip,.mp4,.webm,.mp3,.wav" aria-label="Wybierz materiały szkoleniowe"/>' +
     '<button class="button" id="sk-material-upload-button" type="button" onclick="uploadSKMaterials()">Opublikuj pliki</button></div>' +
     '<p class="sk-material-upload-status" id="sk-material-upload-status" role="status" aria-live="polite"></p></section>' : '';
-  return '<div class="sk-material-intro"><p>Wydanie 1.0 z 19.12.2026 r. Pobierz cały komplet lub wybierz osobny dokument.</p></div>' +
+  return '<div class="sk-material-intro"><p>Pobierz cały komplet lub wybierz osobny dokument.</p></div>' +
     '<div class="sk-material-grid">' + cards + '</div>' + admin +
     '<p class="subtle" style="margin-top:18px">Standard SK-03, prezentacja i scalony komplet są przeznaczone wyłącznie dla autoryzowanych instruktorów SKS.</p>';
 }
