@@ -643,3 +643,30 @@ body.guest-mode .brand-link{flex-shrink:0;gap:17px}
 .sk-material-upload-status {margin-top:11px;color:#4c6260;font-size:12px;}
 @media(max-width:1100px){.sk-material-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:710px){.sk-material-grid{grid-template-columns:1fr;}.sk-document-card{min-height:0;}.sk-material-upload-row input[type=file],.sk-material-upload-row button{width:100%;}.sk-material-upload-row{align-items:stretch;}}
+
+/* Only accounts with both verified roles have a mode selector. */
+.topbar:has(.sk-view-modes){height:auto;min-height:76px;column-gap:14px;row-gap:10px;padding-block:12px;flex-wrap:wrap}
+.topbar:has(.sk-view-modes) > .inline-actions{margin-left:auto}
+.sk-view-modes{display:inline-flex;align-items:stretch;gap:3px;padding:3px;border:1px solid #e3d8d8;border-radius:13px;background:#f6f3f3}
+.sk-view-modes button{min-height:40px;padding:8px 15px;border:none;border-radius:9px;color:#4c3638;background:transparent;font:inherit;font-weight:700;font-size:13px;line-height:1.2;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.sk-view-modes button:hover{background:#eae0e0}
+.sk-view-modes button[aria-pressed=true]{background:#8e3031;color:#fff;box-shadow:0 1px 3px #4f171722}
+.sk-view-modes button:focus-visible{outline:2px solid #182a39;outline-offset:2px}
+@media (max-width:1270px){
+  .topbar:has(.sk-view-modes) .path{display:none}
+  .topbar:has(.sk-view-modes) > .inline-actions{width:100%}
+  .sk-view-modes{margin-right:auto}
+  .topbar:has(.sk-view-modes) .demo-switch{margin-left:0}
+}
+@media (max-width:865px){
+  .sk-view-modes{width:100%}
+  .sk-view-modes button{flex:1 1 auto;min-height:44px;padding-inline:8px}
+  .topbar:has(.sk-view-modes) > .inline-actions{justify-content:space-between}
+  .topbar:has(.sk-view-modes) :is(.ghost-demo,.demo-switch){min-height:44px;padding-inline:10px}
+}
+@media (max-width:660px){
+  .shell .main:has(.sk-view-modes){min-height:100vh;min-height:100dvh}
+  .shell .topbar > .inline-actions:has(#portal-status.sk-view-modes){grid-template-columns:auto minmax(0,1fr);gap:8px}
+  .shell .topbar #portal-status.sk-view-modes{grid-column:1/-1}
+  .shell .topbar #portal-status.sk-view-modes ~ .demo-switch{grid-column:auto;min-height:44px;padding:8px;font-size:12px}
+}
