@@ -14,7 +14,25 @@
   let client, initialization, revision = 0;
   let activeUserId = null, timingMemory = null, timingTimer = null, expiring = false;
   let state = { mode: configured ? 'guest' : 'disabled', email: '', profile: null, isAdmin: false };
-  const snapshot = () => ({ mode: state.mode, email: state.email, profile: state.profile && { ...state.profile }, isAdmin: state.isAdmin === true, canTestQr: state.canTestQr === true });
+  // A tab-local view preference. Only the server determines the two permissions.
+  let instructorOwner = null, viewRevision = 0;
+  const dualAccess = () => !!activeUserId && state.isAdmin === true &&
+    state.mode === 'active' && !!state.profile?.instructor_id;
+  const inInstructorView = () => dualAccess() && instructorOwner === activeUserId;
+  const centralAccess = () => state.isAdmin === true && !inInstructorView();
+  function setInstructorView(enabled) {
+    if (!dualAccess() || typeof enabled !== 'boolean') return false;
+    if (enabled !== inInstructorView()) {
+      instructorOwner = enabled ? activeUserId : null;
+      ++viewRevision;
+    }
+    return true;
+  }
+  const snapshot = () => ({
+    mode: state.mode, email: state.email, profile: state.profile && { ...state.profile },
+    isAdmin: state.isAdmin === true, canTestQr: state.canTestQr === true,
+    ...(dualAccess() ? { instructorView: inInstructorView() } : {})
+  });
   const now = () => (env.Date || Date).now();
   function parseTiming(raw) {
     try {
@@ -132,6 +150,10 @@
   }
   function publish(next) {
     state = next;
+    if (!dualAccess() || activeUserId !== instructorOwner) {
+      if (instructorOwner) ++viewRevision;
+      instructorOwner = null;
+    }
     if (env.dispatchEvent && env.CustomEvent) env.dispatchEvent(new env.CustomEvent('sk:access', { detail: snapshot() }));
     return snapshot();
   }
@@ -272,7 +294,7 @@
     return result;
   }
   async function listCentralInstructors() {
-    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    if (!centralAccess()) throw new Error('Brak uprawnień Centrali SKS.');
     const api = await requireClient();
     const { data, error } = await api.rpc('portal_admin_list_instructors');
     if (error || !Array.isArray(data)) throw new Error('Nie udało się pobrać rejestru instruktorów.');
@@ -346,7 +368,7 @@
     return data.signedUrl;
   }
   async function uploadInstructorMaterials(inputFiles) {
-    if (state.isAdmin !== true) throw new Error('Publikacja materiałów wymaga uprawnień Centrali SKS.');
+    if (!centralAccess()) throw new Error('Publikacja materiałów wymaga uprawnień Centrali SKS.');
     const files = Array.from(inputFiles || []);
     if (!files.length || files.length > 15) throw new Error('Wybierz od 1 do 15 plików.');
     const prepared = files.map(file => {
@@ -501,18 +523,21 @@
   }
   // Wyłącznie rejestr zalogowanego instruktora. Pomijamy notatki oraz dane ankiet.
   async function listKitCourses(){
-    const uid=activeUserId;
-    const valid=()=>uid && activeUserId===uid && state.mode==='active' && !state.isAdmin;
+    const uid=activeUserId, version=viewRevision, admin=state.isAdmin===true;
+    const valid=()=>uid && activeUserId===uid && version===viewRevision &&
+      state.mode==='active' && admin===(state.isAdmin===true) && (!admin || inInstructorView());
     const problem=()=>Error('Rejestr zmienił się lub sesja wygasła. Odśwież kalendarz.');
     if(!valid())throw problem();
     const api=await requireClient(),user=await verifiedInstructorUser(api);
     if(!valid()||user.id!==uid)throw problem();
+    // An administrator can read the entire registry. Check the owner on every page as well.
+    const fields='id,training_date,location_name,participant_count';
     const rows=[], ids=new Set();
     let expected;
     for(;;){
       const offset=rows.length;
       const result=await api.from('sk_courses')
-        .select('id,training_date,location_name,participant_count',{count:'exact'})
+        .select(admin ? fields+',instructor_user_id' : fields,{count:'exact'})
         .eq('instructor_user_id',uid).order('training_date',{ascending:false}).order('id')
         .range(offset,offset+199);
       if(!valid() || result.error || !Array.isArray(result.data) ||
@@ -520,7 +545,7 @@
       if(expected===undefined)expected=result.count;
       if(expected!==result.count || offset+result.data.length>expected)throw problem();
       for(const row of result.data){
-        if(!row.id||ids.has(row.id))throw problem();
+        if(!row.id||ids.has(row.id)||(admin && row.instructor_user_id!==uid))throw problem();
         ids.add(row.id);
         const {training_date,location_name,participant_count}=row;
         rows.push({training_date,location_name,participant_count});
@@ -548,14 +573,14 @@
     return data;
   }
   async function listCentralCourses() {
-    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    if (!centralAccess()) throw new Error('Brak uprawnień Centrali SKS.');
     const api = await requireClient();
     const { data, error } = await api.rpc('portal_admin_list_courses');
     if (error || !Array.isArray(data)) throw new Error('Nie udało się pobrać centralnego rejestru szkoleń.');
     return data;
   }
   async function adminExamCall(fn, args) {
-    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    if (!centralAccess()) throw new Error('Brak uprawnień Centrali SKS.');
     const api = await requireClient();
     const { data, error } = await api.rpc(fn, args);
     if (error || !data || typeof data !== 'object') throw new Error('Nie udało się potwierdzić operacji.');
@@ -563,7 +588,7 @@
   }
   async function instructorDesk() {
     const api = await requireClient();
-    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    if (!centralAccess()) throw new Error('Brak uprawnień Centrali SKS.');
     const newer = await api.rpc('portal_admin_credential_desk', {});
     const data = newer.error?.code === 'PGRST202'
       ? await adminExamCall('portal_admin_instructor_desk', {}) : newer.data;
@@ -609,7 +634,7 @@
     });
   }
   async function instructorActivation(row, first, last) {
-    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    if (!centralAccess()) throw new Error('Brak uprawnień Centrali SKS.');
     const api = await requireClient();
     const body = row ? { action:row.confirmed ? 'activate' : 'invite', exam:row.id,
       email:row.email, first, last, version:proofVersion(row) } : {action:'check'};
@@ -639,14 +664,14 @@
     });
   }
   async function listCentralExamInvitations(email = '') {
-    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    if (!centralAccess()) throw new Error('Brak uprawnień Centrali SKS.');
     const api = await requireClient();
     const { data, error } = await api.rpc('portal_admin_list_exam_invitations', { p_email: String(email).trim().slice(0, 254) });
     if (error || !Array.isArray(data)) throw new Error('Nie udało się pobrać zaproszeń do testu.');
     return data;
   }
   async function resendExamInvitation(id) {
-    if (state.isAdmin !== true) throw new Error('Brak uprawnień Centrali SKS.');
+    if (!centralAccess()) throw new Error('Brak uprawnień Centrali SKS.');
     if (typeof id !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) {
       throw new Error('Nieprawidłowe zaproszenie.');
     }
@@ -683,7 +708,7 @@
   }
   return Object.freeze({
     isConfigured: () => configured, needsCaptcha: () => Boolean(config.turnstileSiteKey),
-    getState: snapshot, getSessionTiming, extendSession, init, refresh, signIn, signOut,
+    getState: snapshot, setInstructorView, getSessionTiming, extendSession, init, refresh, signIn, signOut,
     setPassword, resetPassword, mountCaptcha, listCentralInstructors,
     listInstructorMaterials, getInstructorMaterialUrl, uploadInstructorMaterials,
     addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listKitCourses, listMyCourses, listCentralCourses,

@@ -34,6 +34,19 @@ let skCourseRows = [];
 let skCourseEditingId = null;
 let skCourseMutationBusy = false;
 
+const dualPortal = s => s.isAdmin === true && s.mode === 'active' &&
+  !!s.profile?.instructor_id && typeof s.instructorView === 'boolean';
+const centralView = s => s.isAdmin === true && !s.instructorView;
+const personalKit = s => s.mode === 'active' && !!s.profile?.instructor_id &&
+  (!s.isAdmin || (dualPortal(s) && s.instructorView));
+
+function syncPortalView(tab) {
+  // Deep links and Back/Forward must use the same view as the buttons.
+  if ((tab === 'central' || tab === 'przybornik') && dualPortal(getAuthState())) {
+    window.SKAuth.setInstructorView(tab === 'przybornik');
+  }
+}
+
 function nav() {
   const state = getAuthState();
   document.getElementById('nav').innerHTML = tabs.filter(tab => ['home','courses','addCourse','przybornik','materials','profile'].includes(tab[2])).map(tab => {
@@ -43,7 +56,7 @@ function nav() {
       '<span class="nav-icon">' + tab[1] + '</span><span class="nav-label">' + tab[0] + '</span>' +
       (locked ? '<span class="nav-lock" aria-label="Wymaga zalogowania">🔒</span>' : '') + '</button>';
   }).join('') +
-  (isSignedIn(state) && state.isAdmin === true ?
+  (isSignedIn(state) && centralView(state) ?
     '<div class="sk-central-nav-label">ZARZĄDZANIE SYSTEMEM</div>' +
     '<button type="button" class="nav-item sk-central-link ' + (current === 'central' ? 'active' : '') +
     '" onclick="go(\'central\')"><span class="nav-icon">♜</span><span class="nav-label">Centrala SKS</span></button>' : '') +
@@ -55,10 +68,21 @@ function updatePortalChrome() {
   const signed = isSignedIn(state);
   const status = document.getElementById('portal-status');
   const controls = document.getElementById('portal-controls');
-  status.className = 'pill' + (state.mode === 'active' ? '' : ' visitor');
-  status.textContent = signed && state.isAdmin === true ? 'Centrala SKS · administrator' :
-    state.mode === 'active' ? 'Instruktor · aktywny' :
-    state.mode === 'blocked' ? 'Autoryzacja nieaktywna' : 'Niezalogowany';
+  if (dualPortal(state)) {
+    status.className = 'sk-view-modes';
+    status.setAttribute('role','group');
+    status.setAttribute('aria-label','Tryb portalu');
+    status.innerHTML =
+      '<button type="button" data-view="central" aria-pressed="' + !state.instructorView + '">Centrala</button>' +
+      '<button type="button" data-view="przybornik" aria-pressed="' + state.instructorView + '">Tryb instruktora</button>';
+  } else {
+    status.removeAttribute('role');
+    status.removeAttribute('aria-label');
+    status.className = 'pill' + (state.mode === 'active' ? '' : ' visitor');
+    status.textContent = signed && state.isAdmin === true ? 'Centrala SKS · administrator' :
+      state.mode === 'active' ? 'Instruktor · aktywny' :
+      state.mode === 'blocked' ? 'Autoryzacja nieaktywna' : 'Niezalogowany';
+  }
   controls.innerHTML = signed ?
     '<button class="ghost-demo" onclick="logoutAccount()">Wyloguj się</button>' :
     '<a class="ghost-demo" href="konto.html">Zaloguj się</a>';
@@ -194,8 +218,9 @@ async function drawCentral(state, feedback) {
   try {
     const desk = typeof drawInstructorDesk === 'function' && window.SKAuth.instructorDesk ?
       await window.SKAuth.instructorDesk().catch(() => null) : null;
+    if (version !== centralDrawVersion || current !== 'central' || !centralView(getAuthState())) return;
     const instructors = desk ? desk.profiles : await window.SKAuth.listCentralInstructors();
-    if (version !== centralDrawVersion || current !== 'central' || window.SKAuth.getState().isAdmin !== true) return;
+    if (version !== centralDrawVersion || current !== 'central' || !centralView(getAuthState())) return;
     v.innerHTML = head('Centrala SKS', 'Zarządzanie ogólnopolskim systemem instruktorów.') +
       renderCentralInstructors(instructors, !!desk);
     if (window.SKSPilot7) {
@@ -210,11 +235,11 @@ async function drawCentral(state, feedback) {
     if (typeof drawCentralExamInvitations === 'function') drawCentralExamInvitations(version);
     try {
       const courses = await window.SKAuth.listCentralCourses();
-      if (version !== centralDrawVersion || current !== 'central' || window.SKAuth.getState().isAdmin !== true) return;
+      if (version !== centralDrawVersion || current !== 'central' || !centralView(getAuthState())) return;
       const slot = document.getElementById('sk-central-course-slot');
       if (slot) slot.innerHTML = renderCentralCourses(courses);
     } catch (_) {
-      if (version !== centralDrawVersion || current !== 'central' || window.SKAuth.getState().isAdmin !== true) return;
+      if (version !== centralDrawVersion || current !== 'central' || !centralView(getAuthState())) return;
       const slot = document.getElementById('sk-central-course-slot');
       if (slot) slot.innerHTML = '<section class="card sk-course-register"><h2>Rejestr szkoleń</h2>' +
         '<p>Rejestr wymaga jeszcze jednorazowej aktywacji w Supabase.</p>' +
@@ -304,7 +329,7 @@ async function saveSKCourse(event) {
   try {
     await window.SKAuth.addInstructorCourse(skCourseDraft);
     skCourseDraft = {training_date:'',location_name:'',participant_count:'',notes:''};
-    go('courses');
+    if (current === 'addCourse') go('courses');
   } catch (error) {
     message.textContent = error && error.message || 'Nie udało się zapisać szkolenia.';
   } finally {
@@ -437,7 +462,7 @@ async function drawMyCourses() {
     view.innerHTML = head('Moje szkolenia', 'Twój rejestr prowadzonych szkoleń.') +
       '<section class="card sk-course-form-card"><h2>Rejestr jeszcze niedostępny</h2>' +
       '<p>Rejestr wymaga jednorazowej aktywacji w Supabase. Skontaktuj się z Centralą SKS.</p>' +
-      (window.SKAuth.getState().isAdmin === true
+      (centralView(getAuthState())
         ? '<p><a href="https://github.com/karolhuzarski-maker/stop-krwotokom-system/blob/main/backend/005_training_registry.sql" target="_blank" rel="noopener noreferrer">Skrypt 005 do uruchomienia w Supabase ↗</a></p>' : '') +
       '</section>';
   }
@@ -511,7 +536,7 @@ async function drawMaterials(state) {
     if (version !== materialsDrawVersion || !library.isConnected) return;
     const latest = window.SKAuth.getState();
     if (latest.mode !== 'active' && latest.isAdmin !== true) return;
-    library.innerHTML = renderSKMaterials(files, latest.isAdmin === true);
+    library.innerHTML = renderSKMaterials(files, centralView(latest));
   } catch (_) {
     if (version !== materialsDrawVersion || !library.isConnected) return;
     library.innerHTML = '<section class="card"><h2>Biblioteka jest chwilowo niedostępna</h2>' +
@@ -530,7 +555,7 @@ async function uploadSKMaterials() {
   try {
     const files = await window.SKAuth.uploadInstructorMaterials(input.files);
     status.textContent = 'Opublikowano: ' + files.length + ' plik(i).';
-    go('materials', false);
+    if (current === 'materials' && input.isConnected) go('materials', false);
   } catch (error) {
     status.textContent = error && error.message ? error.message : 'Nie udało się opublikować dokumentów.';
   } finally {
@@ -679,7 +704,7 @@ function drawConnectedPortal() {
     return;
   }
   if (current === 'central') {
-    if (state.isAdmin !== true) {
+    if (!centralView(state)) {
       v.innerHTML = head('Centrala SKS', 'Dostęp ograniczony.') +
         '<section class="card"><h2>Brak uprawnień</h2><p>Widok jest przeznaczony dla administratora Centrali SKS.</p></section>';
       return;
@@ -702,8 +727,8 @@ function drawConnectedPortal() {
     const actions =
       homeLink('profile', '♙', 'Mój profil i ID', 'Kwalifikacje, legitymacja i licencja') +
       homeLink('courses', '▤', 'Moje szkolenia', 'Sprawdź zapisane szkolenia') +
-      homeLink('przybornik', '<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11h18M10 10v3h4v-3"/></svg>', 'Przybornik instruktora', active && !state.isAdmin && profile.instructor_id ? 'Kalendarz i statystyki szkoleń' : 'Zobacz podgląd funkcji') +
-      (state.isAdmin === true ? homeLink('central', '♜', 'Centrala SKS', 'Wszystkie konta i autoryzacje instruktorów') : '');
+      homeLink('przybornik', '<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11h18M10 10v3h4v-3"/></svg>', 'Przybornik instruktora', active && profile.instructor_id && (!state.isAdmin || dualPortal(state)) ? 'Kalendarz i statystyki szkoleń' : 'Zobacz podgląd funkcji') +
+      (centralView(state) ? homeLink('central', '♜', 'Centrala SKS', 'Wszystkie konta i autoryzacje instruktorów') : '');
     v.innerHTML = head('Pulpit instruktora', 'Twój punkt startowy w systemie STOP KRWOTOKOM.') +
       '<div class="sk-home-overview">' +
       '<section class="card sk-home-greeting"><div class="eyebrow">TWOJE KONTO</div>' +
@@ -784,14 +809,39 @@ function draw() {
   else drawGuest();
 }
 
+function focusPortalBar() {
+  const bar = document.querySelector('.topbar');
+  window.scrollTo({top:window.scrollY + bar.getBoundingClientRect().top, behavior:'instant'});
+}
+function canLeaveForView(name) {
+  if (!dualPortal(getAuthState()) || current === name ||
+      (name !== 'przybornik' && name !== 'central')) return true;
+  const draft = document.querySelector('#ex-create:not([hidden]) input[name="recipient"]:not([readonly])');
+  if (draft?.value.trim()) {
+    return window.confirm('Masz niewysłane zaproszenie. Zmienić widok i wyczyścić formularz?');
+  }
+  const editing = document.getElementById('sk-course-edit-form');
+  return !editing || ![...editing.elements].some(e => e.defaultValue != null && e.value !== e.defaultValue) ||
+    window.confirm('Masz niezapisane zmiany w szkoleniu. Zmienić widok i je odrzucić?');
+}
+
 function go(name, updateAddress = true) {
   if (!tabs.some(tab => tab[2] === name)) name = 'home';
+  if (!canLeaveForView(name)) {
+    if (!updateAddress) history.replaceState(history.state, '', '#panel/' + current);
+    return;
+  }
+  if (current === 'central' && name !== current) ++centralDrawVersion;
+  syncPortalView(name);
   current = name;
   nav();
   updatePortalChrome();
   document.getElementById('crumb').textContent = tabs.find(tab => tab[2] === name)?.[0] || 'Pulpit instruktora';
   draw();
-  window.scrollTo(0, 0);
+  if (dualPortal(getAuthState()) && (name === 'przybornik' || name === 'central') &&
+      window.matchMedia('(max-width:660px)').matches) {
+    focusPortalBar();
+  } else window.scrollTo(0, 0);
   // Re-verify the profile on navigation; the access event redraws it with fresh server data.
   if (name === 'profile' && window.SKAuth?.isConfigured()) {
     window.SKAuth.refresh().catch(() => {});
@@ -912,6 +962,12 @@ document.addEventListener('keydown', event => {
 document.getElementById('mainPublicNav')?.addEventListener('click', event => {
   if (event.target.closest('a[href^="#"]')) setPublicMenu(false);
 });
+document.getElementById('portal-status').addEventListener('click', event => {
+  const button = event.target.closest('button[data-view]');
+  if (!button || !dualPortal(getAuthState()) || button.dataset.view === current) return;
+  go(button.dataset.view);
+  document.querySelector('#portal-status [aria-pressed="true"]')?.focus({preventScroll:true});
+});
 window.addEventListener('hashchange', syncRouteFromAddress);
 window.addEventListener('sk:access', () => {
   if (document.body.classList.contains('guest-mode') && current==='przybornik') {
@@ -919,7 +975,11 @@ window.addEventListener('sk:access', () => {
   }
   if (!document.body.classList.contains('guest-mode')) {
     if (!isSignedIn(getAuthState())) closeModal();
+    const entering = !document.querySelector('#portal-status.sk-view-modes') && dualPortal(getAuthState());
+    syncPortalView(current);
     nav(); updatePortalChrome(); draw();
+    if (entering && (current === 'central' || current === 'przybornik') &&
+        window.matchMedia('(max-width:660px)').matches) focusPortalBar();
   }
 });
 function mountSessionNotice() {
@@ -984,8 +1044,8 @@ function skQrTestLink() {
 }
 function skViewKit(prefix) {
   const view=document.getElementById('view'),s=getAuthState();
-  if(s.mode!=='active'||s.isAdmin||!s.profile?.instructor_id){
-    const pilot=s.mode==='active' && s.isAdmin===true && !!s.profile?.instructor_id && s.canTestQr===true;
+  const pilot=s.mode==='active' && s.isAdmin===true && !!s.profile?.instructor_id && s.canTestQr===true;
+  if(!personalKit(s)){
     if(!view.querySelector('#sk-kit-preview') || view.querySelector('#sk-minikit') ||
        Boolean(view.querySelector('#sk-qr-test'))!==pilot){
       view.innerHTML=(pilot?skQrTestLink():'')+skDemoFrame(prefix);
@@ -997,11 +1057,14 @@ function skViewKit(prefix) {
   const root=document.createElement('section');
   root.id='sk-minikit';
   view.replaceChildren(root);
+  if(pilot)root.insertAdjacentHTML('beforebegin', skQrTestLink());
   let asked=0,mode='calendar',skin=0,rows=[],ready=false,error=false,limit=false,chosen='';
   const looks=['Classic SKS','Hard Core','Tactical','Pink'];
   const currentUser=()=>{
     const now=getAuthState();
-    return root.isConnected&&!now.isAdmin&&now.mode==='active'&&now.email===email&&now.profile?.instructor_id===who;
+    return root.isConnected && current==='przybornik' && personalKit(now) &&
+      now.email===email && now.profile?.instructor_id===who && now.isAdmin===s.isAdmin &&
+      now.canTestQr===s.canTestQr;
   };
   const datePL=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   let today=datePL(),statPeriod='month',metricKey='courses';
@@ -1111,6 +1174,7 @@ function skViewKit(prefix) {
     ready=false;error=false;rows=[];limit=false;drawLocal();
     try{
       const full=typeof window.SKAuth.listKitCourses==='function';
+      if(s.isAdmin && !full)throw Error();
       const data=full?await window.SKAuth.listKitCourses():await window.SKAuth.listMyCourses();
       if(!currentUser()||seq!==asked)return;
       if(!Array.isArray(data))throw Error();
