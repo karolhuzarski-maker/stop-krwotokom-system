@@ -962,6 +962,35 @@ document.addEventListener('keydown', event => {
 document.getElementById('mainPublicNav')?.addEventListener('click', event => {
   if (event.target.closest('a[href^="#"]')) setPublicMenu(false);
 });
+// Both public routes use the height of the collapsed header (including the mobile panel button).
+function initInstructorPaths() {
+  const visitor = document.getElementById('visitor');
+  const header = visitor?.querySelector('.sitebar');
+  const nav = document.getElementById('mainPublicNav');
+  const link = nav?.querySelector('a[href="#instruktor"]');
+  const section = document.getElementById('instruktor');
+  if (!header || !link || !section) return;
+
+  let headerHeight = 0;
+  function highlight() {
+    const rect = section.getBoundingClientRect();
+    const edge = headerHeight + 40;
+    const active = rect.top <= edge && rect.bottom > edge;
+    if (active && !link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'location');
+    if (!active && link.hasAttribute('aria-current')) link.removeAttribute('aria-current');
+  }
+  function sizeHeader() {
+    if (nav.classList.contains('open') || !header.offsetHeight) return;
+    headerHeight = header.offsetHeight;
+    visitor.style.setProperty('--sk-path-header', headerHeight + 'px');
+    highlight();
+  }
+  sizeHeader();
+  if ('ResizeObserver' in window) new ResizeObserver(sizeHeader).observe(header);
+  else window.addEventListener('resize', sizeHeader);
+  window.addEventListener('scroll', highlight, {passive: true});
+}
+initInstructorPaths();
 document.getElementById('portal-status').addEventListener('click', event => {
   const button = event.target.closest('button[data-view]');
   if (!button || !dualPortal(getAuthState()) || button.dataset.view === current) return;
