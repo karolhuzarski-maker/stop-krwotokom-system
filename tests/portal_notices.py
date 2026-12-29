@@ -102,6 +102,38 @@ class PortalNotices(unittest.TestCase):
                     page = self.visit(view, width)
                     self.assert_clean(page, bool(view))
 
+    def test_instructor_paths(self):
+        # Exercise both links without contacting the public site or Stripe.
+        online = "https://stopkrwotokom-system.pl/online/"
+        for width, height in ((390, 844), (1366, 768)):
+            with self.subTest(width=width):
+                page = self.visit("", width)
+                page.set_viewport_size({"width": width, "height": height})
+                page.emulate_media(reduced_motion="reduce")
+                page.context.route(online, lambda route: route.fulfill(
+                    path=ROOT / "online" / "index.html", content_type="text/html; charset=utf-8"))
+                page.locator("#start .hero-secondary").click()
+                paths = page.locator("#instruktor .sks-paths a")
+                self.assertEqual(paths.count(), 2)
+                for link in paths.all():
+                    self.assertTrue(link.evaluate("""a => {
+                        const r = a.getBoundingClientRect();
+                        return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+                          r.top >= document.querySelector('.sitebar').getBoundingClientRect().bottom;
+                    }"""))
+                paths.filter(has_text="Kurs stacjonarny").click()
+                page.wait_for_url(ORIGIN + "/#terminy")
+                self.assertTrue(page.locator("#terminy h2").evaluate(
+                    "h => h.getBoundingClientRect().top >= 0 && h.getBoundingClientRect().bottom <= innerHeight"))
+                page.locator("#start .hero-secondary").click()
+                with page.context.expect_page(timeout=6000) as opened:
+                    paths.filter(has_text="Uproszczona ścieżka online").click()
+                choice = opened.value
+                choice.wait_for_url(online, timeout=6000)
+                choice.locator("#wybor .plan.three").wait_for(timeout=6000)
+                self.assertEqual(choice.locator("#wybor a[href^='https://buy.stripe.com/']").count(), 2)
+                choice.close()
+
     def test_detects_new_strips_and_allows_ordinary_edits(self):
         for view, header in (("", ".sitebar"), ("home", ".topbar"), ("central", ".topbar")):
             with self.subTest(view=view or "public"):
