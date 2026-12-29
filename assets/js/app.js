@@ -9,6 +9,8 @@ const tabs = [
   ['Przybornik', '<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11h18M10 10v3h4v-3"/></svg>', 'przybornik'],
   ['Materiały', '▥', 'materials'],
   ['Mój profil i ID', '♙', 'profile'],
+  ['Moja wizytówka', '◎', 'wizytowka'],
+  ['Wizytówki', '◎', 'katalog'],
   ['Weryfikacja certyfikatu', '◇', 'verify'],
   ['Centrala SKS', '♜', 'central']
 ];
@@ -42,14 +44,14 @@ const personalKit = s => s.mode === 'active' && !!s.profile?.instructor_id &&
 
 function syncPortalView(tab) {
   // Deep links and Back/Forward must use the same view as the buttons.
-  if ((tab === 'central' || tab === 'przybornik') && dualPortal(getAuthState())) {
-    window.SKAuth.setInstructorView(tab === 'przybornik');
+  if ((tab === 'central' || tab === 'przybornik' || tab === 'wizytowka') && dualPortal(getAuthState())) {
+    window.SKAuth.setInstructorView(tab === 'przybornik' || tab === 'wizytowka');
   }
 }
 
 function nav() {
   const state = getAuthState();
-  document.getElementById('nav').innerHTML = tabs.filter(tab => ['home','courses','addCourse','przybornik','materials','profile'].includes(tab[2])).map(tab => {
+  document.getElementById('nav').innerHTML = tabs.filter(tab => ['home','courses','addCourse','przybornik','materials','profile','wizytowka'].includes(tab[2])).map(tab => {
     const locked = tab[2] !== 'przybornik' && !isSignedIn(state);
     return '<button type="button" class="nav-item ' + (current === tab[2] ? 'active ' : '') +
       (locked ? 'nav-guest' : '') + '" onclick="go(\'' + tab[2] + '\')">' +
@@ -222,6 +224,7 @@ async function drawCentral(state, feedback) {
     const instructors = desk ? desk.profiles : await window.SKAuth.listCentralInstructors();
     if (version !== centralDrawVersion || current !== 'central' || !centralView(getAuthState())) return;
     v.innerHTML = head('Centrala SKS', 'Zarządzanie ogólnopolskim systemem instruktorów.') +
+      '<div style="margin-bottom:16px"><button type="button" class="button secondary" onclick="go(\'katalog\')">Wizytówki</button></div>' +
       renderCentralInstructors(instructors, !!desk);
     if (window.SKSPilot7) {
       Promise.resolve().then(() => window.SKSPilot7.mount(v.querySelector('#sk-diag7'), version)).catch(() => {});
@@ -687,6 +690,21 @@ function drawConnectedPortal() {
       '<div class="notice">Nie można obecnie potwierdzić uprawnień. Spróbuj ponownie później.</div>');
     return;
   }
+  if (current === 'wizytowka' || current === 'katalog') {
+    const adminView = current === 'katalog';
+    if (adminView && !centralView(state)) { v.innerHTML = head('Brak uprawnień', 'Dostęp wyłącznie dla Centrali SKS.'); return; }
+    const key = [current,state.profile?.instructor_id,state.mode,state.isAdmin,state.instructorView].join('/');
+    if (v.querySelector('#sk-directory')?.dataset.mount === key) return;
+    v.innerHTML = (adminView ? '<p><button class="button secondary" onclick="go(\'central\')">Centrala SKS</button></p>' : '') + '<div id="sk-directory"></div>';
+    const slot = v.querySelector('#sk-directory');
+    slot.dataset.mount = key;
+    if (!window.SKSDirectory || !window.SKSFields || !window.SKAuth?.directory) {
+      slot.textContent = 'Moduł wizytówek jest niedostępny. Odśwież stronę i spróbuj ponownie.';
+      return;
+    }
+    window.SKSDirectory.mount(slot, adminView ? 'admin' : 'editor');
+    return;
+  }
   if (current === 'verify') return drawGuest();
   if (current === 'materials') {
     drawMaterials(state);
@@ -726,6 +744,7 @@ function drawConnectedPortal() {
       '<span class="sk-home-link-arrow" aria-hidden="true">›</span></button>';
     const actions =
       homeLink('profile', '♙', 'Mój profil i ID', 'Kwalifikacje, legitymacja i licencja') +
+      homeLink('wizytowka', '◎', 'Moja wizytówka', 'Profil w wyszukiwarce STOP KRWOTOKOM SYSTEM') +
       homeLink('courses', '▤', 'Moje szkolenia', 'Sprawdź zapisane szkolenia') +
       homeLink('przybornik', '<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11h18M10 10v3h4v-3"/></svg>', 'Przybornik instruktora', active && profile.instructor_id && (!state.isAdmin || dualPortal(state)) ? 'Kalendarz i statystyki szkoleń' : 'Zobacz podgląd funkcji') +
       (centralView(state) ? homeLink('central', '♜', 'Centrala SKS', 'Wszystkie konta i autoryzacje instruktorów') : '');
@@ -813,9 +832,17 @@ function focusPortalBar() {
   const bar = document.querySelector('.topbar');
   window.scrollTo({top:window.scrollY + bar.getBoundingClientRect().top, behavior:'instant'});
 }
+function directoryDirty() {
+  return current === 'wizytowka' && !!document.querySelector('#sk-directory [data-changed="yes"]');
+}
+window.addEventListener('beforeunload',event=>{
+  if (directoryDirty()) { event.preventDefault(); event.returnValue = ''; }
+});
 function canLeaveForView(name) {
+  if (current !== name && directoryDirty() &&
+      !window.confirm('Masz niezapisane zmiany w wizytówce. Opuścić edytor i odrzucić zmiany?')) return false;
   if (!dualPortal(getAuthState()) || current === name ||
-      (name !== 'przybornik' && name !== 'central')) return true;
+      (name !== 'przybornik' && name !== 'central' && name !== 'wizytowka' && name !== 'katalog')) return true;
   const draft = document.querySelector('#ex-create:not([hidden]) input[name="recipient"]:not([readonly])');
   if (draft?.value.trim()) {
     return window.confirm('Masz niewysłane zaproszenie. Zmienić widok i wyczyścić formularz?');
@@ -910,7 +937,7 @@ function scrollPublic(id) {
 function setPortalMode(panel) {
   document.getElementById('visitor').style.removeProperty('display');
   document.querySelector('.shell').style.removeProperty('display');
-  if (!panel && current === 'przybornik') document.getElementById('view').replaceChildren();
+  if (!panel && ['przybornik','katalog','wizytowka'].includes(current)) document.getElementById('view').replaceChildren();
   document.body.classList.toggle('guest-mode', !panel);
   setPublicMenu(false);
 }
@@ -929,6 +956,7 @@ function demoEntry() {
   if (dialog && !dialog.open) dialog.showModal();
 }
 function backPublic() {
+  if (directoryDirty() && !canLeaveForView('public')) return;
   closeModal();
   setPortalMode(false);
   if (location.hash !== '#start') location.hash = '#start';
@@ -942,6 +970,10 @@ function syncRouteFromAddress() {
     const tab = tabs.some(entry => entry[2] === requested) ? requested : 'home';
     if (document.body.classList.contains('guest-mode') || current !== tab) showPanel(tab, false);
   } else if (!document.body.classList.contains('guest-mode')) {
+    if (directoryDirty() && !canLeaveForView('public')) {
+      history.replaceState(history.state,'','#panel/' + current);
+      return;
+    }
     closeModal();
     setPortalMode(false);
   }

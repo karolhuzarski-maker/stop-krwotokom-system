@@ -680,6 +680,25 @@
     if (error || typeof data !== 'boolean') throw new Error('Nie udało się ponowić wysyłki.');
     return data;
   }
+  async function directory(op, p) {
+    const owner = activeUserId, revision = viewRevision;
+    const adminOp = ['admin','inspect','moderate'].includes(op);
+    const allowed = () => owner && owner === activeUserId && revision === viewRevision &&
+      (adminOp ? centralAccess() : (!dualAccess() || inInstructorView()));
+    if (!allowed()) throw Error('auth');
+    const api = await requireClient();
+    const session = (await api.auth.getSession()).data.session;
+    if (!session || session.user.id !== owner || !allowed()) throw Error('auth');
+    const response = await env.fetch(config.supabaseUrl + '/functions/v1/sks-katalog', {
+      method:'POST', cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer',
+      signal:AbortSignal.timeout(14000),
+      headers:{'Content-Type':'application/json', apikey:config.publishableKey, Authorization:'Bearer ' + session.access_token},
+      body:JSON.stringify({op,p})
+    });
+    const result = await response.json();
+    if (!allowed()) throw Error('auth');
+    return result;
+  }
   async function setPassword(password) {
     if (typeof password !== 'string' || Array.from(password).length < 15) throw new Error('Hasło musi mieć co najmniej 15 znaków.');
     const api = await requireClient();
@@ -709,7 +728,7 @@
   return Object.freeze({
     isConfigured: () => configured, needsCaptcha: () => Boolean(config.turnstileSiteKey),
     getState: snapshot, setInstructorView, getSessionTiming, extendSession, init, refresh, signIn, signOut,
-    setPassword, resetPassword, mountCaptcha, listCentralInstructors,
+    directory, setPassword, resetPassword, mountCaptcha, listCentralInstructors,
     listInstructorMaterials, getInstructorMaterialUrl, uploadInstructorMaterials,
     addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listKitCourses, listMyCourses, listCentralCourses,
     instructorDesk, correctInstructor, setInstructorReview, instructorActivation, reviewExamProof,
