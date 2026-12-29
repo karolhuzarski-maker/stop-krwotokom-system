@@ -8,3 +8,7 @@ verify_jwt = false
 [functions.sks-dokumenty]
 # An exam invitation and its emailed code are checked before the restricted post-exam RPC.
 verify_jwt = false
+
+# Public search. The handler validates every private session through Auth and the database.
+[functions.sks-katalog]
+verify_jwt = false

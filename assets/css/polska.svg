@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 290" fill="none">
+<defs>
+ <pattern id="a" width="5.6" height="5.6" patternUnits="userSpaceOnUse"><circle cx="2.8" cy="2.8" r="1.25" fill="#fff" opacity=".55"/></pattern>
+ <g id="pin"><ellipse cy="1" rx="8" ry="3" fill="#470b10" opacity=".35"/><path d="M0 0Q-16-18-16-28A16 16 0 1 1 16-28Q16-18 0 0Z" fill="#fff"/><circle cy="-28" r="6" fill="#952b31"/></g>
+ <path id="land" d="M222 63l29-5 25-11 21-4 9-9 37-6 10 5-5 1-3 8 11 5 17-3 5-4 4 4 71 3 8-7 12 4 5 11 4 3 15 36-2 12-10 5 4 6 12 11-2 12 10 22-4 7 11 18-10 4-6-2-29 31-4 14 2 9-20-10-9 1-10-6-19 6-7-6-6 5-9-5-7 10-10 2-1-9-15-9-4-8-10 2-6-14-17-2-8-5-7 8-13-11 3-7-18-9-6-9-19 1-12-9-4-19-9-9 5-10-9-17 4-8-5-4 8-13-3-15-10-2Z"/>
+ <path id="curve" d="M-25 225C96 290 130 47 264 113S380 287 535 128Q600 60 704 95"/>
+</defs>
+<g stroke="#fff" opacity=".11"><use xlink:href="#curve" transform="translate(0 -90)"/><use xlink:href="#curve" transform="translate(3 -81)"/><use xlink:href="#curve" transform="translate(6 -72)"/><use xlink:href="#curve" transform="translate(9 -63)"/><use xlink:href="#curve" transform="translate(12 -54)"/><use xlink:href="#curve" transform="translate(15 -45)"/><use xlink:href="#curve" transform="translate(18 -36)"/><use xlink:href="#curve" transform="translate(21 -27)"/><use xlink:href="#curve" transform="translate(24 -18)"/><use xlink:href="#curve" transform="translate(27 -9)"/><use xlink:href="#curve" transform="translate(30 0)"/><use xlink:href="#curve" transform="translate(33 9)"/><use xlink:href="#curve" transform="translate(36 18)"/><use xlink:href="#curve" transform="translate(39 27)"/><use xlink:href="#curve" transform="translate(42 36)"/><use xlink:href="#curve" transform="translate(45 45)"/><use xlink:href="#curve" transform="translate(48 54)"/><use xlink:href="#curve" transform="translate(51 63)"/></g>
+<use xlink:href="#land" fill="url(#a)" stroke="#fff" stroke-opacity=".42" stroke-width="1.1"/>
+<path d="M271 129Q297 64 342 67T426 123Q393 133 392 199Q323 114 271 129Z" stroke="white" opacity=".58" stroke-dasharray="4 5"/>
+<use xlink:href="#pin" transform="translate(271 129) scale(.66)"/><use xlink:href="#pin" transform="translate(342 67) scale(.52)"/>
+<use xlink:href="#pin" transform="translate(426 123) scale(1.07)"/><use xlink:href="#pin" transform="translate(392 199) scale(.85)"/>
+</svg>
