@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cAPSgHgRIgSu/D7lPGEpkf0JY+3JHYzc+eSY1vSffNI='; style-src 'unsafe-inline'; connect-src https://ovujnymvsjptpexnwyao.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow"><title>Ocena szkolenia | STOP KRWOTOKOM SYSTEM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,Arial,sans-serif;background:#f3f5f7;color:#17232b;display:grid;min-height:100dvh;place-items:center}
+#participant{border:1px solid #e1e6e9;border-radius:20px;width:min(460px,100%);background:#fff;margin:16px auto;overflow:hidden}
+@media(max-width:500px){body{display:block;background:white}#participant{border:0;border-radius:0;margin:0 auto}}
+.vform{padding:24px 23px;font:15px/1.45 Inter,system-ui,Arial,sans-serif;color:#14262f;overflow-wrap:anywhere}
+.vform p,.vform h1{margin:0}
+.vbrand,.vkey{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#546774}
+.vbrand strong{font-size:21px;letter-spacing:-.05em;color:#b11d33}
+.vbrand span{font-size:11px;font-weight:600;background:#eff3f5;border-radius:5px;padding:5px 9px}
+.vform h1{font-size:26px;letter-spacing:-.04em;margin:19px 0 9px;line-height:1.16}
+.vtitle{font-weight:600;font-size:14px}.vtitle span{display:block;color:#546774;font-size:13px;font-weight:400;margin-top:3px}
+.vkey{margin:21px 0 0;padding-top:15px;border-top:1px solid #e1e6e9}
+.vform fieldset{margin:18px 0 0;padding:0;border:0;min-width:0}
+.vform legend{padding:0;font-size:14px;font-weight:650;line-height:1.4}
+.vscale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:9px}
+.vscale label{position:relative;cursor:pointer}
+.vscale input{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.vscale span{display:grid;place-items:center;min-height:47px;font-size:16px;border:1px solid #cfd9dd;border-radius:9px}
+.vscale input:checked+span{background:#b01c31;color:white;font-weight:700;border-color:#b01c31}
+.vscale input:focus-visible+span{outline:2px solid #164ca6;outline-offset:3px}
+.vsend{cursor:pointer;background:#b01c31;border:0;min-height:49px;display:block;width:100%;color:white;font-size:15px;border-radius:9px;font-weight:650;margin-top:24px}
+.vsend:disabled{opacity:.6}
+.vform .vfoot{color:#5d6e7a;font-size:12px;line-height:1.5;margin:15px 0 0}
+.vmsg:not(:empty){font-size:14px;background:#fff0f2;color:#99122a;padding:10px;margin-top:10px}
+.vcheck{width:63px;height:63px;display:grid;place-items:center;margin:26px auto 15px;border-radius:50%;background:#dbf4eb;color:#086655}
+.vcheck.missing{background:#fff1f1;color:#ad1f34}
+.vdone{text-align:center;padding-bottom:38px}.vdone p{color:#526774;font-size:14px;margin:12px auto 0;max-width:330px}
+@media(max-width:375px){.vform{padding:17px 15px}.vform h1{font-size:23px;margin-top:12px}.vform fieldset{margin-top:14px}.vkey{margin-top:16px}.vsend{margin-top:20px}}
+.surveyLogo{display:block;width:auto;max-width:145px;height:auto;max-height:60px;object-fit:contain}
+.vbrand .surveyLogo{max-width:48%}
+.vbrand{gap:10px}
+.vform .vtitle{font-weight:500;color:#536572}
+.vform legend{overflow-wrap:anywhere;max-width:100%}
+.vnumber{color:#b11d33;margin-right:8px;font-size:12px;font-weight:700}
+.vform .vintro{font-size:13px;color:#465c69;margin-top:16px}
+.vopen{margin-top:21px;padding-top:18px;border-top:1px solid #dfe5e9}
+.vopen label{font-size:14px;font-weight:650}
+.vopen small{font-size:12px;display:block;color:#546774;margin-top:5px}
+.vopen textarea{box-sizing:border-box;font:inherit;font-size:15px;display:block;width:100%;padding:11px 12px;border:1px solid #cfd9dd;border-radius:9px;resize:vertical;margin-top:9px;min-height:96px}
+.vcounter{text-align:right}
+
+.vform{font-size:16px}.vform .vintro,.vform .vkey,.vform .vopen label,.vform .vtitle span{font-size:14px}.vopen textarea{font-size:16px}
+.vform .vbrand span{letter-spacing:.045em;font-size:12px}.vscale label:has(input:focus-visible){outline:2px solid #932242}
+.vmsg{font-size:14px}.vfoot{font-size:13px}.vsend{min-height:48px}.vscale span{min-height:44px}
+.vform .vsignal:not(:empty){font-size:14px;line-height:1.45;margin:12px 0 0;padding:12px 14px;color:#624112;background:#fff5da;border-radius:10px}
+#check-receipt{box-sizing:border-box;font:650 16px/1.35 system-ui;color:#99122a;border:1.5px solid currentColor;background:#fff;border-radius:12px;min-height:48px;padding:10px 12px;width:100%;margin-top:10px;cursor:pointer}
+#check-receipt:disabled{opacity:.62}
+#check-receipt:focus-visible,.vsend:focus-visible{outline:3px solid #28485f;outline-offset:3px}
+#retry{width:calc(100% - 32px);margin:0 16px 16px}
+
+#participant{width:min(540px,100%);box-shadow:0 12px 52px #182f4212;overflow:clip}
+body{background:#f2f4f6}.vform{padding:27px clamp(16px,5.7vw,32px) 25px}
+.vbrand strong{font:900 24px/1 system-ui;letter-spacing:-.075em}.vbrand strong:before{content:'';display:inline-block;width:4px;height:.8em;margin-right:6px;border-radius:4px;background:currentColor;vertical-align:-1px}
+.vform .vbrand span{color:#8f1832;background:#fcf0f3;padding:6px 9px;border-radius:7px;letter-spacing:.015em;font-size:12px}
+.vform h1{font-size:clamp(23px,6.1vw,28px);line-height:1.16;text-wrap:balance;font-weight:780;color:#122535}
+.vform .vtitle span{margin-top:5px;font-weight:600;color:#233b4c}
+.vform .vintro{font-size:14px;line-height:1.55}
+.vform .vprogress{display:flex;align-items:center;gap:14px;margin-top:18px;background:#fff;padding:6px 0}
+.vprogress label{font-size:13px;font-weight:700;color:#405768;white-space:nowrap;line-height:1.35}
+.vprogress progress{height:6px;width:100%;min-width:0;border:none;border-radius:8px;overflow:hidden;background:#e6ebf0;accent-color:#b01c31;appearance:none}
+.vprogress progress::-webkit-progress-bar{background:#e6ebf0}
+.vprogress progress::-webkit-progress-value{background:#b01c31;border-radius:8px}
+.vprogress progress::-moz-progress-bar{background:#b01c31;border-radius:8px}
+.vform .vkey{margin-top:7px;border:0;padding:0 1px;color:#405768;font-size:13px}
+.vform fieldset{margin-top:22px;border-bottom:1px solid #e8edf0;padding-bottom:20px}
+.vform legend{font-size:15px;line-height:1.35;color:#142c3d}
+.vform .vnumber{font-variant-numeric:tabular-nums;color:#a41b37;font-weight:800;font-size:13px}
+.vform .vscale{margin-top:11px;gap:clamp(6px,2.2vw,10px)}
+.vform .vscale span{min-height:48px;font-weight:650;font-size:17px;border-radius:11px;transition:background .12s}
+.vopen{margin-top:2px;border-top:0}.vform .vopen label{font-size:15px}
+.vsend{border-radius:11px;font-size:16px;min-height:52px;font-weight:680;letter-spacing:.01em}
+.vfoot{text-wrap:pretty}.vform .vfoot{font-size:13px;line-height:1.5}
+@media(max-width:540px){body{background:#fff;display:block}#participant{margin:0;border:none;box-shadow:none;border-radius:0}.vform{padding-top:20px}}
+@media(max-width:350px){.vform{padding-inline:13px}.vform .vkey{font-size:12px}.vform .vbrand span{font-size:11px}.vform .vscale span{min-height:45px}}
+@media(prefers-reduced-motion:reduce){.vform .vscale span{transition:none}}
+</style></head>
+<body><main id="participant" aria-live="polite"><div class="vform"><p>Otwieranie ankiety…</p><noscript>Włącz JavaScript w przeglądarce i zeskanuj ponownie kod od instruktora.</noscript></div></main>
+<script>(()=>{'use strict';
+// Wspólny formularz uczestnika. Bez nawigacji panelu i bez widoku wyników.
+function randomId(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+}
+function safe(s){
+  return String(s??'').replace(/[<>"'&]/g,a=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[a]));
+}
+function shortDay(day){
+  return new Date(day+'T12:00:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+}
+function surveyLogo(logo,extra=''){
+  return logo&&typeof logo.data==='string'&&/^[A-Za-z0-9+/]+={0,2}$/.test(logo.data)
+   ?'<img class="surveyLogo '+extra+'" alt="Logo organizatora" src="data:image/jpeg;base64,'+logo.data+'">':'';
+}
+function ratingForm(c,names,demo){
+  return `<div class="vform">
+    <div class="vbrand">${surveyLogo(c.logo)||'<strong>SKS</strong>'}<span>${demo?'Próba na tym urządzeniu':'Ocena zajęć'}</span></div>
+    <h1 id="popTitle">${safe(c.title)}</h1>
+    <div class="vtitle">Ocena szkolenia<span>${c.city?safe(c.city)+' · ':''}${shortDay(c.date)}${c.start&&/^\d{2}:\d{2}/.test(c.start)?' · '+safe(c.start):''}${c.end?'–'+safe(c.end):''}</span></div>
+    ${c.intro?'<p class="vintro">'+safe(c.intro)+'</p>':''}
+    <form id="rate"  autocomplete="off">
+    <div class="vprogress"><label for="answered" id="progressLabel">Oceny 0 z ${names.length}</label><progress id="answered" value="0" max="${names.length}"></progress></div>
+    <div class="vkey"><span>1 · Bardzo nisko</span><span>5 · Bardzo wysoko</span></div>
+    ${names.map((q,i)=>`<fieldset><legend><span class="vnumber">${String(i+1).padStart(2,'0')}</span>${safe(q)}</legend><div class="vscale">${[1,2,3,4,5].map(x=>`<label><input required name="q${i}" type="radio" value="${x}"><span>${x}</span></label>`).join('')}</div></fieldset>`).join('')}
+    ${c.openQuestion?`<div class="vopen"><label for="suggestion"><span class="vnumber">${String(names.length+1).padStart(2,'0')}</span>${safe(c.openQuestion)}</label>
+      <small id="commentHelp">Opcjonalnie. Nie wpisuj nazwisk ani danych kontaktowych.</small>
+      <textarea name="suggestion" id="suggestion" aria-describedby="commentHelp" maxlength="500" rows="4" placeholder="Twoja sugestia…"></textarea>
+      <small class="vcounter">0 / 500</small></div>`:''}
+    <div class="vmsg" role="alert"></div>
+    <button class="vsend" type="submit">${demo?'Zapisz ocenę testową':'Wyślij ocenę'}</button>
+    <p class="vfoot">Udział dobrowolny. Bez imienia i e-maila. ${demo?'Ocena trafi do lokalnego demo.':'Nie wpisuj żadnych danych osobowych.'} Instruktor zobaczy wyniki${c.openQuestion?' i treść sugestii':''} po zamknięciu przy co najmniej 5 odpowiedziach. W przypadku kursu SKS prowadzący może udostępnić Centrali tylko liczbę odpowiedzi i średnią ocen.</p>
+    </form>
+  </div>`;
+}
+function endScreen(message,accepted=true){
+  return `<div class="vform vdone">
+    <div class="vbrand"><strong>SKS</strong><span>Ocena zajęć</span></div>
+    <div class="vcheck ${accepted?'':'missing'}"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${accepted?'M4 13l5 5L20 6':'M12 5v10M12 19h.1'}"/></svg></div>
+    <h1 id="popTitle">${accepted?'Dziękujemy za ocenę':'Ocena niedostępna'}</h1>
+    <p>${safe(message)}</p>
+  </div>`;
+}
+document.addEventListener('change',e=>{
+  if(!e.target.matches('#rate input[type="radio"]'))return;
+  const form=e.target.form,p=form.querySelector('#answered'),n=form.querySelectorAll('input[type="radio"]:checked').length;
+  p.value=n;form.querySelector('#progressLabel').textContent='Oceny '+n+' z '+p.max;
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='suggestion')e.target.parentElement.querySelector('.vcounter').textContent=e.target.value.length+' / 500';
+});
+function bindRating(el,send,done){
+  const form=el.querySelector('#rate');
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();e.stopPropagation();
+    const submit=form.querySelector('button');
+    if(submit.disabled)return;
+    const fd=new FormData(form),msg=form.querySelector('.vmsg');
+    const scores=Array.from(form.querySelectorAll('fieldset'),(_,n)=>Number(fd.get('q'+n)));
+    if(!scores.length||scores.length>10||scores.some(n=>!Number.isInteger(n)||n<1||n>5)){msg.textContent='Wybierz po jednej ocenie w każdym wierszu.';return;}
+    submit.disabled=true;
+    try{await send(scores,fd.get("suggestion")||"");done();}
+    catch(error){msg.textContent=error.message;submit.disabled=false;}
+  });
+}
+
+const host=document.getElementById('participant');
+const fkey='sks-qr-grupa-v1', activeUntil=fkey+'-do';
+const lifetime=86400000, prefix='sks-qr-odp-', validId=v=>/^[a-f0-9]{32}$/.test(v);
+let current=location.hash.slice(1);
+// Dotyczy tylko tej pozycji historii. Ponowny skan ma zawsze pierwszeństwo.
+const historyReceipt=current?'':history.state?.sks33Receipt;
+const safeSlot=value=>typeof value==='string'&&/^sks-qr-odp-v2-[0-9a-f]{64}$/.test(value);
+if(current){
+  try{
+    sessionStorage.setItem(fkey,current);
+    sessionStorage.setItem(activeUntil,String(Date.now()+lifetime));
+    history.replaceState(null,'',location.pathname);
+  }catch{}
+}else if(!safeSlot(historyReceipt)){
+  try{
+    const end=Number(sessionStorage.getItem(activeUntil)||0);
+    if(!end||end>Date.now())current=sessionStorage.getItem(fkey)||'';
+    else{sessionStorage.removeItem(fkey);sessionStorage.removeItem(activeUntil)}
+  }catch{}
+}
+const unavailable='Nie udało się potwierdzić zapisu. Zostaw tę kartę otwartą. Gdy wróci zasięg, sprawdź zapis.';
+let connection=null;
+window.addEventListener('offline',()=>connection?.(false));
+window.addEventListener('online',()=>connection?.(true));
+async function post(kind,packet={}){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+ let response,data;
+ try{
+  response=await fetch('https://ovujnymvsjptpexnwyao.supabase.co/rest/v1/rpc/sks_qr_survey',{method:'POST',
+    headers:{'Content-Type':'application/json','apikey':'sb_publishable_OZsA6Nx2wl2CF1oOrQIYZQ_D_8fesUI'},cache:'no-store',credentials:'omit',
+    body:JSON.stringify({code:current,packet}),signal:controller.signal});
+  data=await response.json();
+ }catch{
+  throw Error(kind==='info'?'Nie udało się pobrać ankiety. Sprawdź połączenie i spróbuj ponownie.':unavailable);
+ }finally{clearTimeout(timeout)}
+ if(!response.ok){
+  if(response.status===429)throw Error('Zaczekaj minutę i spróbuj ponownie.');
+  if(data?.code==='P0001'&&typeof data.message==='string')throw Error(data.message);
+  throw Error(kind==='info'?'Nie udało się pobrać ankiety. Spróbuj ponownie.':unavailable);
+ }
+ if(kind==='vote'&&data?.ok!==true)throw Error(unavailable);
+ if(kind==='info'&&(!Array.isArray(data?.questions)||!data.questions.length||data.questions.length>10||!data.alias))throw Error('Nie udało się pobrać całej ankiety. Spróbuj ponownie.');
+ if(kind==='lookup'&&(typeof data?.ok!=='boolean'||data.duplicate!==data.ok))throw Error(unavailable);
+ return data;
+}
+// Skrót rozróżnia kursy bez zachowania w localStorage adresu ani klucza grupy.
+async function receiptSlot(){
+ try{
+  const sum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(current));
+  return prefix+'v2-'+Array.from(new Uint8Array(sum),v=>v.toString(16).padStart(2,'0')).join('');
+ }catch{return ''}
+}
+function stored(place){
+ if(!place)return;
+ for(const store of ['localStorage','sessionStorage']){
+  try{
+   const storage=window[store];
+   const [until,id,status]=(storage.getItem(place)||'').split('|');
+   if(Number(until)>Date.now()&&validId(id)&&['pending','sending','ok'].includes(status))return {id,status};
+  }catch{}
+ }
+}
+function retain(place,id,status){
+ if(!place)return;
+ for(const store of ['localStorage','sessionStorage']){
+  try{
+   const storage=window[store],data=(Date.now()+lifetime)+'|'+id+'|'+status;
+   storage.setItem(place,data);
+   if(storage.getItem(place)===data)return;
+  }catch{}
+ }
+}
+function cleanReceipts(){
+ for(const store of ['localStorage','sessionStorage']){
+  try{
+   const storage=window[store];
+   for(let j=storage.length-1;j>=0;j--){
+    const k=storage.key(j);
+    if(k?.startsWith(prefix)&&!(Number(storage.getItem(k)?.split('|')[0])>Date.now()))storage.removeItem(k);
+   }
+  }catch{}
+ }
+}
+function showReceipt(recovered){
+ host.innerHTML=endScreen(recovered?'Ta ocena została już zapisana. Nie musisz wysyłać jej ponownie. Możesz zamknąć kartę.':'Ocena została zapisana. Możesz zamknąć kartę.');
+}
+function confirmed(place,id,recovered){
+ connection=null;
+ retain(place,id,'ok');
+ // Nie przechowuj kodu grupy, odpowiedzi ani ich treści w historii strony.
+ try{
+  if(safeSlot(place))history.replaceState({sks33Receipt:place},'',location.pathname);
+ }catch{}
+ try{
+  if(sessionStorage.getItem(fkey)===current){sessionStorage.removeItem(fkey);sessionStorage.removeItem(activeUntil)}
+ }catch{}
+ showReceipt(recovered);
+}
+// Nie odkładamy odpowiedzi w pamięci trwałej ani w kolejce. Po powrocie
+// sieci wolno pobrać jedynie status wcześniejszego żądania.
+function bindPhone(place,request){
+ const form=host.querySelector('#rate'),submit=form.querySelector('button[type=submit]');
+ const message=form.querySelector('.vmsg');
+ const banner=document.createElement('p'),check=document.createElement('button');
+ banner.className='vsignal';banner.setAttribute('role','status');
+ message.before(banner);
+ check.type='button';check.id='check-receipt';check.hidden=true;
+ check.textContent='Sprawdź zapis';submit.after(check);
+ let duplicate=false,uncertain=false,offline=navigator.onLine===false,busy=false,resume=false;
+ const notice=()=>{
+   banner.textContent=offline?'Brak połączenia. Nie zamykaj ani nie odświeżaj tej karty. Twoje odpowiedzi są w formularzu.':'';
+ };
+ const lookup=async()=>{
+   if(busy||!uncertain||submit.disabled||!form.isConnected)return;
+   busy=true;check.disabled=submit.disabled=true;
+   message.textContent='Sprawdzam, czy ocena dotarła…';
+   try{
+     const receipt=await post('lookup',{request,lookup:true});
+     offline=false;notice();
+     if(receipt.ok)return confirmed(place,request,true);
+     uncertain=false;check.hidden=true;
+     message.textContent='Brak potwierdzenia w systemie. Sprawdź swoje odpowiedzi i kliknij „Wyślij ocenę”.';
+   }catch(e){message.textContent=e.message}
+   finally{busy=false;check.disabled=submit.disabled=false}
+ };
+ check.addEventListener('click',lookup);
+ connection=online=>{
+   const wasOffline=offline;
+   offline=!online;notice();
+   if(!online)return;
+   if(submit.disabled){if(!busy)resume=true;return}
+   if(uncertain)return lookup();
+   if(wasOffline)banner.textContent='Połączenie wróciło. Aby wysłać odpowiedzi, kliknij „Wyślij ocenę”.';
+ };
+ notice();
+ bindRating(host,async(scores,comment)=>{
+   if(stored(place)?.status==='ok'){duplicate=true;return}
+   check.hidden=true;message.textContent='';resume=false;
+   if(!offline)banner.textContent='';
+   retain(place,request,'sending');
+   try{
+     const data=await post('vote',{scores,request,...(comment?{comment}:{})});
+     duplicate=data.duplicate===true;
+   }catch(e){
+     uncertain=uncertain||e.message===unavailable;
+     check.hidden=!uncertain;
+     if(uncertain&&resume&&!offline)setTimeout(lookup,0);
+     throw e;
+   }
+ },()=>confirmed(place,request,duplicate));
+}
+async function boot(){
+ connection=null;
+ if(!current&&safeSlot(historyReceipt)&&stored(historyReceipt)?.status==='ok'){
+  showReceipt(true);
+  return;
+ }
+ if(!/^[A-Za-z0-9_-]{32}$/.test(current)){
+  host.innerHTML='<section class="vform vdone"><div class="vbrand"><strong>SKS</strong><span>Ocena zajęć</span></div><h1>Ocena szkolenia</h1><p>W tej karcie brakuje kodu grupy. Zeskanuj kod QR od instruktora, aby otworzyć ankietę lub sprawdzić potwierdzenie w tej samej przeglądarce.</p></section>';
+  return;
+ }
+ try{
+  cleanReceipts();
+  const slot=await receiptSlot(),last=stored(slot);
+  if(last?.status==='ok')return confirmed(slot,last.id,true);
+  // Wyłącznie odczyt potwierdzenia po przerwanym zapisie. Nigdy nie odtwarzaj ocen.
+  if(last?.status==='sending'){
+   const receipt=await post('lookup',{request:last.id,lookup:true});
+   if(receipt.ok&&receipt.duplicate===true)return confirmed(slot,last.id,true);
+  }
+  const c=await post('info'),old=prefix+c.alias,place=slot||old;
+  const previous=stored(place)||stored(old);
+  if(previous?.status==='ok')return confirmed(place,previous.id,true);
+  const request=previous?.id||randomId();
+  retain(place,request,'pending');
+  host.innerHTML=ratingForm(c,c.questions,false);
+  bindPhone(place,request);
+ }catch(e){
+  host.innerHTML=endScreen(e.message,false)+'<button type="button" class="vsend" id="retry">Spróbuj ponownie</button>';
+  const retry=document.getElementById('retry');
+  retry.onclick=()=>{if(!retry.disabled){retry.disabled=true;boot()}};
+  if(e.message===unavailable||e.message.startsWith('Nie udało się pobrać')){
+   connection=online=>{if(online)retry.click()};
+  }
+ }
+}
+window.addEventListener('hashchange',()=>{if(location.hash)location.reload()});
+boot();
+
+})();</script></body></html>

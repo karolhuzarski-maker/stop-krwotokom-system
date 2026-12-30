@@ -40,8 +40,17 @@ const api={
  }),
  storage:{from:()=>({list:async()=>ok([])})},
  functions:{invoke:async(key,{body})=>{if(body.action!=='check')f.writes.push(key);return ok({status:'ready'})}},
- async rpc(key){
+ async rpc(key,body={}){
   f.calls.push(key);
+  if(key==='sks_qr_panel'){
+   const allowed=f.role==='dual' && f.pilot===true;
+   if(body.op==='access')return ok({enabled:allowed});
+   if(allowed && body.op==='central')return ok([]);
+   if(allowed && body.op==='load')return ok({
+      org:{name:'SKS',days:90}, revision:0, sessions:[], files:[], quals:[],
+      items:[{id:'s'+'a'.repeat(32),date:day,city:'Kraków',start:'',end:'',title:'Kurs STOP KRWOTOKOM SYSTEM',kind:'sks',count:10}]
+   });
+  }
   if(key==='portal_has_access')return ok(!['blocked','solo'].includes(f.role));
   if(key==='portal_is_admin')return ok(['dual','solo','blocked'].includes(f.role));
   if(key==='portal_admin_credential_desk'){
@@ -214,18 +223,50 @@ class PortalViews(unittest.TestCase):
         p.click('[data-view=przybornik]')
         self.personal(p)
         self.assertFalse(p.locator('#sk-qr-test').count())
-        # Emulate only the private pilot decision. Never read or open the R33 URL.
-        p.evaluate("""() => {
-          const real=window.SKAuth;
-          window.SKAuth={...real,getState:()=>({...real.getState(),canTestQr:true})};
-          return real.refresh();
-        }""")
+        self.assertFalse(p.locator('[data-kit=poll],[data-kit=results]').count())
+        p.evaluate("f.pilot=true; SKAuth.refresh()")
         self.personal(p)
-        self.assertEqual(p.locator('#sk-qr-test a').count(),1)
+        self.assertEqual(p.locator('[data-kit=results]').inner_text(),'Moje wyniki ankiet')
+        self.assertEqual(p.locator('[data-kit=poll]').count(),1)
         p.click('[data-view=central]')
         self.central(p)
-        self.assertFalse(p.locator('#sk-qr-test').count())
+        self.assertFalse(p.locator('#sk-qr-test,[data-kit=poll]').count())
         self.assertEqual(field.input_value(),'')
+        field.fill('draft@example.org')
+        p.once('dialog',lambda dialog:dialog.dismiss())
+        p.click('[data-my-results]')
+        self.assertEqual(field.input_value(),'draft@example.org')
+        p.once('dialog',lambda dialog:dialog.accept())
+        p.click('[data-my-results]')
+        frame=p.frame_locator('#sk-survey')
+        self.assertEqual(frame.locator('h1').inner_text(),'Moje wyniki ankiet')
+        self.assertTrue(p.evaluate("SKAuth.getState().instructorView"))
+        self.assertFalse(p.locator('#sk-registry').count())
+        self.assertIn('Nie masz jeszcze',frame.locator('#qrRows').inner_text())
+        frame.locator('#qrRows button').click()
+        self.assertEqual(frame.locator('#rowsSurvey textarea').count(),10)
+        p.evaluate("f.pilot=false; SKAuth.refresh()")
+        self.assertFalse(p.locator('#sk-survey').count())
+        self.assertFalse(p.evaluate("!!window.SKSurvey"))
+
+    def test_personal_qr_narrow_screens(self):
+        p=self.visit('przybornik',width=360)
+        self.personal(p)
+        p.evaluate("f.pilot=true; SKAuth.refresh()")
+        for width in (320,360,390,430,768,1366):
+            with self.subTest(width=width):
+                p.set_viewport_size({'width':width,'height':820})
+                self.assertTrue(p.locator('[data-kit=results]').evaluate("""b=>
+                    b.scrollWidth<=b.clientWidth && b.getBoundingClientRect().height>=44 &&
+                    document.documentElement.scrollWidth<=innerWidth"""))
+                p.click('[data-kit=results]')
+                frame=p.frame_locator('#sk-survey')
+                self.assertEqual(frame.locator('h1').inner_text(),'Moje wyniki ankiet')
+                self.assertTrue(frame.locator('#qrHistory').evaluate("e=>document.documentElement.scrollWidth<=innerWidth"))
+                frame.locator('#qrRows button').click()
+                self.assertTrue(frame.locator('#surveyTitle').evaluate("e=>document.documentElement.scrollWidth<=innerWidth"))
+                p.click('[data-view=przybornik]')
+                self.personal(p)
 
     def test_small_screen(self):
         p=self.visit('przybornik',width=320)
@@ -249,7 +290,7 @@ class PortalViews(unittest.TestCase):
             with self.subTest(role=role):
                 p=self.visit('przybornik',role)
                 p.wait_for_selector('.sk-grid' if role=='instructor' else '#sk-kit-preview')
-                self.assertFalse(p.locator('[data-view],#sk-qr-test').count())
+                self.assertFalse(p.locator('[data-view],#sk-qr-test,[data-my-results],[data-kit=results],[data-kit=poll]').count())
                 self.assertFalse(p.evaluate('SKAuth.setInstructorView(true)'))
                 self.assertEqual(p.evaluate('f.queries.length'),1 if role=='instructor' else 0)
                 p.evaluate("go('central')")
