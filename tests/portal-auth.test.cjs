@@ -59,7 +59,7 @@ function harness(options = {}) {
       async signInWithPassword(input) { calls.push(['signIn', input]); return { data: { user }, error: options.signInError || null }; },
       async signOut(settings) { calls.push(['signOut', settings]); currentUser = null; return { error: null }; },
       async updateUser(input) { calls.push(['updateUser', input]); return { error: null }; },
-      async resetPasswordForEmail(email, input) { calls.push(['reset', email, input]); return { error: null }; }
+      async resetPasswordForEmail(email, input) { calls.push(['reset', email, input]); return { error: options.resetError || null }; }
     },
     from(table) { calls.push(['from', table]); return query; },
     async rpc(name, args) {
@@ -291,6 +291,22 @@ test('password reset returns to the account page and uses the CAPTCHA token', as
   const { auth, calls } = harness();
   await auth.resetPassword(' instructor@example.test ', 'captcha-token');
   assert.deepEqual(calls.find(c => c[0] === 'reset'), ['reset', 'instructor@example.test', { redirectTo: 'https://example.test/project/konto.html', captchaToken: 'captcha-token' }]);
+});
+
+test('password reset reports only the remaining wait, never raw Auth diagnostics', async () => {
+  for (const [resetError, seconds] of [
+    [{ status: 429, code: 'over_email_send_rate_limit', message: 'For security purposes, you can only request this after 8 seconds.' }, 8],
+    [{ status: 429, message: 'Try again in 1 second.' }, 1],
+    [{ status: 429, message: 'Rate limit exceeded' }, undefined],
+    [{ status: 500, message: 'SMTP failed after 20 seconds' }, undefined]
+  ]) {
+    const { auth } = harness({ guest: true, resetError });
+    await assert.rejects(auth.resetPassword('example@example.test'), error => {
+      assert.equal(error.retryAfterSeconds, seconds);
+      assert.doesNotMatch(error.message, /SMTP|security purposes|Try again|Rate limit/);
+      return true;
+    });
+  }
 });
 
 test('the browser exposes no signup or privileged administration method', () => {

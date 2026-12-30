@@ -43,10 +43,77 @@
   $('password-form').addEventListener('reset', mask);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') mask(); });
   function message(text) { $('account-message').textContent = text; }
-  function buttons() {
-    $('sign-in-submit').disabled = busy || (auth.needsCaptcha() && !token);
-    $('reset-password').disabled = busy || (auth.needsCaptcha() && !token);
+  const resetButton = $('reset-password');
+  const loginEmail = $('account-login-email');
+  const resetLabel = resetButton.textContent;
+  const resetKey = 'sks-reset-waits';
+  const waits = new Map();
+  const loginPrompt = 'Zaloguj się adresem e-mail wskazanym w zaproszeniu.';
+  const resetInterval = 60; // Minimum interval between recovery emails, in seconds.
+  let resetTimer, resetUntil = 0, resetNotice = '';
+  // Keep the deadline across reloads in this tab, without saving the email address.
+  try {
+    for (const [id, until] of JSON.parse(sessionStorage.getItem(resetKey) || '[]')) {
+      if (typeof id === 'string' && Number.isSafeInteger(until) && until > Date.now() &&
+          until - Date.now() <= 86400000) waits.set(id, until);
+    }
+    if (!waits.size) sessionStorage.removeItem(resetKey);
+  } catch (_) {}
+  async function resetId(email) {
+    const address = email.trim().toLowerCase();
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(address));
+      return btoa(String.fromCharCode(...new Uint8Array(digest)));
+    } catch (_) { return 'memory:' + address; }
   }
+  function saveWaits() {
+    for (const [id, until] of waits) if (until <= Date.now()) waits.delete(id);
+    try {
+      const saved = [...waits].filter(([id]) => !id.startsWith('memory:'));
+      if (saved.length) sessionStorage.setItem(resetKey, JSON.stringify(saved));
+      else sessionStorage.removeItem(resetKey);
+    } catch (_) {}
+  }
+  function buttons() {
+    const disabled = busy || (auth.needsCaptcha() && !token);
+    $('sign-in-submit').disabled = disabled;
+    resetButton.disabled = disabled || resetUntil > Date.now();
+  }
+  // A background tab can miss ticks. Recalculate from the deadline each time.
+  function tickReset() {
+    clearTimeout(resetTimer);
+    const ms = resetUntil - Date.now();
+    resetButton.toggleAttribute('data-wait', ms > 0);
+    if (ms > 0) {
+      resetButton.textContent = 'Wyślij link ponownie za ' + Math.ceil(ms / 1000) + ' s';
+      resetTimer = setTimeout(tickReset, ms % 1000 || 1000);
+    } else {
+      resetButton.textContent = resetUntil ? 'Wyślij link ponownie' : resetLabel;
+      if (resetUntil) {
+        saveWaits();
+        if (resetNotice && $('account-message').textContent === resetNotice) {
+          resetNotice = 'Możesz już ponownie wysłać link do zmiany hasła.';
+          message(resetNotice);
+        }
+      }
+    }
+    buttons();
+  }
+  async function syncReset() {
+    const email = loginEmail.value;
+    const id = email && waits.size ? await resetId(email) : null;
+    if (email !== loginEmail.value) return;
+    const until = email ? waits.get(id) || 0 : Math.max(0, ...waits.values());
+    if (resetNotice && resetUntil !== until && $('account-message').textContent === resetNotice) {
+      resetNotice = '';
+      message(loginPrompt);
+    }
+    resetUntil = until;
+    tickReset();
+  }
+  loginEmail.addEventListener('input', syncReset);
+  window.addEventListener('pageshow', syncReset);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tickReset(); });
   function renderState(state) {
     mask();
     const isUser = ['active', 'blocked'].includes(state.mode);
@@ -58,7 +125,7 @@
     if (state.mode === 'unavailable') message('Nie można teraz potwierdzić uprawnień. Spróbuj ponownie później.');
     if (state.mode === 'guest' && !failedLink) message(activation ?
       'Nie udało się jeszcze potwierdzić zaproszenia. Jeżeli formularz ustawienia hasła się nie pojawi, otwórz ponownie link z e-maila.' :
-      'Zaloguj się adresem e-mail wskazanym w zaproszeniu.');
+      loginPrompt);
     if (isUser && activation) {
       $('password-form').hidden = false;
       message('Potwierdzono adres. Ustaw własne hasło do konta.');
@@ -95,15 +162,31 @@
     } catch (error) { message(error.message); }
     finally { busy = false; $('set-password-submit').disabled = false; }
   });
-  $('reset-password').addEventListener('click', async () => {
+  resetButton.addEventListener('click', async () => {
     mask();
-    if (busy || !$('account-login-email').reportValidity() || (auth.needsCaptcha() && !token)) return;
-    busy = true; buttons();
+    if (busy || !loginEmail.reportValidity() || (auth.needsCaptcha() && !token)) return;
+    const email = loginEmail.value;
+    busy = true; loginEmail.readOnly = true; buttons();
     try {
-      await auth.resetPassword($('account-login-email').value, token);
-      message('Jeśli adres jest przypisany do konta, otrzymasz wiadomość z linkiem do zmiany hasła.');
-    } catch (error) { message(error.message); }
-    finally { busy = false; if (captcha) captcha.reset(); buttons(); }
+      const id = await resetId(email);
+      if (waits.get(id) > Date.now()) { resetUntil = waits.get(id); return; }
+      message('Wysyłanie linku…');
+      let seconds = resetInterval;
+      try {
+        await auth.resetPassword(email, token);
+        resetNotice = 'Jeśli ten adres jest przypisany do konta, otrzymasz link do zmiany hasła. Sprawdź też folder Spam.';
+      } catch (error) {
+        if (!error.retryAfterSeconds) { message(error.message); return; }
+        seconds = error.retryAfterSeconds;
+        resetNotice = error.message;
+      }
+      message(resetNotice);
+      resetUntil = Date.now() + seconds * 1000;
+      waits.set(id, resetUntil);
+      saveWaits();
+    } finally {
+      busy = false; loginEmail.readOnly = false; if (captcha) captcha.reset(); tickReset();
+    }
   });
   $('open-password-form').addEventListener('click', () => {
     $('open-password-form').hidden = true;
@@ -126,7 +209,7 @@
       if (failedLink) { message('Link wygasł lub jest nieprawidłowy. Poproś organizatora o nowe zaproszenie.'); }
       renderState(state);
       if (auth.needsCaptcha()) captcha = await auth.mountCaptcha($('account-captcha'), value => { token = value; buttons(); });
-      buttons();
+      await syncReset();
     } catch (error) { $('login-form').hidden = true; $('password-form').hidden = true; message(error.message); }
   })();
 })();
