@@ -736,7 +736,20 @@
       redirectTo: new URL('konto.html', env.location.href).href,
       captchaToken: captchaToken || undefined
     });
-    if (error) throw new Error('Nie udało się wysłać wiadomości. Spróbuj ponownie później.');
+    if (!error) return;
+    if (error.status === 429 || error.code === 'over_email_send_rate_limit') {
+      // Supabase Auth includes the remaining seconds in the recovery error text.
+      // Only pass the delay to the UI, never the raw provider message.
+      const match = /\b(?:after|in)\s+(\d{1,5})\s+seconds?\b/i.exec(error.message);
+      const seconds = Number(match?.[1]);
+      if (seconds > 0) {
+        const wait = new Error('Poczekaj przed kolejną wysyłką. Sprawdź pocztę i folder Spam.');
+        wait.retryAfterSeconds = seconds;
+        throw wait;
+      }
+      throw new Error('Zbyt wiele prób wysłania linku. Spróbuj ponownie później.');
+    }
+    throw new Error('Nie udało się wysłać wiadomości. Spróbuj ponownie później.');
   }
   async function mountCaptcha(element, onToken) {
     if (!config.turnstileSiteKey) return { reset() {}, remove() {} };
