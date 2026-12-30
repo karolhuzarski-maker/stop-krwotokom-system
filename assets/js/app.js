@@ -59,7 +59,7 @@ function renderQr(){
   const view=document.getElementById('view'),s=getAuthState();
   if(!skHasQr()){
     detachQr();
-    view.innerHTML=head('Ankiety QR',s.mode==='active'?'Ankiety są w trakcie wdrażania.':'Zaloguj się, aby otworzyć ankiety szkolenia.')+
+    view.innerHTML=head('Ankiety QR',s.mode==='active'?'Nie udało się potwierdzić dostępu do ankiet. Odśwież portal.':'Zaloguj się, aby otworzyć ankiety szkolenia.')+
       '<button class="button secondary" type="button" onclick="go(\'przybornik\')">Wróć do Przybornika</button>';
     return;
   }
@@ -970,7 +970,7 @@ function go(name, updateAddress = true) {
   updatePortalChrome();
   document.getElementById('crumb').textContent = tabs.find(tab => tab[2] === name)?.[0] || 'Pulpit instruktora';
   draw();
-  if (dualPortal(getAuthState()) && (name === 'przybornik' || name === 'central' || name === 'ankiety-qr') &&
+  if ((dualPortal(getAuthState()) || skHasQr()) && (name === 'przybornik' || name === 'central' || name === 'ankiety-qr') &&
       window.matchMedia('(max-width:660px)').matches) {
     focusPortalBar();
   } else window.scrollTo(0, 0);

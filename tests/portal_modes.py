@@ -43,9 +43,9 @@ const api={
  async rpc(key,body={}){
   f.calls.push(key);
   if(key==='sks_qr_panel'){
-   const allowed=f.role==='dual' && f.pilot===true;
+   const allowed=['dual','instructor'].includes(f.role) && f.pilot===true;
    if(body.op==='access')return ok({enabled:allowed});
-   if(allowed && body.op==='central')return ok([]);
+   if(allowed && f.role==='dual' && body.op==='central')return ok([]);
    if(allowed && body.op==='load')return ok({
       org:{name:'SKS',days:90}, revision:0, sessions:[], files:[], quals:[],
       items:[{id:'s'+'a'.repeat(32),date:day,city:'Kraków',start:'',end:'',title:'Kurs STOP KRWOTOKOM SYSTEM',kind:'sks',count:10}]
@@ -284,6 +284,22 @@ class PortalViews(unittest.TestCase):
                             r.height >= (innerWidth<=660 ? 44 : 40) && el.scrollWidth <= el.clientWidth;
                    }) && document.documentElement.scrollWidth <= innerWidth;
                 }"""))
+
+    def test_instructor_survey_without_admin(self):
+        p=self.visit('przybornik',role='instructor',width=360)
+        p.wait_for_selector('.sk-grid')
+        p.evaluate("f.pilot=true; SKAuth.refresh()")
+        p.wait_for_selector('[data-kit=poll]')
+        self.assertFalse(p.locator('.sk-central-link,[data-my-results],[data-view]').count())
+        p.tap('[data-kit=results]')
+        frame=p.frame_locator('#sk-survey')
+        self.assertEqual(frame.locator('h1').inner_text(),'Moje wyniki ankiet')
+        self.assertLessEqual(abs(p.locator('.topbar').bounding_box()['y']),1)
+        self.assertFalse(p.evaluate("SKAuth.getState().isAdmin"))
+        self.assertFalse(p.evaluate("async()=>{try{await SKAuth.qrCall('central');return true}catch{return false}}"))
+        p.evaluate("f.role='guest'; SKAuth.refresh()")
+        self.assertFalse(p.locator('#sk-survey').count())
+        self.assertFalse(p.evaluate('!!window.SKSurvey'))
 
     def test_single_roles(self):
         for role in ('guest','instructor','solo','blocked'):

@@ -169,7 +169,7 @@
       env.document.head.appendChild(script);
     });
   }
-  // Serwer rozstrzyga dostęp do pilotażu niezależnie od widoczności przycisku.
+  // Dostęp do własnych ankiet przyznaje serwer niezależnie od roli Centrali.
   async function qrAvailable(api) {
     if (config.qrPilot === false) return false;
     try {
@@ -227,7 +227,7 @@
       // If the central migration is not yet installed, normal instructor login still works.
       const centralRole = await client.rpc('portal_is_admin');
       const isAdmin = centralRole.error == null && centralRole.data === true;
-      const qrEnabled=isAdmin && permission.data===true && !permission.error && !!profileResult.data?.instructor_id &&
+      const qrEnabled=permission.data===true && !permission.error && !!profileResult.data?.instructor_id &&
         !profileResult.error && await qrAvailable(client);
       if (version !== revision) return snapshot();
       const latestValue = readTiming();
