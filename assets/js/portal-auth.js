@@ -30,7 +30,7 @@
   }
   const snapshot = () => ({
     mode: state.mode, email: state.email, profile: state.profile && { ...state.profile },
-    isAdmin: state.isAdmin === true, canTestQr: state.canTestQr === true,
+    isAdmin: state.isAdmin === true, qrEnabled: state.qrEnabled === true,
     ...(dualAccess() ? { instructorView: inInstructorView() } : {})
   });
   const now = () => (env.Date || Date).now();
@@ -169,14 +169,36 @@
       env.document.head.appendChild(script);
     });
   }
-  // Wyłącznie widoczność odnośnika. Prywatny portal R33 osobno sprawdza właściciela.
-  async function isQrPilot(userId) {
-    if (!userId || !env.crypto?.subtle) return false;
+  // Serwer rozstrzyga dostęp do pilotażu niezależnie od widoczności przycisku.
+  async function qrAvailable(api) {
+    if (config.qrPilot === false) return false;
     try {
-      const bytes = new TextEncoder().encode('sks:kit:r33:v1:' + userId);
-      const digest = new Uint8Array(await env.crypto.subtle.digest('SHA-256', bytes));
-      return Array.from(digest, x => x.toString(16).padStart(2, '0')).join('') === '01a5ef429becda8a9a43c87ec0a7c068dfb17d0fab375138ae96dafb9c4aaa43';
-    } catch (_) { return false; }
+      const probe = api.rpc('sks_qr_panel',{op:'access',body:{}});
+      const result = await (typeof probe.abortSignal==='function' && typeof AbortSignal.timeout==='function'
+        ? probe.abortSignal(AbortSignal.timeout(3500)) : probe);
+      return !result.error && result.data?.enabled===true;
+    } catch { return false; }
+  }
+  async function qrCall(op,body={}) {
+    const owner=activeUserId,version=viewRevision;
+    const central=op==='central';
+    const valid=()=>owner && activeUserId===owner && version===viewRevision &&
+      state.mode==='active' && state.qrEnabled===true &&
+      (central ? centralAccess() : (!state.isAdmin || inInstructorView()));
+    const check=()=>{if(!valid())throw Error('Zmieniono konto lub widok. Wróć do Przybornika.')};
+    if(!['load','list','save','open','pause','resume','close','share','central'].includes(op))throw Error('Niedostępna operacja.');
+    check();
+    const api=await requireClient();check();
+    const result=await api.rpc('sks_qr_panel',{op,body});
+    check();
+    if(result.error){
+      if(result.error.code==='42501'){
+        publish({...state,qrEnabled:false});
+        throw Error('Brak dostępu do ankiet. Odśwież portal.');
+      }
+      throw Error(result.error.code==='P0001'?result.error.message:'Nie udało się połączyć. Sprawdź zasięg i spróbuj ponownie.');
+    }
+    return result.data;
   }
   async function refresh() {
     if (!client) return snapshot();
@@ -205,8 +227,8 @@
       // If the central migration is not yet installed, normal instructor login still works.
       const centralRole = await client.rpc('portal_is_admin');
       const isAdmin = centralRole.error == null && centralRole.data === true;
-      const canTestQr = isAdmin && permission.data === true && !permission.error &&
-        !profileResult.error && !!profileResult.data?.instructor_id && await isQrPilot(data.user.id);
+      const qrEnabled=isAdmin && permission.data===true && !permission.error && !!profileResult.data?.instructor_id &&
+        !profileResult.error && await qrAvailable(client);
       if (version !== revision) return snapshot();
       const latestValue = readTiming();
       if (!latestValue || latestValue.userId !== data.user.id) return await expireSession('idle');
@@ -217,7 +239,7 @@
       const result = publish({
         mode: permission.data === true && profileResult.data ? 'active' : 'blocked',
         email: data.user.email || '', profile: profileResult.data || null,
-        isAdmin, canTestQr
+        isAdmin, qrEnabled
       });
       scheduleTiming();
       return result;
@@ -503,7 +525,7 @@
     const { data, error } = await api.from('sk_courses').update(payload)
       .eq('id', courseId).eq('instructor_user_id', user.id)
       .select('id').maybeSingle();
-    if (error) throw new Error('Nie udało się zapisać zmian. Sprawdź, czy uruchomiono skrypt uprawnień 006.');
+    if (error) throw new Error(error.code==='P0001'?'Nie można zmienić terminu ani usunąć szkolenia z uruchomioną ankietą.':'Nie udało się zapisać zmian. Spróbuj ponownie.');
     if (!data) throw new Error('Nie znaleziono szkolenia lub nie masz uprawnień do jego edycji.');
     return true;
   }
@@ -517,7 +539,7 @@
     const { data, error } = await api.from('sk_courses').delete()
       .eq('id', courseId).eq('instructor_user_id', user.id)
       .select('id').maybeSingle();
-    if (error) throw new Error('Nie udało się usunąć szkolenia. Sprawdź, czy uruchomiono skrypt uprawnień 006.');
+    if (error) throw new Error(error.code==='P0001'?'Nie można zmienić terminu ani usunąć szkolenia z uruchomioną ankietą.':'Nie udało się usunąć szkolenia. Spróbuj ponownie.');
     if (!data) throw new Error('Nie znaleziono szkolenia lub nie masz uprawnień do jego usunięcia.');
     return true;
   }
@@ -548,7 +570,7 @@
         if(!row.id||ids.has(row.id)||(admin && row.instructor_user_id!==uid))throw problem();
         ids.add(row.id);
         const {training_date,location_name,participant_count}=row;
-        rows.push({training_date,location_name,participant_count});
+        rows.push({id:row.id,training_date,location_name,participant_count,starts:row.starts,ends:row.ends});
       }
       if(rows.length===expected)break;
       if(!result.data.length)throw problem();
@@ -727,7 +749,7 @@
   }
   return Object.freeze({
     isConfigured: () => configured, needsCaptcha: () => Boolean(config.turnstileSiteKey),
-    getState: snapshot, setInstructorView, getSessionTiming, extendSession, init, refresh, signIn, signOut,
+    getState: snapshot, qrCall, qrActivity:recordActivity, setInstructorView, getSessionTiming, extendSession, init, refresh, signIn, signOut,
     directory, setPassword, resetPassword, mountCaptcha, listCentralInstructors,
     listInstructorMaterials, getInstructorMaterialUrl, uploadInstructorMaterials,
     addInstructorCourse, updateInstructorCourse, deleteInstructorCourse, listKitCourses, listMyCourses, listCentralCourses,
