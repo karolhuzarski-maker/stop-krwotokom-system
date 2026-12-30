@@ -66,6 +66,9 @@ function harness(options = {}) {
       calls.push(args === undefined ? ['rpc', name] : ['rpc', name, args]);
       if (name === 'portal_has_access') return options.permission || { data: true, error: null };
       if (name === 'portal_is_admin') return options.centralPermission || { data: false, error: null };
+      if (name === 'sks_qr_panel' && args?.op === 'access') {
+        return options.qrAccess || { data: { enabled: false }, error: null };
+      }
       if (name === 'portal_admin_list_instructors') return options.centralList || { data: [], error: null };
       if (name === 'portal_admin_list_courses') return options.courseCentralList || { data: [], error: null };
       if (name === 'portal_admin_exam_overview') return { data: { mode: 'pilot', items: [] }, error: null };
@@ -124,6 +127,32 @@ test('verified session and explicit server permission activate only the own prof
   assert.deepEqual(calls.find(c => c[0] === 'eq'), ['eq', 'user_id', 'user-a']);
   assert.deepEqual(calls.find(c => c[0] === 'rpc'), ['rpc', 'portal_has_access']);
   assert.ok(calls.some(c => c[0] === 'getUser'));
+});
+
+test('the server can enable surveys for an instructor without granting administrative rights', async () => {
+  const { auth, calls } = harness({ qrAccess: { data: { enabled: true }, error: null } });
+  const state = await auth.init();
+  assert.equal(state.isAdmin, false);
+  assert.equal(state.qrEnabled, true);
+  assert.equal(auth.setInstructorView(true), false);
+  await assert.rejects(auth.qrCall('central'));
+  assert.equal(calls.some(c => c[2]?.op === 'central'), false);
+  await auth.signOut();
+  assert.equal(auth.getState().qrEnabled, false);
+  await assert.rejects(auth.qrCall('load'));
+});
+
+test('missing survey access or an inactive profile keeps the survey closed', async () => {
+  for (const options of [
+    { qrAccess: {data: {enabled: 'true'}, error: null} },
+    { qrAccess: {data: {enabled: true}, error: new Error('offline')} },
+    { permission: {data: false, error: null}, qrAccess: {data: {enabled: true}, error: null} },
+    { guest: true, qrAccess: {data: {enabled: true}, error: null} }
+  ]) {
+    const { auth } = harness(options);
+    assert.equal((await auth.init()).qrEnabled, false);
+    await assert.rejects(auth.qrCall('load'));
+  }
 });
 
 test('missing or invalid session stays guest without querying profiles', async () => {
