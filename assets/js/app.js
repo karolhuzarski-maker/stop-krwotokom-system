@@ -16,7 +16,7 @@ const tabs = [
   ['Centrala SKS', '♜', 'central']
 ];
 const guestCards = [
-  {name:'przybornik', icon:'<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11h18M10 10v3h4v-3"/></svg>', title:'Zobacz Przybornik', detail:'W trakcie wdrażania · Podgląd funkcji i czterech motywów.'},
+  {name:'przybornik', icon:'<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M8 6V3h8v3M3 11h18M10 10v3h4v-3"/></svg>', title:'Zobacz Przybornik', detail:'Statystyki, kalendarz i ankiety QR dostępne po zalogowaniu.'},
   {name:'profile', icon:'♙', title:'Mój profil i ID', detail:'Numer instruktora i ważność autoryzacji.'},
   {name:'courses', icon:'▤', title:'Moje szkolenia', detail:'Ewidencja prowadzonych szkoleń.'},
   {name:'addCourse', icon:'＋', title:'Dodaj szkolenie', detail:'Rejestrowanie terminów i uczestników.'},
@@ -970,7 +970,8 @@ function go(name, updateAddress = true) {
   updatePortalChrome();
   document.getElementById('crumb').textContent = tabs.find(tab => tab[2] === name)?.[0] || 'Pulpit instruktora';
   draw();
-  if ((dualPortal(getAuthState()) || skHasQr()) && (name === 'przybornik' || name === 'central' || name === 'ankiety-qr') &&
+  const kitPreview = name === 'przybornik' && document.getElementById('sk-kit-preview');
+  if ((kitPreview || dualPortal(getAuthState()) || skHasQr()) && (name === 'przybornik' || name === 'central' || name === 'ankiety-qr') &&
       window.matchMedia('(max-width:660px)').matches) {
     focusPortalBar();
   } else window.scrollTo(0, 0);
@@ -1195,9 +1196,9 @@ syncRouteFromAddress();
 // Jedynym źródłem danych jest istniejący rejestr szkoleń.
 function skDemoFrame(prefix) {
   return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px">' +
-      '<strong style="color:#9d2032;font-size:14px">W trakcie wdrażania</strong>' +
-      '<span style="font-size:13px;color:#495c65">Dane przykładowe · Tylko podgląd</span></div>' +
-      '<iframe id="sk-kit-preview" title="Przybornik instruktora — funkcje w trakcie wdrażania" sandbox="allow-scripts" referrerpolicy="no-referrer" src="'+prefix+'przybornik-pokaz-09.html" style="display:block;width:100%;height:78vh;height:clamp(530px,78dvh,1130px);border:0;border-radius:14px;background:#f3f5f7"></iframe>';
+      '<strong style="color:#9d2032;font-size:14px">Podgląd Przybornika</strong>' +
+      '<span style="font-size:13px;color:#495c65">Dostęp do narzędzi wymaga aktywnego konta instruktora.</span></div>' +
+      '<iframe id="sk-kit-preview" title="Przybornik instruktora — podgląd na przykładowych danych" sandbox="allow-scripts" referrerpolicy="no-referrer" src="'+prefix+'przybornik-pokaz-09.html?v=20261231-kit1" style="display:block;width:100%;height:78vh;height:clamp(530px,78dvh,1130px);border:0;border-radius:14px;background:#f3f5f7"></iframe>';
 }
 function skViewKit(prefix) {
   const view=document.getElementById('view'),s=getAuthState();
