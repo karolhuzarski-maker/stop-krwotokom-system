@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I4QA0bf2OVzVBSy2TO//ivanrUPYu0LUet8HgacYhgs='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7lsReyIMClhdGVE88LmTvyfrRIp0EgWxbVsE19QmMjs='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
@@ -813,6 +813,16 @@ body .selectbar{min-width:0;gap:8px;display:flex;flex-wrap:wrap}
 body .selectbar select{max-width:100%;flex:1 1 240px;min-width:0;text-overflow:ellipsis}
 body .archiveEntry,body .archiveEntry span,body .courseContext,body .qdate,body blockquote,body .qfront h2{overflow-wrap:anywhere;min-width:0}
 body .builder>*{min-width:0}body .historyJump button{min-height:44px}
+.qrFirstActions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.qrFirstActions .btn{min-height:44px;max-width:100%}
+#qrmodal[data-mode=example]{scroll-padding-top:62px}
+#qrmodal[data-mode=example] .vform{padding-block:0 12px}
+#qrmodal[data-mode=example] .vbrand{position:sticky;top:0;z-index:3;gap:6px;padding:6px 0;background:white;border-bottom:1px solid #e1e6e9}
+#qrmodal[data-mode=example] .vbrand span{background:#fcf0f3;color:#8f1832}
+#qrmodal[data-mode=example] .btn{min-height:44px;margin:0}
+#qrmodal[data-mode=example] .square{width:44px;flex-shrink:0;padding:0}
+#qrmodal[data-mode=example] .vscale span{font-weight:650;min-height:48px}
+@media(max-width:560px){.qrFirstActions .btn{width:100%;padding-inline:8px}#qrmodal[data-mode=example] textarea{font-size:16px}}
 @media(max-width:480px){body .builder input,body .builder textarea,body .builder select,body .selectbar select{font-size:16px}body .kitHeading h1{font-size:1.55rem}body .builder .actionPair{display:grid;grid-template-columns:1fr}}
 </style></head>
 <body>
@@ -13908,7 +13918,7 @@ function ratingForm(c,names,demo){
   return `<div class="vform">
     <div class="vbrand">${surveyLogo(c.logo)||'<strong>SKS</strong>'}<span>${demo?'Próba na tym urządzeniu':'Test wewnętrzny'}</span></div>
     <h1 id="popTitle">${safe(c.title)}</h1>
-    <div class="vtitle">Ocena szkolenia<span>${c.city?safe(c.city)+' · ':''}${shortDay(c.date)} · ${safe(c.start||'bez podanej godziny')}${c.end?'–'+safe(c.end):''}</span></div>
+    <div class="vtitle">Ocena szkolenia${c.date?`<span>${c.city?safe(c.city)+' · ':''}${shortDay(c.date)} · ${safe(c.start||'bez podanej godziny')}${c.end?'–'+safe(c.end):''}</span>`:''}</div>
     ${c.intro?'<p class="vintro">'+safe(c.intro)+'</p>':''}
     <form id="rate"  autocomplete="off">
     <div class="vkey"><span>1 · Bardzo nisko</span><span>5 · Bardzo wysoko</span></div>
@@ -14497,7 +14507,14 @@ function confirmVisibility(c){
  Object.assign($('#visibilityForm').dataset,{item:c.id,role:currentRole,mode:share?'yes':'no',preview:JSON.stringify(info)});
 }
 function qrPage(c){
-  if(!c)return '<section class="card padded"><h2>Dodaj pierwsze szkolenie</h2><p>Ankieta pobierze miejsce i datę z rejestru SKS.</p>'+button('registerSKS','Plus','Dodaj szkolenie SKS','btn primary')+'</section>';
+ if(!c)return `<section class="card padded">
+   <h2>Ankieta dla uczestników</h2>
+   <p>Możesz już zobaczyć przykładowy formularz. Aby edytować pytania i udostępnić kod QR, dodaj szkolenie do rejestru SKS.</p>
+   <div class="qrFirstActions">
+     ${button('registerSKS','Plus','Dodaj szkolenie SKS','btn primary')}
+     ${qbtn('example','Eye','Zobacz przykładową ankietę')}
+   </div>
+ </section>`;
   const top=selector(c)+'<div class="historyJump">'+button('history','Clock3','Moje wyniki ankiet','textlink')+'</div>';
   if(!c.qr&&!c.poll.closed)return top+surveyEditor(c)+historyBlock();
   const p=c.poll, av=ratingOf(c),survey=surveyFor(c,state.org);
@@ -14619,20 +14636,17 @@ document.addEventListener('click',async e=>{
   const c=chosen(),action=btn.dataset.qr;
   try{
     if(action==='dismiss'){qmodal.close();return;}
-    if(!activeAccount()||!c)return;
+    if(!activeAccount())return;
+    if(!c){
+      if(action==='example')showSurveyPreview();
+      return;
+    }
     if(['open','preview','save','print'].includes(action)){
       if(!(await saveCurrentSurvey(c)))return;
       if(action==='save'){toast('Zapisano ustawienia ankiety.');return;}
       if(action==='print'){download(generatePDF(c,state.org,'survey'),'Ankieta_'+c.date+'.pdf');return;}
     }
-    if(action==='preview'){
-      qmodal.dataset.mode='sample';qmodal.dataset.item=c.id;
-      qmodal.innerHTML='<div id="surveyDemo">'+formForSurvey(c)+'</div><div class="qbottom">'+qbtn('dismiss','ArrowLeft','Wróć do przygotowania','btn wide')+'</div>';
-      qmodal.querySelector('.vbrand span').textContent='Podgląd bez zapisu';
-      qmodal.querySelector('.vsend').remove();
-      qmodal.querySelector('.vfoot').textContent='Tylko podgląd. Wybrane tu oceny nie wpływają na wynik.';
-      qmodal.showModal();qmodal.scrollTop=0;return;
-    }
+    if(action==='preview'){showSurveyPreview(c);return;}
     if(action==='report'){goto('poll');return;}
     if(action==='open'){btn.disabled=true;await startSession(c);return;}
     if(action==='again')qmodal.close();
@@ -14931,10 +14945,28 @@ function historyBlock(){
 
 // Edycja wyłącznie do rozpoczęcia pierwszej sesji. Zapisany wzór należy do szkolenia.
 let surveyDraft=null;
-function formForSurvey(c){
- const cfg=surveyFor(c,state.org);
- return ratingForm({date:c.date,start:c.start,end:c.end,city:c.city,...cfg},cfg.questions,true);
+function showSurveyPreview(c){
+ // Bez szkolenia korzystamy wyłącznie ze wzoru SKS, bez tworzenia wpisu ani sesji QR.
+ const cfg=c?surveyFor(c,state.org):surveyFor({kind:'sks'});
+ const data=c?{date:c.date,start:c.start,end:c.end,city:c.city,...cfg}:cfg;
+ qmodal.dataset.mode=c?'sample':'example';
+ qmodal.dataset.item=c?.id||'';
+ qmodal.innerHTML='<div id="surveyDemo">'+ratingForm(data,cfg.questions,true)+'</div><div class="qbottom">'+
+   qbtn('dismiss','ArrowLeft',c?'Wróć do przygotowania':'Wróć do ankiet','btn wide')+'</div>';
+ qmodal.querySelector('.vbrand span').textContent='Podgląd bez zapisu';
+ if(!c)qmodal.querySelector('.vbrand').insertAdjacentHTML('beforeend',
+   '<button type="button" class="btn square" data-qr="dismiss" aria-label="Zamknij podgląd">'+icon('X',20)+'</button>');
+ qmodal.querySelector('.vsend').remove();
+ qmodal.querySelector('.vfoot').textContent='Po zamknięciu podglądu Twoje odpowiedzi znikną.';
+ // Pola podglądu nie wysyłają formularza i nie oznaczają niezapisanych zmian.
+ const form=qmodal.querySelector('#rate');
+ form.replaceWith(...form.childNodes);
+ qmodal.showModal();
+ qmodal.scrollTop=0;
 }
+qmodal.addEventListener('close',()=>{
+ if(!qmodal.open&&qmodal.querySelector('#surveyDemo'))qmodal.replaceChildren();
+});
 function rowForQuestion(q,i,n){
  return '<div class="qrow"><label for="item'+i+'">'+pad(i+1)+'</label>'+
  '<textarea id="item'+i+'" rows="1" autocomplete="off" maxlength="110" required aria-label="Pytanie '+(i+1)+'" placeholder="Wpisz pytanie">'+h(q)+'</textarea>'+
