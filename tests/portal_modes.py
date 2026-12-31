@@ -33,7 +33,7 @@ const api={
    f.queries.push([table,this.filter,this.fields,start,end]);
    if(f.waitKit)await new Promise(r=>f.resumeKit=r);
    const filtered=[row,other].filter(x=>x[this.filter?.[0]]===this.filter?.[1]);
-   const rows=f.wrong?[other]:f.many?Array.from({length:201},(_,i)=>({...row,id:'t'+i})):filtered;
+   const rows=f.noCourses?[]:f.wrong?[other]:f.many?Array.from({length:201},(_,i)=>({...row,id:'t'+i})):filtered;
    return {...ok(rows.slice(start,end+1)),count:rows.length};
   },
   insert(){f.writes.push('insert')},update(){f.writes.push('update')},delete(){f.writes.push('delete')}
@@ -48,7 +48,7 @@ const api={
    if(allowed && f.role==='dual' && body.op==='central')return ok([]);
    if(allowed && body.op==='load')return ok({
       org:{name:'SKS',days:90}, revision:0, sessions:[], files:[], quals:[],
-      items:[{id:'s'+'a'.repeat(32),date:day,city:'Kraków',start:'',end:'',title:'Kurs STOP KRWOTOKOM SYSTEM',kind:'sks',count:10}]
+      items:f.noCourses?[]:[{id:'s'+'a'.repeat(32),date:day,city:'Kraków',start:'',end:'',title:'Kurs STOP KRWOTOKOM SYSTEM',kind:'sks',count:10}]
    });
   }
   if(key==='portal_has_access')return ok(!['blocked','solo'].includes(f.role));
@@ -284,6 +284,39 @@ class PortalViews(unittest.TestCase):
                             r.height >= (innerWidth<=660 ? 44 : 40) && el.scrollWidth <= el.clientWidth;
                    }) && document.documentElement.scrollWidth <= innerWidth;
                 }"""))
+
+    def test_qr_example_without_courses(self):
+        for width,skin in ((320,2),(390,0),(1366,1)):
+            with self.subTest(width=width):
+                p=self.visit('przybornik',role='instructor',width=width)
+                p.evaluate("f.noCourses=true; f.pilot=true; SKAuth.refresh()")
+                p.click('[data-kit=skin%d]'%skin)
+                p.click('[data-kit=poll]')
+                frame=p.frame_locator('#sk-survey')
+                example=frame.get_by_role('button',name='Zobacz przykładową ankietę')
+                example.wait_for()
+                before=p.evaluate('f.calls.length')
+                example.click()
+                dialog=frame.locator('#qrmodal[open]')
+                dialog.wait_for()
+                self.assertIn('Podgląd bez zapisu',dialog.inner_text())
+                self.assertTrue(dialog.evaluate('d=>d.scrollWidth<=d.clientWidth && document.documentElement.scrollWidth<=innerWidth'))
+                self.assertEqual(dialog.locator('fieldset').count(),10)
+                self.assertIn('zatamować krwotok',dialog.inner_text())
+                self.assertEqual(frame.locator('form,canvas,[data-qr=open],[data-qr=save],.vsend').count(),0)
+                dialog.locator('[name=q0][value="4"]').check()
+                dialog.locator('#suggestion').fill('Przykładowa uwaga')
+                self.assertFalse(frame.locator('body').evaluate('()=>window.kitDirty()'))
+                dialog.get_by_role('button',name='Zamknij podgląd').click()
+                example.click()
+                self.assertEqual(dialog.locator('input:checked').count(),0)
+                self.assertEqual(dialog.locator('#suggestion').input_value(),'')
+                p.keyboard.press('Escape')
+                dialog.wait_for(state='hidden')
+                self.assertEqual(p.evaluate('f.calls.length'),before)
+                frame.get_by_role('button',name='Dodaj szkolenie SKS').click()
+                p.wait_for_selector('#sk-course-form')
+                self.assertEqual(p.input_value('#sk-course-location_name'),'')
 
     def test_instructor_survey_without_admin(self):
         p=self.visit('przybornik',role='instructor',width=360)
